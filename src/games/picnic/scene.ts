@@ -171,7 +171,11 @@ class Picnic extends Phaser.Scene implements Controls {
 
   dispatch(action: Action) {
     if (this.done) return
-    if (action.kind === 'pause' && this.started) this.interrupted = true
+    if (action.kind === 'pause' && this.started) {
+      this.interrupted = true
+      // Exiting mid-hint must see the interruption before the animation ends.
+      if (this.showing) this.publish()
+    }
     if (this.showing) return
     if (action.kind === 'cancel' || action.kind === 'pause') {
       this.place()
