@@ -18,7 +18,7 @@ Chỉ chứa số đếm tổng hợp và quyết định sản phẩm. Không �
 |---|---|---|---|
 | Số gia đình | | | |
 
-Ghi chú cỡ mẫu thực tế (mục tiêu 10 gia đình, số thật là bao nhiêu, trường hợp dở dừng).
+Mục tiêu là 10 gia đình. Ghi số gia đình thực tế tham gia và số buổi dừng giữa chừng.
 
 ## 2. Thao tác camera theo thiết bị
 
@@ -29,8 +29,6 @@ Mỗi dòng một thiết bị. Hai cột “Chưa rõ ý định” và “Tự
 | Laptop | | | | | | | | |
 | Laptop nối TV | | | | | | | | |
 | Tablet | | | | | | | | |
-
-Kích hoạt ngoài ý muốn (tổng, báo riêng khỏi tỉ lệ).
 
 ## 3. Tự đặt củ đầu (mục tiêu 8/10)
 
@@ -50,18 +48,22 @@ Mỗi ô ghi tổng số bé. Mỗi bé được đếm một lần ở mỗi h�
 | Trước | | | | |
 | Sau | | | | |
 
-Trong số “Tự làm” lúc trước, ghi số bé đã biết làm từ đầu.
+Số bé tự làm được từ đầu nằm ở hàng “Trước”. Ghi riêng số bé chuyển từ “Sau gợi ý” hoặc “Chưa xong” sang “Tự làm” khi có quan sát ở cả hai lần.
 
 ## 5. Hỗ trợ và trải nghiệm
 
-| Chỉ số | Tổng |
-|---|---|
-| Số lần người lớn phải làm hộ (cộng dồn các lượt) | |
-| Số bé có dấu hiệu mỏi tay hoặc muốn nghỉ tay | |
-| Bé chọn chơi lại sau phiên | |
-| Bé chọn lại camera khi chơi lại | |
-| Bé chuyển kỹ năng sang đồ thật trước khi được mời | |
-| Bé chuyển kỹ năng sang đồ thật sau khi được mời | |
+Lập một bảng cho mỗi loại thiết bị. Một bé có thể thử cả hai cách chơi. Chỉ tính một lần cho mỗi bé trong từng hàng khi đếm số bé.
+
+| Cách chơi | Số bé đã thử | Tổng số lượt | Tổng số lần người lớn làm hộ | Số bé mỏi tay hoặc muốn nghỉ tay | Số bé chia đúng và để dư một củ |
+|---|---|---|---|---|---|
+| Camera | | | | | |
+| Chạm/chuột | | | | | |
+
+Mỗi bé chọn một phương án khi kết thúc phiên.
+
+| Lựa chọn | Nghỉ | Chơi lại bằng camera | Chơi lại bằng chạm/chuột | Không chọn |
+|---|---|---|---|---|
+| Số bé | | | | |
 
 ## 6. Trường hợp chưa rõ
 

@@ -2,6 +2,8 @@
 
 **Bữa tiệc thỏ con** là trò chơi thử nghiệm tiếng Việt cho trẻ 3–5 tuổi và gia đình. Bé chia cà rốt cho từng bạn, đổi ý nếu cần và rung chuông mời ăn. Nova có thể làm mẫu. Phụ huynh có thể xem kết quả gần nhất và thử lại với đồ vật thật.
 
+![Màn hình mở đầu với Bông, Nova và hai cách vào chơi](docs/concepts/edunova-welcome.png)
+
 ## Chơi tại nhà
 
 1. Chọn **Chơi ngay** để dùng chuột hoặc cảm ứng. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
