@@ -31,8 +31,11 @@ export interface Dwell {
  * more than one hand emits a single `{ kind: 'pause' }` action, after which
  * every sample is ignored until `resume()` completely resets the tracker.
  * One hand over no target just resets the timer. A hand held on a target
- * fires its action once after `holdMs` and only rearms after leaving the
- * target or changing the target or the requested action kind.
+ * fires its action once after `holdMs`; switching targets or action kinds
+ * before firing merely restarts the dwell. After firing the slot latches
+ * and only an explicit leave — the hand seen over no target — rearms it,
+ * because the action itself can change the hit-test result under a still
+ * hand (grabbing a carrot turns the hit into a drop on the basket).
  */
 export function createDwell(holdMs: number): Dwell {
   let tracking = false
@@ -94,18 +97,20 @@ export function createDwell(holdMs: number): Dwell {
         return []
       }
 
+      // Already fired on this hold: stay quiet until the slot rearms. Only
+      // the null-target leave above rearms it — a hit-test change alone
+      // (target or kind, often caused by the fired action itself) does not.
+      if (fired) return []
+
       // Left, changed target, or changed kind → dwell restarts from here.
+      // Switching targets before firing stays allowed for deliberate moves.
       if (frame.target !== target || frame.kind !== kind) {
         target = frame.target
         kind = frame.kind
         heldMs = 0
         progress = 0
-        fired = false
         return []
       }
-
-      // Already fired on this hold: stay quiet until the slot rearms.
-      if (fired) return []
 
       heldMs += delta
       progress = Math.min(1, heldMs / holdMs)

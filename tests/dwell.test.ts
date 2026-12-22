@@ -11,6 +11,11 @@ function off(ms: number, kind: Frame['kind'] = 'grab'): Frame {
   return { ms, hands: 1, kind, target: null }
 }
 
+/** Test fixture: a hand over the basket, e.g. the drop hit after a grab. */
+function onBasket(ms: number, kind: Frame['kind'] = 'drop'): Frame {
+  return { ms, hands: 1, kind, target: 'basket' }
+}
+
 /** Test fixture: two hands spread over the canvas (pause case). */
 function pair(ms: number): Frame {
   return { ms, hands: 2, kind: 'grab', target: null }
@@ -44,14 +49,42 @@ describe('createDwell', () => {
     expect(d.sample(on(2100, 1))).toEqual([{ kind: 'grab', target: 'carrot-0' }])
   })
 
-  it('rearms when the hit-test action kind changes deliberately', () => {
+  it('stays latched after firing so a still hand never chains grab into drop', () => {
     const d = createDwell(600)
     expect(d.sample(on(0, 1))).toEqual([])
     expect(d.sample(on(600, 1))).toEqual([{ kind: 'grab', target: 'carrot-0' }])
-    // Same hand on the same target but kind switches to select → rearm.
-    const swap: Frame = { ms: 700, hands: 1, kind: 'select', target: 'carrot-0' }
-    expect(d.sample(swap)).toEqual([])
-    expect(d.sample({ ...swap, ms: 1300 })).toEqual([{ kind: 'select', target: 'carrot-0' }])
+    // The action itself moved the hit test: the same still hand now sits on
+    // the basket with the drop kind. A kind or target change alone must not
+    // rearm the slot, so no second action fires despite a full hold.
+    expect(d.sample(onBasket(700))).toEqual([])
+    expect(d.sample(onBasket(1300))).toEqual([])
+  })
+
+  it('rearms only after the hand leaves every target, then drops deliberately', () => {
+    const d = createDwell(600)
+    expect(d.sample(on(0, 1))).toEqual([])
+    expect(d.sample(on(600, 1))).toEqual([{ kind: 'grab', target: 'carrot-0' }])
+    // Still latched over the basket right after the grab.
+    expect(d.sample(onBasket(700))).toEqual([])
+    // Hand drifts off every target → explicit leave rearms the slot.
+    expect(d.sample(off(800))).toEqual([])
+    // Returning to the basket starts a fresh dwell and fires the drop once.
+    expect(d.sample(onBasket(900))).toEqual([])
+    expect(d.sample(onBasket(1500))).toEqual([{ kind: 'drop', target: 'basket' }])
+    // Holding on the basket after firing stays quiet again.
+    expect(d.sample(onBasket(2200))).toEqual([])
+  })
+
+  it('still restarts the dwell when the hand switches targets before firing', () => {
+    const d = createDwell(600)
+    expect(d.sample(on(0, 1))).toEqual([])
+    expect(d.sample(on(400, 1))).toEqual([])
+    // Moving to a neighbouring carrot before firing just restarts the dwell.
+    const other: Frame = { ms: 500, hands: 1, kind: 'grab', target: 'carrot-1' }
+    expect(d.sample(other)).toEqual([])
+    expect(d.progress()).toBe(0)
+    expect(d.sample({ ...other, ms: 1099 })).toEqual([])
+    expect(d.sample({ ...other, ms: 1100 })).toEqual([{ kind: 'grab', target: 'carrot-1' }])
   })
 
   it('resets the dwell progress when the hand drifts off the target mid-hold', () => {
