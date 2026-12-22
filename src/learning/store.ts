@@ -15,7 +15,8 @@ export interface Progress {
   put(result: Result): void
   latest(game: string, task: string): Result | null
   all(): Result[]
-  clear(): void
+  /** Xóa kết quả đã lưu; trả về false khi bản ghi cũ không xóa được để UI cảnh báo. */
+  clear(): boolean
   readonly settings: Settings
   configure(settings: Settings): void
   readonly persistent: boolean
@@ -102,13 +103,13 @@ export function openProgress(storage: () => Storage): Progress {
     persistent = false
   }
 
-  /** Ghi bản ghi xuống storage; một lỗi là chuyển hẳn sang bộ nhớ phiên. */
+  /** Ghi bản ghi xuống storage; lỗi ghi chỉ tắt `persistent`, giữ tham chiếu để clear vẫn xóa được. */
   function save(): void {
     if (!store) return
     try {
       store.setItem(KEY, JSON.stringify(snapshot))
+      persistent = true
     } catch {
-      store = null
       persistent = false
     }
   }
@@ -132,14 +133,14 @@ export function openProgress(storage: () => Storage): Progress {
       return snapshot.results.map((item) => ({ ...item }))
     },
 
-    clear(): void {
+    clear(): boolean {
       snapshot = emptySnapshot()
-      if (!store) return
+      if (!store) return true
       try {
         store.removeItem(KEY)
+        return true
       } catch {
-        store = null
-        persistent = false
+        return false
       }
     },
 

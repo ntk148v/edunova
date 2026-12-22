@@ -6,7 +6,9 @@ import type { Result } from '../src/runtime/contract'
 const KEY = 'edunova.v1'
 
 /** Storage giả trong bộ nhớ, có thể bắt chước lỗi của trình duyệt. */
-function fakeStorage(options: { seed?: Record<string, string>; failGet?: boolean; failSet?: boolean } = {}): Storage {
+function fakeStorage(
+  options: { seed?: Record<string, string>; failGet?: boolean; failSet?: boolean; failRemove?: boolean } = {},
+): Storage {
   const map = new Map<string, string>(Object.entries(options.seed ?? {}))
   const failGet = () => {
     throw new DOMException('denied', 'SecurityError')
@@ -29,6 +31,7 @@ function fakeStorage(options: { seed?: Record<string, string>; failGet?: boolean
     },
     removeItem: (key) => {
       if (options.failGet) failGet()
+      if (options.failRemove) failRemove()
       map.delete(key)
     },
     key: () => null,
@@ -36,6 +39,10 @@ function fakeStorage(options: { seed?: Record<string, string>; failGet?: boolean
 }
 
 const result: Result = { game: 'picnic', task: 'match-1', skill: 'one-to-one', outcome: 'independent' }
+
+const failRemove = () => {
+  throw new DOMException('blocked', 'SecurityError')
+}
 
 describe('assess', () => {
   it('interrupted is not incomplete', () => {
@@ -154,5 +161,24 @@ describe('openProgress', () => {
     expect(progress.all()).toEqual([])
     expect(storage.getItem(KEY)).toBeNull()
     expect(storage.getItem('other.key')).toBe('keep')
+  })
+
+  it('removes the saved snapshot even when a write failed before clearing', () => {
+    const storage = fakeStorage({
+      seed: { [KEY]: JSON.stringify({ version: 1, results: [result], settings: { volume: 1, family: false } }) },
+      failSet: true,
+    })
+    const progress = openProgress(() => storage)
+    progress.put(result)
+    expect(progress.clear()).toBe(true)
+    expect(storage.getItem(KEY)).toBeNull()
+    expect(openProgress(() => storage).all()).toEqual([])
+  })
+
+  it('reports failure when the saved snapshot cannot be deleted', () => {
+    const storage = fakeStorage({ seed: { [KEY]: JSON.stringify({ version: 1, results: [result] }) }, failRemove: true })
+    const progress = openProgress(() => storage)
+    expect(progress.clear()).toBe(false)
+    expect(storage.getItem(KEY)).not.toBeNull()
   })
 })
