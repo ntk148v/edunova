@@ -1,20 +1,37 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { assess } from '../learning/assess'
 import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract'
 import { mount } from '../runtime/host'
 
-type Props = Omit<SessionPort, 'report'> & { game: Game; report?: SessionPort['report'] }
+type Props = SessionPort & { game: Game; children?: ReactNode }
 
-export function Play({ game, exit, report, cue, onReady, onState, onError }: Props) {
+export function Play({ game, exit, report, cue, onReady, onState, onError, children }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
   const [failed, setFailed] = useState(false)
 
-  const quit = useEffectEvent(exit)
-  const record = useEffectEvent<SessionPort['report']>(value => report?.(value))
+  function recordRound(round: PlayState, end: 'done' | 'stop') {
+    const { task, skill, hinted, interrupted } = round
+    const mode = task === 'demo' || task === 'free' ? task : 'guided'
+    const outcome = assess(mode, interrupted ? 'interrupted' : end, hinted)
+    if (outcome) report({ game: game.id, task, skill, outcome })
+  }
+
+  function leave() {
+    if (state && !state.done && !failed) recordRound(state, 'stop')
+    exit()
+  }
+
+  const quit = useEffectEvent(leave)
+  const record = useEffectEvent(report)
   const narrate = useEffectEvent((id: string) => cue?.(id))
   const ready = useEffectEvent((input: Controls | null) => onReady?.(input))
-  const publish = useEffectEvent((value: PlayState) => onState?.(value))
+  const publish = useEffectEvent((value: PlayState) => {
+    if (value.done && !state?.done) recordRound(value, 'done')
+    setState(value)
+    onState?.(value)
+  })
   const fail = useEffectEvent(() => onError?.())
 
   useEffect(() => mount(host.current!, game, {
@@ -25,10 +42,7 @@ export function Play({ game, exit, report, cue, onReady, onState, onError }: Pro
       controls.current = input
       ready(input)
     },
-    onState(value) {
-      setState(value)
-      publish(value)
-    },
+    onState: publish,
     onError() {
       setFailed(true)
       fail()
@@ -37,7 +51,12 @@ export function Play({ game, exit, report, cue, onReady, onState, onError }: Pro
 
   return (
     <section className="play">
-      <button type="button" onClick={exit}>Thoát</button>
+      <header>
+        <button type="button" onClick={leave}>Thoát</button>
+        <button type="button" disabled={!state || failed}
+          onClick={() => state && cue?.(`${game.id}.${state.task}`)}>Nghe lại</button>
+        {children}
+      </header>
       <div className="stage" ref={host} style={{ maxWidth: 1200 }} />
       <p role="status">{failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở bữa tiệc…'}</p>
       {state?.done && (

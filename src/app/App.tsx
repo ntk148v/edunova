@@ -1,20 +1,67 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { resolveCue } from '../content/catalog'
+import { openProgress, type Settings } from '../learning/store'
+import { playCue, setVolume, stopCue } from './audio'
 import { games } from './games'
+import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
+import { Welcome } from './Welcome'
+
+type Screen = 'welcome' | 'parents' | 'play' | 'camera' | 'finished'
 
 export function App() {
-  const [playing, setPlaying] = useState(false)
+  const [screen, setScreen] = useState<Screen>('welcome')
+  const [progress] = useState(() => openProgress(() => window.localStorage))
+  const [settings, setSettings] = useState(() => progress.settings)
+  const lastVolume = useRef(1)
   const game = games[0]
+
+  useEffect(() => {
+    setVolume(settings.volume)
+    if (settings.volume > 0) lastVolume.current = settings.volume
+  }, [settings.volume])
+
+  function navigate(next: Screen) {
+    stopCue()
+    setScreen(next)
+  }
+
+  function configure(next: Settings) {
+    progress.configure(next)
+    setSettings(progress.settings)
+  }
+
+  function reset() {
+    const cleared = progress.clear()
+    setSettings(progress.settings)
+    return cleared
+  }
+
+  if (screen === 'parents') {
+    return <Parents progress={progress} settings={settings} configure={configure}
+      reset={reset} back={() => navigate('welcome')} />
+  }
+
+  if (game && (screen === 'play' || screen === 'camera')) {
+    return (
+      <main data-family={settings.family}>
+        <Play game={game} exit={() => navigate('finished')} report={progress.put}
+          cue={id => void playCue(resolveCue(id))} />
+      </main>
+    )
+  }
+
   return (
-    <main>
-      {playing && game ? (
-        <Play game={game} exit={() => setPlaying(false)} />
-      ) : (
-        <section>
-          <h1>Thung lũng EduNova</h1>
-          <button type="button" disabled={!game} onClick={() => setPlaying(true)}>Chơi ngay</button>
-        </section>
-      )}
-    </main>
+    <>
+      {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
+      <Welcome
+        onPlay={() => navigate('play')}
+        onCamera={() => navigate('camera')}
+        onParents={() => navigate('parents')}
+        onHint={() => void playCue(resolveCue('common.intro'))}
+        muted={settings.volume === 0}
+        onSound={() => configure({ ...settings, volume: settings.volume ? 0 : lastVolume.current })}
+      />
+    </>
   )
 }

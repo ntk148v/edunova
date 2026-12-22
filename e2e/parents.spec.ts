@@ -1,0 +1,108 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+async function startPair(page: Page) {
+  await page.goto('./')
+  await button(page, 'Chơi ngay').click()
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
+  const canvas = page.locator('canvas')
+  const pick = async (x: number, y: number) => {
+    const rect = (await canvas.boundingBox())!
+    await canvas.click({ position: { x: x * rect.width / 1200, y: y * rect.height / 720 } })
+  }
+  await pick(132, 565)
+  await pick(600, 533)
+  await pick(1068, 610)
+  await button(page, 'Chơi tiếp').click()
+  await expect(status).toContainText('Giỏ còn 2 củ')
+  return pick
+}
+
+test('one hint counts as assistance through exit, reload and cancelled reset', async ({ page }) => {
+  const pick = await startPair(page)
+  await pick(190, 165)
+  await expect(page.getByRole('status')).toContainText('Nova')
+  await expect(page.getByRole('status')).toContainText('Giỏ còn 2 củ')
+  for (const x of [360, 840]) {
+    await pick(132, 565)
+    await pick(x, 533)
+  }
+  await pick(1068, 610)
+  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await button(page, 'Thoát').click()
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.getByText(/bốn chiếc khăn/)).toBeVisible()
+  await button(page, 'Đóng gợi ý').click()
+  await expect(page.getByText(/bốn chiếc khăn/)).toBeHidden()
+  await page.reload()
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByText('Làm sau gợi ý')).toHaveCount(1)
+  await expect(page.getByText('Tự làm')).toHaveCount(0)
+  await page.evaluate(() => localStorage.setItem('other', 'keep'))
+  await button(page, 'Xóa tiến trình').click()
+  await button(page, 'Hủy').click()
+  await expect(page.getByText('Làm sau gợi ý')).toBeVisible()
+  await button(page, 'Xóa tiến trình').click()
+  await button(page, 'Xác nhận xóa').click()
+  await expect(page.getByText('Làm sau gợi ý')).toBeHidden()
+  expect(await page.evaluate(() => localStorage.getItem('edunova.v1'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('other'))).toBe('keep')
+})
+
+test('stopping a guided task keeps earlier results and excludes the demo', async ({ page }) => {
+  const pick = await startPair(page)
+  await button(page, 'Nghe lại').click()
+  for (const x of [360, 840]) {
+    await pick(132, 565)
+    await pick(x, 533)
+  }
+  await pick(1068, 610)
+  await button(page, 'Chơi tiếp').click()
+  await expect(page.getByRole('status')).toContainText('Giỏ còn 4 củ')
+  await button(page, 'Thoát').click()
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByText('Tự làm')).toHaveCount(1)
+  await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(1)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1')!).results))
+    .toEqual([
+      { game: 'picnic', task: 'spare', skill: 'one-to-one', outcome: 'incomplete' },
+      { game: 'picnic', task: 'pair', skill: 'one-to-one', outcome: 'independent' },
+    ])
+})
+
+test('family layout and volume persist independently of camera choice', async ({ page }) => {
+  await page.goto('./')
+  await expect(button(page, 'Phụ huynh')).toBeVisible()
+  await button(page, 'Phụ huynh').click()
+  const volume = page.getByRole('slider', { name: 'Âm lượng' })
+  await volume.press('Home')
+  await page.getByRole('checkbox', { name: 'Chế độ gia đình' }).check()
+  await page.reload()
+  await expect(button(page, 'Bật âm thanh')).toBeVisible()
+  await button(page, 'Phụ huynh').click()
+  await expect(volume).toHaveValue('0')
+  await expect(page.getByRole('checkbox', { name: 'Chế độ gia đình' })).toBeChecked()
+  await button(page, 'Quay lại').click()
+  await button(page, 'Chơi ngay').click()
+  await expect(page.locator('[data-family="true"] canvas')).toBeVisible()
+})
+
+test('storage failures leave settings usable and warn when a previous save may remain', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => {
+    localStorage.setItem('edunova.v1', 'invalid')
+    Storage.prototype.setItem = Storage.prototype.removeItem = () => { throw new DOMException('blocked') }
+  })
+  await button(page, 'Phụ huynh').click()
+  await page.getByRole('slider').press('Home')
+  await expect(page.getByRole('alert')).toContainText('phiên này')
+  await button(page, 'Xóa tiến trình').click()
+  await button(page, 'Xác nhận xóa').click()
+  await expect(page.getByText(/Không thể xác nhận/)).toBeVisible()
+  await button(page, 'Quay lại').click()
+  await button(page, 'Chơi ngay').click()
+  await expect(page.locator('canvas')).toBeVisible()
+})
