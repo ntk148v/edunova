@@ -1,0 +1,127 @@
+import type { Action } from '../runtime/contract'
+
+/** Single hit-test sample produced by the webcam input layer. */
+export interface Frame {
+  ms: number
+  hands: number
+  target: string | null
+  kind: 'select' | 'grab' | 'drop'
+}
+
+/** Flips a normalized x so a self-view camera matches the scene on screen. */
+export function mirror(x: number): number {
+  return 1 - x
+}
+
+/** Sample gap in milliseconds that is treated as a lost hand, not a held dwell. */
+const PAUSE_GAP_MS = 800
+
+/** Dwell state machine: one hand lingers on a target to fire a single action. */
+export interface Dwell {
+  sample(frame: Frame): Action[]
+  progress(): number
+  resume(): void
+}
+
+/**
+ * Build a dwell tracker with a configurable hold time in milliseconds.
+ *
+ * Tracking begins the first time exactly one hand is seen; zero hands before
+ * that do nothing. While tracking, a sample gap over 800 ms, zero hands or
+ * more than one hand emits a single `{ kind: 'pause' }` action, after which
+ * every sample is ignored until `resume()` completely resets the tracker.
+ * One hand over no target just resets the timer. A hand held on a target
+ * fires its action once after `holdMs` and only rearms after leaving the
+ * target or changing the target or the requested action kind.
+ */
+export function createDwell(holdMs: number): Dwell {
+  let tracking = false
+  let paused = false
+  let lastMs = 0
+  let heldMs = 0
+  let target: string | null = null
+  let kind: Frame['kind'] | null = null
+  let fired = false
+  let progress = 0
+
+  /** Clear the dwell slot; the caller decides about the paused flag. */
+  function clear() {
+    tracking = false
+    lastMs = 0
+    heldMs = 0
+    target = null
+    kind = null
+    fired = false
+    progress = 0
+  }
+
+  /** Enter the paused state: one pause action, then silence until resume(). */
+  function pause(): Action[] {
+    clear()
+    paused = true
+    return [{ kind: 'pause' }]
+  }
+
+  return {
+    sample(frame: Frame): Action[] {
+      // Paused: ignore every sample until the caller calls resume().
+      if (paused) return []
+
+      // Exactly one hand begins tracking; zero or more hands stay idle.
+      if (!tracking) {
+        if (frame.hands !== 1) return []
+        tracking = true
+        lastMs = frame.ms
+        target = frame.target
+        kind = frame.kind
+        return []
+      }
+
+      const delta = frame.ms - lastMs
+      lastMs = frame.ms
+
+      // Lost hand: silent gap, hand gone, or an ambiguous second hand.
+      if (delta > PAUSE_GAP_MS || frame.hands === 0 || frame.hands > 1) {
+        return pause()
+      }
+
+      // One hand over no target: leaving → reset the timer and rearm.
+      if (frame.target === null) {
+        heldMs = 0
+        progress = 0
+        fired = false
+        target = null
+        return []
+      }
+
+      // Left, changed target, or changed kind → dwell restarts from here.
+      if (frame.target !== target || frame.kind !== kind) {
+        target = frame.target
+        kind = frame.kind
+        heldMs = 0
+        progress = 0
+        fired = false
+        return []
+      }
+
+      // Already fired on this hold: stay quiet until the slot rearms.
+      if (fired) return []
+
+      heldMs += delta
+      progress = Math.min(1, heldMs / holdMs)
+
+      if (heldMs >= holdMs) {
+        fired = true
+        heldMs = 0
+        progress = 0
+        return [{ kind: frame.kind, target: frame.target }]
+      }
+      return []
+    },
+    progress: () => progress,
+    resume: () => {
+      paused = false
+      clear()
+    },
+  }
+}
