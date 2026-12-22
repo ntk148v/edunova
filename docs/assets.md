@@ -25,3 +25,17 @@ e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c  public/vision/
 438d1fe8ff7f4d946025bc211c291543c037d8a3785ed4eee60f1f521b236296  public/vision/wasm/vision_wasm_nosimd_internal.js
 8a3092d34c79d3f57e6ba8592105e8a90f6b07c27891ffecd14cca428bfd3e31  public/vision/wasm/vision_wasm_nosimd_internal.wasm
 ```
+
+## Cảnh và nhân vật
+
+Tranh ý tưởng [Nova Valley](concepts/edunova-valley-v01.png) và ba tệp trong `public/art/` được tạo bằng ImageGen cho EduNova. Trang mở đầu ghép nền `valley.png` và Bông `bong.png`. Cảnh picnic lấy từng khung riêng từ `sheet.png`, gồm ba thỏ, Nova, cà rốt, chuông, đĩa, giỏ và khăn. Giữ nguyên kích thước atlas hoặc cập nhật tọa độ trong `src/games/picnic/scene.ts` khi thay tranh.
+
+## Giọng hướng dẫn thử nghiệm
+
+11 câu tiếng Việt được tổng hợp ngoại tuyến bằng Piper 1.9.2, giọng [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), tham số length_scale 1.23. Tên Nova được đọc là “Nô Va”. Kịch bản nằm ở `src/content/vi.ts`. Ứng dụng chỉ tải WAV mono 22.050 Hz theo từng câu. Hai tệp success và retry có thêm tiếng chuông tổng hợp từ ba âm sin giảm dần.
+
+[Thẻ model](https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD) ghi bộ dữ liệu [VAIS-1000 Vietnamese Speech Synthesis Corpus](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đây là giọng thử nghiệm. Trước phát hành cần rà soát quyền sử dụng, lời đọc, dấu tiếng Việt, nhịp, độ lớn và khả năng nghe trên thiết bị thật. Có thể thay từng tệp bằng bản thu đã duyệt mà không đổi luật chơi.
+
+## Phông chữ
+
+[Baloo 2](https://fontsource.org/fonts/baloo-2) 800 và [Nunito](https://fontsource.org/fonts/nunito) biến thiên được đóng gói từ Fontsource 5.3.1, có tập ký tự tiếng Việt và Latin. Giữ kèm giấy phép [Baloo 2](../public/fonts/baloo-2-LICENSE.txt) và [Nunito](../public/fonts/nunito-LICENSE.txt).

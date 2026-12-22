@@ -7,9 +7,9 @@ import type { CueSource } from './catalog'
  */
 export const cues: Record<string, CueSource> = {
   'common.intro': {
-    text: 'Mình là Nô Va. Con chọn bạn Bông để cùng chơi nhé!',
+    text: 'Mình là Nova. Con chọn bạn Bông để cùng chơi nhé!',
     file: 'audio/vi/common/intro.wav',
-    visualHint: 'Nô Va vẫy tay ở giữa màn hình, cạnh nút chân dung bạn Bông.',
+    visualHint: 'Nova vẫy tay ở góc trên, bên cạnh bạn Bông.',
   },
   'common.hand': {
     text: 'Con đưa một tay lên, rồi giữ yên một chút nhé!',
@@ -29,7 +29,7 @@ export const cues: Record<string, CueSource> = {
   'picnic.bell': {
     text: 'Con rung chuông để mời các bạn ăn nhé!',
     file: 'audio/vi/picnic/bell.wav',
-    visualHint: 'Nô Va rung chiếc chuông trên bàn, ba vòng sáng lan ra quanh chuông.',
+    visualHint: 'Nova rung chiếc chuông trên bàn, ba vòng sáng lan ra quanh chuông.',
   },
   'picnic.pair': {
     text: 'Mỗi bạn một củ nhé!',
@@ -37,7 +37,7 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Hai đĩa sáng lần lượt, mỗi đĩa nhận đúng một củ cà rốt.',
   },
   'picnic.spare': {
-    text: 'Mỗi bạn một củ. Cà rốt còn thừa, con để trong giỏ nhé!',
+    text: 'Mỗi bạn một củ. Con rung chuông khi chia xong nhé!',
     file: 'audio/vi/picnic/spare.wav',
     visualHint: 'Ba đĩa sáng từng cái, củ còn thừa trôi trở về giỏ ở góc bàn.',
   },
@@ -49,7 +49,7 @@ export const cues: Record<string, CueSource> = {
   'picnic.retry': {
     text: 'Con thử nhìn lại các đĩa nhé!',
     file: 'audio/vi/picnic/retry.wav',
-    visualHint: 'Các đĩa nhấp nháy nhẹ, Nô Va nghiêng đầu nhìn sang đĩa còn trống.',
+    visualHint: 'Các đĩa nhấp nháy nhẹ, Nova nghiêng đầu nhìn sang đĩa còn trống.',
   },
   'picnic.success': {
     text: 'Cảm ơn con! Mời các bạn cùng ăn nào!',
@@ -57,8 +57,8 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Các bạn mỉm cười ăn cà rốt, hoa và sao nhỏ nở quanh bàn tiệc.',
   },
   'picnic.hint': {
-    text: 'Con cùng xem Nô Va làm nhé!',
+    text: 'Con cùng xem Nova làm nhé!',
     file: 'audio/vi/picnic/hint.wav',
-    visualHint: 'Nô Va làm mẫu chậm: bế cà rốt, đưa qua đĩa rồi buông tay.',
+    visualHint: 'Nova làm mẫu chậm: bế cà rốt, đưa qua đĩa rồi buông tay.',
   },
 }

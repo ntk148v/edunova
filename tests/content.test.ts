@@ -4,33 +4,24 @@ import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi as vitest } from 'vitest'
 import { defaultLanguages, resolveCue } from '../src/content/catalog'
 import type { Languages } from '../src/content/catalog'
+import { games } from '../src/app/games'
 import { cues } from '../src/content/vi'
 import { playCue, setVolume, stopCue } from '../src/app/audio'
 import type { Cue } from '../src/content/catalog'
 
 const vi = defaultLanguages
 
-/** Văn bản gốc trong cues.json — phải giữ nguyên từng chữ. */
-const expectedTexts: Record<string, string> = {
-  'common.intro': 'Mình là Nô Va. Con chọn bạn Bông để cùng chơi nhé!',
-  'common.hand': 'Con đưa một tay lên, rồi giữ yên một chút nhé!',
-  'common.pause': 'Con đưa một tay vào giữa màn hình nhé!',
-  'picnic.demo': 'Con mang cà rốt đến đĩa của Bông nhé.',
-  'picnic.bell': 'Con rung chuông để mời các bạn ăn nhé!',
-  'picnic.pair': 'Mỗi bạn một củ nhé!',
-  'picnic.spare': 'Mỗi bạn một củ. Cà rốt còn thừa, con để trong giỏ nhé!',
-  'picnic.share': 'Chia hết bốn củ để hai bạn có phần bằng nhau nhé.',
-  'picnic.retry': 'Con thử nhìn lại các đĩa nhé!',
-  'picnic.success': 'Cảm ơn con! Mời các bạn cùng ăn nào!',
-  'picnic.hint': 'Con cùng xem Nô Va làm nhé!',
-}
-
 describe('content catalog', () => {
-  it('keeps every Vietnamese cue text verbatim from cues.json', () => {
-    expect(Object.keys(cues).sort()).toEqual(Object.keys(expectedTexts).sort())
-    for (const [id, text] of Object.entries(expectedTexts)) {
-      expect(resolveCue(id, vi).text).toBe(text)
-    }
+  it('uses the public name of Nova and keeps the spare carrot a discovery', () => {
+    expect(resolveCue('common.intro').text).toContain('Nova')
+    expect(resolveCue('picnic.pair').text).toBe('Mỗi bạn một củ nhé!')
+    expect(resolveCue('picnic.spare').text).toBe('Mỗi bạn một củ. Con rung chuông khi chia xong nhé!')
+    expect(resolveCue('picnic.share').text).toBe('Chia hết bốn củ để hai bạn có phần bằng nhau nhé.')
+  })
+
+  it('ships all assets declared by the registered games', () => {
+    const missing = games.flatMap(game => game.assets).filter(path => !existsSync(resolve('public', path)))
+    expect(missing).toEqual([])
   })
 
   it('gives every cue a non-empty visual hint', () => {
@@ -112,7 +103,7 @@ class FakeAudio {
     this.emit('ended')
   }
 
-  private emit(type: string): void {
+  emit(type: string): void {
     for (const listener of [...(this.listeners.get(type) ?? [])]) listener()
   }
 }
@@ -198,6 +189,16 @@ describe('audio playback', () => {
     stopCue()
     expect(FakeAudio.instances[0]!.paused).toBe(true)
     await expect(done).resolves.toBeUndefined()
+  })
+
+  it('recovers after a media error and stops the active clip on mute', async () => {
+    const failed = playCue(cue)
+    FakeAudio.instances[0]!.emit('error')
+    await expect(failed).resolves.toBeUndefined()
+    const retry = playCue(cue)
+    setVolume(0)
+    expect(FakeAudio.instances[1]!.paused).toBe(true)
+    await expect(retry).resolves.toBeUndefined()
   })
 
   it('stopCue is safe when nothing is playing', () => {

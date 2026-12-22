@@ -70,5 +70,6 @@ export function playCue(cue: Cue): Promise<void> {
 export function setVolume(next: number): void {
   if (!Number.isFinite(next)) return
   volume = Math.min(1, Math.max(0, next))
-  if (current) current.audio.volume = volume
+  if (volume === 0) stopCue()
+  else if (current) current.audio.volume = volume
 }
