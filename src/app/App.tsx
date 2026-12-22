@@ -1,27 +1,18 @@
-import { entries } from '../runtime/registry'
+import { useState } from 'react'
 import { games } from './games'
+import { Play } from './Play'
 
-/**
- * Màn hình chính. Chưa có game nào đăng ký nên luôn ở trạng thái chuẩn bị:
- * không cho bấm vào chức năng chưa có, không tự phát lượt tiếp theo.
- */
 export function App() {
-  const available = entries(games)
-
+  const [playing, setPlaying] = useState(false)
+  const game = games[0]
   return (
     <main>
-      <h1>Thung lũng EduNova</h1>
-      {available.length === 0 ? (
-        <section aria-live="polite">
-          <p>Đang chuẩn bị ra mắt. Các bạn Bông và Nova sắp đến nơi!</p>
-          <button type="button" disabled>
-            Chơi ngay
-          </button>
-        </section>
+      {playing && game ? (
+        <Play game={game} exit={() => setPlaying(false)} />
       ) : (
         <section>
-          <p>Chọn một trò chơi để bắt đầu nhé.</p>
-          <button type="button">Chơi ngay</button>
+          <h1>Thung lũng EduNova</h1>
+          <button type="button" disabled={!game} onClick={() => setPlaying(true)}>Chơi ngay</button>
         </section>
       )}
     </main>

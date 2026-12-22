@@ -20,6 +20,31 @@ export interface Result {
 export interface SessionPort {
   report(result: Result): void
   exit(): void
+  cue?(id: string): void
+  onState?(state: PlayState): void
+  onReady?(controls: Controls | null): void
+  onError?(): void
+}
+
+export type Action =
+  | { kind: 'select' | 'grab' | 'drop'; target: string }
+  | { kind: 'cancel' | 'pause' }
+
+export interface PlayState {
+  task: string
+  skill: string
+  status: string
+  hinted: boolean
+  interrupted: boolean
+  done: boolean
+}
+
+export interface Controls {
+  hitTest(x: number, y: number): string | null
+  dispatch(action: Action): void
+  isHolding(): boolean
+  preview(x: number, y: number): void
+  next(): void
 }
 
 /** SceneFactory tạo một Phaser.Scene mới từ cổng phiên. */

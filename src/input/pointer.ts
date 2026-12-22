@@ -1,0 +1,69 @@
+import type { Controls } from '../runtime/contract'
+
+export function toScene(x: number, y: number, rect: DOMRect): [number, number] {
+  return [(x - rect.left) * 1200 / rect.width, (y - rect.top) * 720 / rect.height]
+}
+
+/** Pointer capture keeps an outside release from becoming a tap on re-entry. */
+export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
+  const listeners = new AbortController()
+  const { signal } = listeners
+  let active: { id: number; x: number; y: number; target: string | null; grabbed: boolean; moved: boolean } | null = null
+
+  function cancel() {
+    active = null
+    if (controls.isHolding()) controls.dispatch({ kind: 'cancel' })
+  }
+
+  function position(e: PointerEvent) {
+    return toScene(e.clientX, e.clientY, canvas.getBoundingClientRect())
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || active) return cancel()
+    if (e.button !== 0) return
+    const [x, y] = position(e)
+    const target = controls.hitTest(x, y)
+    const grabbed = target?.startsWith('carrot-') ?? false
+    if (grabbed && target) controls.dispatch({ kind: 'grab', target })
+    active = { id: e.pointerId, x, y, target, grabbed, moved: false }
+    canvas.setPointerCapture(e.pointerId)
+  }, { signal })
+
+  canvas.addEventListener('pointermove', e => {
+    const [x, y] = position(e)
+    if (!active) {
+      canvas.style.cursor = controls.hitTest(x, y) ? 'pointer' : 'default'
+      return
+    }
+    if (e.pointerId !== active.id) return
+    if (x < 0 || x > 1200 || y < 0 || y > 720) return cancel()
+    if (Math.hypot(x - active.x, y - active.y) > 16) active.moved = true
+    if (active.moved && controls.isHolding()) controls.preview(x, y)
+  }, { signal })
+
+  canvas.addEventListener('pointerup', e => {
+    if (e.pointerId !== active?.id) return
+    const { grabbed, moved, target: pressed, x, y } = active
+    active = null
+    const [endX, endY] = position(e)
+    if (grabbed && !moved && Math.hypot(endX - x, endY - y) <= 16) return
+    const target = controls.hitTest(endX, endY)
+    if (!target) return cancel()
+    if (controls.isHolding()) controls.dispatch({ kind: 'drop', target })
+    else if (pressed === target) controls.dispatch({ kind: 'select', target })
+  }, { signal })
+
+  canvas.addEventListener('pointercancel', cancel, { signal })
+  canvas.addEventListener('lostpointercapture', e => {
+    if (e.pointerId === active?.id) cancel()
+  }, { signal })
+  window.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) cancel()
+  }, { capture: true, signal })
+  for (const event of ['resize', 'orientationchange', 'blur']) {
+    window.addEventListener(event, cancel, { signal })
+  }
+  document.addEventListener('visibilitychange', cancel, { signal })
+  return () => listeners.abort()
+}
