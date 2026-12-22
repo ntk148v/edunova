@@ -103,6 +103,8 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     clearTimeout(timeout)
     camera.stop()
     port.drawProgress(null, 0)
-    if (port.controls()?.isHolding()) port.controls()?.dispatch({ kind: 'pause' })
+    const controls = port.controls()
+    if (tracking || controls?.isHolding()) controls?.dispatch({ kind: 'pause' })
+    tracking = false
   }
 }

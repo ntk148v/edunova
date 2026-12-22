@@ -22,7 +22,6 @@ class Picnic extends Phaser.Scene implements Controls {
   private showing = false
   private hinted = false
   private interrupted = false
-  private started = false
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private rabbits: Picture[] = []
   private carrots: Picture[] = []
@@ -171,7 +170,7 @@ class Picnic extends Phaser.Scene implements Controls {
 
   dispatch(action: Action) {
     if (this.done) return
-    if (action.kind === 'pause' && this.started) {
+    if (action.kind === 'pause') {
       this.interrupted = true
       // Exiting mid-hint must see the interruption before the animation ends.
       if (this.showing) this.publish()
@@ -183,7 +182,6 @@ class Picnic extends Phaser.Scene implements Controls {
       const id = Number(/^carrot-(\d+)$/.exec(action.target)?.[1])
       const carrot = this.carrots[id]
       if (!carrot) return
-      this.started = true
       this.held = id
       carrot.setDepth(8).setScale(118 / carrot.width).setAngle(0)
       this.preview(carrot.x, carrot.y - 27)
@@ -198,7 +196,6 @@ class Picnic extends Phaser.Scene implements Controls {
         this.port.cue?.('picnic.bell')
       }
     } else if (action.kind === 'select' && !this.isHolding()) {
-      this.started = true
       if (action.target === 'nova') return this.demonstrate()
       if (action.target === 'bell') this.invite()
     }
@@ -297,7 +294,7 @@ class Picnic extends Phaser.Scene implements Controls {
     if (!this.done) return
     const sequence: Record<Round, Round> = { demo: 'pair', pair: 'spare', spare: 'share', share: 'share' }
     this.board = start(this.hinted ? this.board.round : sequence[this.board.round])
-    this.done = this.started = this.hinted = this.interrupted = false
+    this.done = this.hinted = this.interrupted = false
     this.layout()
     this.port.cue?.('picnic.' + this.board.round)
     this.publish()

@@ -146,7 +146,7 @@ test('denied permission returns to ordinary play', async ({ page }) => {
   await expect(page.locator('canvas')).toBeVisible()
 })
 
-test('leaving after a lost hand or during a paused hint skips assessment', async ({ page, hasTouch }) => {
+async function startGuidedRound(page: Page) {
   await prepare(page)
   await button(page, 'Chơi ngay').click()
   const status = page.getByRole('status')
@@ -162,6 +162,11 @@ test('leaving after a lost hand or during a paused hint skips assessment', async
   await page.getByRole('dialog').getByRole('button', { name: 'Bật camera' }).click()
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()
+  return status
+}
+
+test('leaving after a lost hand or during a paused hint skips assessment', async ({ page, hasTouch }) => {
+  const status = await startGuidedRound(page)
   if (hasTouch) {
     await point(page, 'canvas', 96 / 1200, 565 / 720)
     await expect(status).toContainText('Đang cầm')
@@ -176,6 +181,45 @@ test('leaving after a lost hand or during a paused hint skips assessment', async
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+})
+
+test('stopping camera tracking with empty hands skips assessment', async ({ page, hasTouch }) => {
+  const status = await startGuidedRound(page)
+  if (hasTouch) {
+    await point(page, 'canvas', 96 / 1200, 565 / 720)
+    await expect(status).toContainText('Đang cầm')
+    await point(page, 'canvas', 360 / 1200, 533 / 720)
+    await expect(status).toContainText('Đĩa 1 có 1 củ')
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
+    await expect(status).toContainText('Đĩa 1 có 1 củ')
+  } else {
+    await point(page, 'canvas', 190 / 1200, 165 / 720)
+    await expect(status).toContainText('Nova')
+    await button(page, 'Tắt camera').click()
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await button(page, 'Thoát').click()
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+})
+
+test('losing a tracked hand before the first grab skips assessment', async ({ page }) => {
+  await startGuidedRound(page)
+  await point(page, 'html', 0.5, 0.5, 0)
+  await expect(page.getByText(/một tay vào giữa/i)).toBeVisible()
+  await button(page, 'Thoát').click()
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+})
+
+test('intentional exit while still tracking records an unfinished round', async ({ page }) => {
+  const status = await startGuidedRound(page)
+  await point(page, 'canvas', 96 / 1200, 565 / 720)
+  await expect(status).toContainText('Đang cầm')
+  await button(page, 'Thoát').click()
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
 })
 
 test('a stalled or failed detector releases the camera', async ({ page, hasTouch }) => {
