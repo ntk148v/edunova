@@ -73,6 +73,14 @@ test('same board across pointer modes', async ({ page, hasTouch }) => {
 })
 
 test('a cancelled drag leaves the board intact through spare and equal sharing', async ({ page, hasTouch }) => {
+  await page.addInitScript(() => {
+    const play = HTMLAudioElement.prototype.play
+    HTMLAudioElement.prototype.play = function () {
+      if (this.src.endsWith('/picnic/bell.wav')) performance.mark('picnic.bell')
+      return play.call(this)
+    }
+  })
+  const bellHints = () => page.evaluate(() => performance.getEntriesByName('picnic.bell').length)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await page.getByRole('button', { name: 'Chơi ngay' }).click()
@@ -93,7 +101,9 @@ test('a cancelled drag leaves the board intact through spare and equal sharing',
     await pick(1068, 610)
     await page.getByRole('button', { name: 'Chơi tiếp' }).click()
   }
+  const afterDemo = await bellHints()
   await place(600, 533)
+  expect(await bellHints()).toBe(afterDemo + 1)
   await next()
   await place(360, 533)
   await pick(132, 565)
@@ -102,11 +112,14 @@ test('a cancelled drag leaves the board intact through spare and equal sharing',
   await pick(840, 533)
   await expect(status).toContainText('Giỏ còn 1 củ')
   await place(840, 533)
+  expect(await bellHints()).toBe(afterDemo + 2)
   await next()
+  const beforeSpare = await bellHints()
   await place(600, 576)
   await place(960, 460)
   await place(240, 460)
   await expect(status).toContainText('Giỏ còn 1 củ')
+  expect(await bellHints()).toBe(beforeSpare)
   await next()
   for (const x of [384, 816, 816, 384]) await place(x, 547)
   await expect(status).toContainText('Đĩa 1 có 2 củ. Đĩa 2 có 2 củ')

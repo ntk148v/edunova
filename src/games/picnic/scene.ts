@@ -193,7 +193,7 @@ class Picnic extends Phaser.Scene implements Controls {
       this.board = move(this.board, this.held, at)
       this.place()
       const { perPlate, plates, carrots } = rounds[this.board.round]
-      if (this.count(0) === carrots - perPlate * plates) {
+      if (this.board.round !== 'spare' && this.count(0) === carrots - perPlate * plates) {
         this.pulse(bell, 184)
         this.port.cue?.('picnic.bell')
       }
