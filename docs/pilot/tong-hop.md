@@ -1,8 +1,8 @@
 # Bữa tiệc thỏ con · Tổng hợp thử tại nhà
 
-Chỉ chứa số đếm tổng hợp và quyết định sản phẩm. Không đưa phiếu đã điền vào Git. Không ghi tên, ngày sinh, địa chỉ, liên hệ hay dữ liệu tay, ảnh, phim, âm thanh. Báo đúng cỡ mẫu thực tế; nếu mẫu ít, ghi rõ giới hạn.
+Chỉ chứa số đếm tổng hợp và quyết định sản phẩm. Không đưa phiếu đã điền vào Git. Không ghi tên, ngày sinh, địa chỉ, liên hệ hay dữ liệu tay, ảnh, phim, âm thanh. Báo đúng cỡ mẫu thực tế. Nếu mẫu ít, ghi rõ giới hạn.
 
-**Cách tính:** Tỉ lệ camera = Đúng một lần ÷ (Đúng một lần + Bỏ sót + Sai đích + Lặp). Cộng số lần trước khi chia, tách theo thiết bị. Hai cột “Chưa rõ ý định” và “Tự kích hoạt” **không** vào mẫu số. Mẫu số bằng 0 → ghi “chưa có dữ liệu”. So sánh với 90% trước khi làm tròn (ví dụ 18 ÷ (18+1+1+0) = 0,9).
+**Cách tính.** Tỉ lệ camera = Đúng một lần ÷ (Đúng một lần + Bỏ sót + Sai đích + Lặp). Cộng số lần trước khi chia, tách theo thiết bị. Hai cột “Chưa rõ ý định” và “Tự kích hoạt” **không** vào mẫu số. Mẫu số bằng 0 → ghi “chưa có dữ liệu”. So sánh với 90% trước khi làm tròn (ví dụ 18 ÷ (18+1+1+0) = 0,9).
 
 ## 1. Cỡ mẫu
 
@@ -18,11 +18,11 @@ Chỉ chứa số đếm tổng hợp và quyết định sản phẩm. Không �
 |---|---|---|---|
 | Số gia đình | | | |
 
-Ghi chú cỡ mẫu thực tế (mục tiêu 10 gia đình, số thật là bao nhiêu, trường hợp dở dừng):
+Ghi chú cỡ mẫu thực tế (mục tiêu 10 gia đình, số thật là bao nhiêu, trường hợp dở dừng).
 
 ## 2. Thao tác camera theo thiết bị
 
-Mỗi dòng một thiết bị. Hai cột cuối chỉ báo cáo riêng, không vào mẫu số.
+Mỗi dòng một thiết bị. Hai cột “Chưa rõ ý định” và “Tự kích hoạt” chỉ báo cáo riêng, không vào mẫu số.
 
 | Thiết bị | Đúng một lần | Bỏ sót | Sai đích | Lặp | Chưa rõ ý định | Tự kích hoạt | Mẫu số | Tỉ lệ |
 |---|---|---|---|---|---|---|---|---|
@@ -30,27 +30,27 @@ Mỗi dòng một thiết bị. Hai cột cuối chỉ báo cáo riêng, không 
 | Laptop nối TV | | | | | | | | |
 | Tablet | | | | | | | | |
 
-Kích hoạt ngoài ý muốn (tổng, báo riêng khỏi tỉ lệ):
+Kích hoạt ngoài ý muốn (tổng, báo riêng khỏi tỉ lệ).
 
 ## 3. Tự đặt củ đầu (mục tiêu 8/10)
 
 Chỉ tính lần chơi đầu, mỗi bé một lần, ngay sau mẫu.
 
-| Cách nhập | Đạt 8/10 | Không đạt | Chưa có cơ hội thử | Đã quan sát (tổng) |
+| Cách nhập | Tự đặt được | Không tự đặt được | Chưa có cơ hội thử | Đã quan sát (tổng) |
 |---|---|---|---|---|
 | Camera | | | | |
 | Chạm/chuột | | | | |
 
-## 4. Lượt ngoài màn hình: trước và sau
+## 4. Lượt ngoài màn hình trước và sau
 
-Mỗi bé một dòng kết quả cho mỗi lần; đánh dấu riêng bé đã làm được ngay từ trước.
+Mỗi ô ghi tổng số bé. Mỗi bé được đếm một lần ở mỗi hàng.
 
 | Lần | Tự làm | Sau gợi ý | Chưa xong | Không quan sát được |
 |---|---|---|---|---|
 | Trước | | | | |
 | Sau | | | | |
 
-Trong số “Tự làm” lúc trước, số bé đã biết làm từ đầu:
+Trong số “Tự làm” lúc trước, ghi số bé đã biết làm từ đầu.
 
 ## 5. Hỗ trợ và trải nghiệm
 
@@ -65,11 +65,11 @@ Trong số “Tự làm” lúc trước, số bé đã biết làm từ đầu:
 
 ## 6. Trường hợp chưa rõ
 
-Mô tả bằng số đếm, không kèm thông tin nhận diện:
+Mô tả bằng số đếm, không kèm thông tin nhận diện.
 
 ## 7. Quyết định sản phẩm
 
-Ngưỡng tham chiếu: 8/10 bé tự đặt củ đầu; tỉ lệ camera đúng ≥ 90%.
+Ngưỡng tham chiếu là 8/10 bé tự đặt củ đầu và tỉ lệ camera đúng ≥ 90%.
 
 - [ ] Đạt cả hai ngưỡng → mở rộng.
 - [ ] Chưa đạt → liệt kê điểm gây khó, sửa rồi thử lại trước khi mở rộng.
@@ -77,4 +77,4 @@ Ngưỡng tham chiếu: 8/10 bé tự đặt củ đầu; tỉ lệ camera đún
 - [ ] Chỉ làm được trên màn hình → chỉnh nhiệm vụ.
 - [ ] Webcam không mang lại lợi ích quan sát được → hoãn body tracking.
 
-Quyết định và lý do (điền sau khi có quan sát thật, không dùng dữ liệu giả):
+Quyết định và lý do (điền sau khi có quan sát thật, không dùng dữ liệu giả).
