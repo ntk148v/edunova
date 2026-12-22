@@ -24,7 +24,9 @@ Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiể
 - [ ] Tắt camera giữa lượt. Đặt tiếp bằng chuột. Thử thoát sau khi mất tay và kiểm tra kết quả trước đó trong **Phụ huynh** vẫn giữ nguyên.
 - [ ] Kiểm tra riêng khi tắt camera, thoát và chuyển tab. Đèn camera phải tắt nếu chỉ EduNova đang dùng webcam. Quay lại tab không tự bật lại.
 - [ ] Kiểm tra yêu cầu mạng từ lúc mở trang. Chỉ tải model sau khi đồng ý. Dừng buổi thử nếu có kết nối ngoài dự kiến.
-- [ ] Đo thời gian xử lý khung hình và độ trễ phản hồi trên laptop. Tách thời gian chủ động giữ tay (hiện là 650 ms) khỏi trễ xử lý. Nếu phản hồi bị ngắt, điều tra trước khi thử với trẻ.
+- [ ] Mở trang với đuôi `?kiem-tra-camera` (ví dụ `http://localhost:5173/?kiem-tra-camera`), rồi bật camera như bình thường. Bảng Đo kỹ thuật camera hiện ở góc trên bên trái. Bảng không nhận thao tác và chỉ giữ số liệu trong bộ nhớ của trang.
+- [ ] Chơi một lượt đủ dài. Ghi trên giấy trung vị và p95 của Khoảng cách khung, Nhận diện tay và Trễ xử lý. Thời gian Giữ tay chủ động (650 ms) được tính riêng, không cộng vào trễ xử lý.
+- [ ] Thiết kế chưa đặt ngưỡng độ trễ. Nếu vòng tròn giữ tay bị giật hoặc phản hồi chậm rõ rệt, điều tra trước khi thử với trẻ. Nếu bảng báo không có lúc ghi khung hình, trễ thật cao hơn số hiển thị.
 
 ## Lời hướng dẫn
 
