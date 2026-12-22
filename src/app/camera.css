@@ -1,0 +1,113 @@
+.camera-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.camera-actions button[aria-label="Tạm dừng"] { padding-inline: 0.6em; }
+.camera-on svg { color: var(--color-toffee); }
+.camera-permission, .camera-guide p, .camera-notice {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border-radius: 2rem;
+  border: 0.25rem solid var(--color-light);
+  box-shadow: 0 0.32rem var(--color-crust), var(--shadow-card);
+  font-weight: 700;
+}
+
+.camera-permission {
+  width: min(92vw, 30rem);
+  padding: clamp(1.1rem, 4vw, 2rem);
+}
+
+.camera-permission::backdrop { background: color-mix(in oklch, var(--color-ink) 60%, transparent); }
+.camera-permission .nova-sprite { width: 4rem; margin: auto; transform: rotate(-12deg); }
+.camera-permission h2 { color: var(--color-accent); text-align: center; margin: 0.5em 0; }
+.camera-permission div { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.camera-permission button, .camera-notice button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  background: var(--color-crust);
+  cursor: pointer;
+  font-weight: 900;
+  padding: 0.6rem 1rem;
+}
+
+.camera-permission button:last-child { background: var(--color-accent); color: var(--color-paper); }
+.camera-notice {
+  position: fixed;
+  z-index: 3;
+  inset: auto auto 2dvh 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  margin: 0;
+  padding: 0.4em 1em;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.camera-guide, .hand-cursor {
+  position: fixed;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+
+.camera-guide {
+  width: 24vmin;
+  display: grid;
+  place-items: center;
+  background: var(--color-accent);
+  border: 0.3rem dashed var(--color-paper);
+  box-shadow: 0 0 0 100vmax color-mix(in oklch, var(--color-ink) 36%, transparent);
+}
+
+.camera-guide svg {
+  width: 62%;
+  fill: var(--color-paper);
+  stroke: var(--color-crust);
+  stroke-width: 2;
+}
+
+.camera-guide .nova-sprite {
+  position: absolute;
+  width: 58%;
+  right: 80%;
+  bottom: 36%;
+  transform: rotate(-12deg);
+}
+
+.camera-guide p {
+  position: absolute;
+  text-align: center;
+  margin: 0;
+  padding: 0.55em 1.1em;
+  top: 108%;
+  width: max-content;
+  max-width: 94vw;
+}
+
+.hand-cursor {
+  width: clamp(2.5rem, 8vmin, 5rem);
+  background: var(--color-ink);
+  mask: radial-gradient(closest-side, black 12%, transparent 14% 60%, black 62%);
+}
+
+.hand-cursor::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  inset: 4%;
+  background: conic-gradient(var(--color-carrot) var(--dwell), var(--color-paper) 0);
+}
+
+@media (max-height: 24rem) {
+  .camera-guide p { top: auto; bottom: 108%; font-size: 0.875rem; }
+}
