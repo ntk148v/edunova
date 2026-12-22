@@ -1,7 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { resolveCue } from '../content/catalog'
 import { assess } from '../learning/assess'
 import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract'
 import { mount } from '../runtime/host'
+import './play.css'
 
 type Props = SessionPort & { game: Game; children?: ReactNode }
 
@@ -49,21 +51,44 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
     },
   }), [game])
 
+  const prompt = state && !failed ? `${game.id}.${state.done ? 'success' : state.task}` : null
+  const replay = state?.hinted || state?.task === 'share'
   return (
     <section className="play">
       <header>
-        <button type="button" onClick={leave}>Thoát</button>
-        <button type="button" disabled={!state || failed}
-          onClick={() => state && cue?.(`${game.id}.${state.task}`)}>Nghe lại</button>
+        <button type="button" onClick={leave}>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M28 16H5M15 5 4 16l11 11" />
+          </svg>
+          <span>Thoát</span>
+        </button>
+        {prompt && <h1 aria-live="polite">{resolveCue(prompt).text}</h1>}
+        <p role="status" className={prompt ? 'play-summary' : undefined}>
+          {failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở bữa tiệc…'}
+        </p>
+        <button type="button" disabled={!prompt} onClick={() => prompt && cue?.(prompt)}>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="currentColor" stroke="none"
+              d="M4 10h4l7-6q3-2 3 2v20q0 4-3 2l-7-6H4q-2 0-2-2v-8q0-2 2-2Z" />
+            <path d="M22 11q4 5 0 10M26 7q8 9 0 18" />
+          </svg>
+          <span>Nghe lại</span>
+        </button>
         {children}
       </header>
-      <div className="stage" ref={host} style={{ maxWidth: 1200 }} />
-      <p role="status">{failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở bữa tiệc…'}</p>
-      {state?.done && (
-        <button type="button" onClick={() => controls.current?.next()}>
-          {state.hinted || state.task === 'share' ? 'Chơi lại' : 'Chơi tiếp'}
-        </button>
-      )}
+      <div className="play-board">
+        <div className="play-frame">
+          <div className="stage" ref={host} />
+          {state?.done && !failed && (
+            <button type="button" data-hand="next" onClick={() => controls.current?.next()}>
+              {replay ? 'Chơi lại' : 'Chơi tiếp'}
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d={replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   )
 }

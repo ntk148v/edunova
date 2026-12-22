@@ -1,0 +1,174 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom
+ * idea: "Help Bông lay the table, one carrot at a time." · vibe: "Sunlit Vietnamese cut-paper picture book"
+ * paper: oklch(98% 0.028 87) · accent: oklch(49% 0.095 178) · display: Baloo 2 · body: Nunito
+ * nav: exit, narration and camera · signature: Bông's picnic in a paper frame
+ * states: loading, failed, playing, complete · axes: light/rounded-heavy/cool · posture: full-palette · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, reserve the scene's full extent as the prompt wraps */
+
+.play {
+  --board-size: 75rem;
+  --control: 3rem;
+  --edge: clamp(0.75rem, 2.2vmin, 1.75rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  gap: clamp(1rem, 2.6vmin, 2rem);
+  overflow: clip;
+  user-select: none;
+}
+
+.play::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2rem;
+  background: center / cover url('/art/common/valley.png');
+  filter: blur(0.6rem);
+}
+
+main[data-family="true"] .play {
+  --board-size: 96rem;
+  --control: 3.5rem;
+  --edge: 0.75rem;
+}
+
+main[data-family="true"] .play::before { opacity: 0.55; }
+
+.play > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, var(--board-size), max(64rem, 160dvh));
+  gap: clamp(0.65rem, 1.2vw, 1.25rem);
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+}
+
+.play > header :is(h1, p) {
+  margin: 0;
+  flex: 1;
+  font: 800 clamp(1.25rem, min(2.5vw, 4.5dvh), 2.25rem)/1.1 var(--font-display);
+  text-align: center;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.2em var(--color-paper);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.1em 0.05em var(--color-shadow));
+}
+
+.play-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The toolbar may wrap. Fit the whole 1200 × 720 scene in the remaining space. */
+.play-board {
+  width: min(100%, var(--board-size));
+  min-height: 0;
+  aspect-ratio: 5 / 3;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.play-frame {
+  position: relative;
+  width: min(100%, 100cqh * 5 / 3);
+  aspect-ratio: 5 / 3;
+  border-radius: clamp(0.9rem, 3.5vmin, 2rem);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 0.35rem var(--color-paper), 0 0.25rem 0 0.35rem var(--color-crust), var(--shadow-card);
+}
+
+.play .stage, .play canvas { border-radius: inherit; }
+
+.play button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  min-width: var(--control);
+  padding: 0.45em 1em;
+  gap: 0.45em;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 0 0.18em var(--color-crust), var(--shadow-card);
+  font-weight: 900;
+  white-space: nowrap;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.play button svg {
+  width: 1.35em;
+  height: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play [data-hand="next"] {
+  position: absolute;
+  top: max(0.75rem, 5%);
+  right: max(0.75rem, 3%);
+  font-size: clamp(1rem, 2.5cqw, 2rem);
+  font-weight: 1000;
+  border: 0.13em solid var(--color-paper);
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  box-shadow: inset 0 -0.13em var(--color-ink), 0 0.1em var(--color-crust), var(--shadow-card);
+}
+
+.play [data-hand="next"] svg { color: var(--color-gold); }
+.play button:disabled { cursor: not-allowed; opacity: 0.55; }
+.play button:focus-visible { box-shadow: 0 0 0 9px var(--color-light); }
+
+@media (hover: hover) {
+  .play button:enabled:hover { transform: scale(1.04); }
+}
+
+.play button:enabled:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .play button { transition: none; }
+  .play button:enabled:hover, .play button:enabled:active { transform: none; }
+}
+
+@media (max-width: 55rem) and (orientation: landscape), (max-width: 37rem) {
+  .play > header button { padding: 0; }
+  .play > header button span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 31rem), (orientation: portrait) {
+  .play > header { width: 100%; flex-wrap: wrap; gap: 1.25rem 0.75rem; }
+  .play > header :is(h1, p) { order: 1; flex-basis: 100%; font-size: clamp(1.45rem, 5vw, 2.5rem); }
+  .play > header button:first-child { margin-right: auto; }
+}
+
+@media (max-aspect-ratio: 4/5) and (min-height: 35rem) {
+  .play [data-hand="next"] {
+    inset: calc(100% + 1.25rem) 0 auto;
+    width: max-content;
+    margin-inline: auto;
+    font-size: clamp(1.125rem, 3.5cqw, 2rem);
+  }
+}
