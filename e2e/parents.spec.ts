@@ -106,3 +106,13 @@ test('storage failures leave settings usable and warn when a previous save may r
   await button(page, 'Chơi ngay').click()
   await expect(page.locator('canvas')).toBeVisible()
 })
+
+test('the offline tip keeps Nova and the parent button separately reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('./')
+  await button(page, 'Chơi ngay').click()
+  await button(page, 'Thoát').click()
+  await button(page, 'Nghe Nova hướng dẫn').click({ timeout: 3000 })
+  await button(page, 'Phụ huynh').click()
+  await expect(page.getByRole('heading', { name: 'Góc phụ huynh' })).toBeVisible()
+})

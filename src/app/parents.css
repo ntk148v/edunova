@@ -135,7 +135,6 @@
 .family-tip .nova-sprite { width: clamp(3rem, 8vw, 5rem); flex-shrink: 0; transform: rotate(-10deg); }
 .family-tip button { min-width: 2.75rem; padding: 0; }
 .family-tip:has(button) { border-radius: 0; justify-content: center; }
-.family-tip:has(button) + .welcome .welcome-stage { min-height: max(100dvh - 9rem, 22rem); }
 
 @media (max-width: 49rem) {
   .parents-columns { grid-template-columns: 1fr; }
