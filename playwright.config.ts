@@ -12,7 +12,7 @@ export default defineConfig({
   use: { baseURL, viewport: { width: 1200, height: 900 } },
   webServer: {
     command: preview
-      ? `npm run preview -- --host 127.0.0.1 --strictPort --base=${preview}`
+      ? `npm run preview -- --host 127.0.0.1 --strictPort --bypass-lock --base=${preview}`
       : 'npm run dev -- --host 127.0.0.1 --strictPort --bypass-lock',
     url: baseURL,
     reuseExistingServer: !process.env.CI && !preview,

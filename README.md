@@ -4,6 +4,19 @@
 
 ![Màn hình mở đầu với Bông, Nova và hai cách vào chơi](docs/concepts/edunova-welcome.png)
 
+## Bản thử ba trò
+
+![Lọ bong bóng và ngôi nhà gỗ trong hộp đồ chơi](docs/concepts/edunova-toybox.png)
+
+Chạy `npm run dev -- --open "/?toybox"` để mở thẳng bản thử. Hoặc thêm `?toybox` vào địa chỉ trang, ví dụ [mở bản thử khi chạy Vite](http://localhost:5173/?toybox). Chọn **Hộp đồ chơi**, sau đó chọn một trong hai món. Cả hai trò mở ở chế độ chơi tự do. Chọn **Thử thách** để nhận nhiệm vụ.
+
+| Trò | Cách chơi | Hoạt động ngoài màn hình |
+|---|---|---|
+| Bong bóng sắc màu | Làm vỡ hai quả rồi rung chuông. Nếu làm vỡ quá hai, rung chuông để thử lại. | Vỗ tay hai lần rồi đổi lượt |
+| Ngôi nhà hình khối | Xếp các khối tùy ý. Trong thử thách, chọn khối tròn cho ô cửa, kể cả khi khối vuông có cùng màu. | Tìm một vật tròn trong phòng |
+
+Trò mới chỉ lưu thử thách hoàn thành mà không bị gián đoạn. Không chấm chơi tự do. Dùng **Thoát** để quay về với Bông và xem gợi ý cho gia đình. Đường dẫn mặc định giữ riêng giao diện một trò cho buổi quan sát T9. Hai đường dẫn dùng chung cài đặt và tiến trình trên cùng trình duyệt.
+
 ## Chơi tại nhà
 
 1. Chọn **Chơi ngay** để dùng chuột hoặc cảm ứng. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
@@ -44,11 +57,12 @@ Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/eduno
 
 ## Trước khi mở rộng
 
-Đây là mốc một trò. Cần thử với webcam và tablet thật, nghe duyệt giọng tổng hợp, rồi quan sát tại nhà trước khi quyết định bổ sung hai trò Toybox. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
+Hai trò Toybox được triển khai thử trước khi có kết quả T9. Cần thử với webcam và tablet thật, nghe duyệt giọng tổng hợp, rồi quan sát tại nhà trước khi quyết định đưa chúng vào bản mặc định. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
 
-- [Kiểm tra thiết bị và nghe 11 câu hướng dẫn](docs/pilot/kiem-tra-thiet-bi.md)
+- [Kiểm tra thiết bị và nghe các câu hướng dẫn](docs/pilot/kiem-tra-thiet-bi.md)
 - [Phiếu quan sát tại nhà](docs/pilot/quan-sat-bua-tiec-tho-con.md)
 - [Mẫu tổng hợp ẩn danh](docs/pilot/tong-hop.md)
+- [Kiểm tra và phát hành web tĩnh](docs/release.md)
 - [Nguồn tranh, âm thanh, model và phông chữ](docs/assets.md)
 - [Thiết kế sản phẩm](docs/superpowers/specs/2026-12-22-edunova-mvp-design.md)
 - [Kế hoạch phát triển](docs/superpowers/plans/2026-12-22-edunova-mvp.md)

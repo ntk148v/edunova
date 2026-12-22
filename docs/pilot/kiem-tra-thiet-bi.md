@@ -28,6 +28,14 @@ Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiể
 - [ ] Chơi một lượt đủ dài. Ghi trên giấy trung vị và p95 của Khoảng cách khung, Nhận diện tay và Trễ xử lý. Thời gian Giữ tay chủ động (650 ms) được tính riêng, không cộng vào trễ xử lý.
 - [ ] Thiết kế chưa đặt ngưỡng độ trễ. Nếu vòng tròn giữ tay bị giật hoặc phản hồi chậm rõ rệt, điều tra trước khi thử với trẻ. Nếu bảng báo không có lúc ghi khung hình, trễ thật cao hơn số hiển thị.
 
+## Hai trò thử nghiệm
+
+Mở `?toybox` riêng với người lớn. Giữ buổi quan sát T9 ở trang mặc định.
+
+- [ ] Chọn **Hộp đồ chơi**. Chơi tự do, rồi chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
+- [ ] Cầm một khối gỗ, đưa tay chậm qua sân rồi giữ ở đích. Ghi lại nếu khối rơi giữa đường. Bộ điều khiển hiện đếm lại 650 ms khi tay di chuyển quá 48 đơn vị trong cảnh rộng 1.200 đơn vị. Tay đi quá chậm có thể vẫn bị coi là đứng yên.
+- [ ] Thử khối vuông cùng màu với khối tròn, sau đó thử khối tròn nhỏ hơn ở lượt kế tiếp. Kiểm tra **Phụ huynh** chỉ ghi nhận các thử thách hoàn thành liên tục.
+
 ## Lời hướng dẫn
 
 Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng. Mời giáo viên góp ý về câu chữ trước khi thu chính thức. Trong trò chơi, bấm **Nghe lại** giữa câu và thử tắt tiếng.
@@ -45,5 +53,14 @@ Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ
 | ☐ | [picnic.retry](../../public/audio/vi/picnic/retry.wav) | Con thử nhìn lại các đĩa nhé! |
 | ☐ | [picnic.success](../../public/audio/vi/picnic/success.wav) | Cảm ơn con! Mời các bạn cùng ăn nào! |
 | ☐ | [picnic.hint](../../public/audio/vi/picnic/hint.wav) | Con cùng xem Nova làm nhé! |
+| ☐ | [common.toys](../../public/audio/vi/common/toys.wav) | Con chọn lọ bong bóng hoặc ngôi nhà nhé! |
+| ☐ | [bubbles.free](../../public/audio/vi/bubbles/free.wav) | Con chạm vào bong bóng xem nào! |
+| ☐ | [bubbles.count](../../public/audio/vi/bubbles/count.wav) | Con làm vỡ hai quả rồi gõ chuông nhé. |
+| ☐ | [bubbles.retry](../../public/audio/vi/bubbles/retry.wav) | Mình thử lại nhé. Con làm vỡ hai quả thôi nhé! |
+| ☐ | [bubbles.success](../../public/audio/vi/bubbles/success.wav) | Đúng hai quả rồi! |
+| ☐ | [house.free](../../public/audio/vi/house/free.wav) | Con thử xếp các khối gỗ nhé! |
+| ☐ | [house.circle](../../public/audio/vi/house/circle.wav) | Con tìm miếng hình tròn cho ô cửa nhé. |
+| ☐ | [house.retry](../../public/audio/vi/house/retry.wav) | Con nhìn lại hình của ô cửa nhé! |
+| ☐ | [house.success](../../public/audio/vi/house/success.wav) | Hình tròn vừa khít rồi! |
 
 Sau khi kiểm tra, xóa kết quả chơi thử của người lớn trên trình duyệt dành cho buổi thử. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

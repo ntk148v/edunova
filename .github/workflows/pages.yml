@@ -1,0 +1,54 @@
+name: EduNova Pages
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this verified build to GitHub Pages
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: grep '^[0-9a-f]\{64\}  public/vision/' docs/assets.md | sha256sum -c -
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Verify root and project builds
+        env:
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          for base in / "/$REPO/"; do
+            npm run build -- --base="$base"
+            PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts
+          done
+      - uses: actions/upload-pages-artifact@v4
+        if: inputs.publish
+        with:
+          path: dist
+  deploy:
+    needs: verify
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
