@@ -28,6 +28,7 @@ describe('registry', () => {
   })
 
   it('never loads scenes when listing games', () => {
+    entries([picnic])
     expect(loads).toBe(0)
   })
 
