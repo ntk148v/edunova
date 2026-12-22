@@ -19,6 +19,14 @@ export function App() {
   const game = games[0]
 
   useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (progress.sync(event)) setSettings(progress.settings)
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [progress])
+
+  useEffect(() => {
     setVolume(settings.volume)
     if (settings.volume > 0) lastVolume.current = settings.volume
   }, [settings.volume])
@@ -29,7 +37,7 @@ export function App() {
     setScreen(next)
   }
 
-  function configure(next: Settings) {
+  function configure(next: Partial<Settings>) {
     progress.configure(next)
     setSettings(progress.settings)
   }
@@ -69,7 +77,7 @@ export function App() {
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}
         muted={settings.volume === 0}
-        onSound={() => configure({ ...settings, volume: settings.volume ? 0 : lastVolume.current })}
+        onSound={() => configure({ volume: settings.volume ? 0 : lastVolume.current })}
       />
       {camera.overlay}
     </>

@@ -38,7 +38,7 @@ export function FamilyTip({ dismiss }: { dismiss?: () => void }) {
 interface Props {
   progress: Progress
   settings: Settings
-  configure: (settings: Settings) => void
+  configure: (settings: Partial<Settings>) => void
   reset: () => boolean
   back: () => void
 }
@@ -81,11 +81,11 @@ export function Parents({ progress, settings, configure, reset, back }: Props) {
               <label htmlFor="volume">Âm lượng <span aria-hidden="true">{volume}%</span></label>
               <input id="volume" type="range" min="0" max="100" value={volume}
                 aria-valuetext={`${volume}%`}
-                onChange={event => configure({ ...settings, volume: event.target.valueAsNumber / 100 })} />
+                onChange={event => configure({ volume: event.target.valueAsNumber / 100 })} />
               <label>
                 Chế độ gia đình
                 <input type="checkbox" checked={settings.family} aria-describedby="family-detail"
-                  onChange={event => configure({ ...settings, family: event.target.checked })} />
+                  onChange={event => configure({ family: event.target.checked })} />
               </label>
               <p id="family-detail">Phóng to vùng chạm khi cả nhà chơi trên màn hình lớn.</p>
               <button type="button" className="parents-delete" onClick={() => confirmation.current?.showModal()}>

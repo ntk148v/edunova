@@ -18,7 +18,8 @@ export interface Progress {
   /** Xóa kết quả đã lưu; trả về false khi bản ghi cũ không xóa được hoặc không xác nhận được xóa. */
   clear(): boolean
   readonly settings: Settings
-  configure(settings: Settings): void
+  configure(settings: Partial<Settings>): void
+  sync(event: StorageEvent): boolean
   readonly persistent: boolean
 }
 
@@ -94,21 +95,42 @@ export function openProgress(storage: () => Storage): Progress {
   let store: Storage | null = null
   let persistent = false
 
+  // So sánh với bản đã lưu, không so với bản trong bộ nhớ. Khi hết dung lượng,
+  // các lần chỉnh sửa tiếp theo vẫn dựa trên kết quả chưa ghi được của phiên này.
+  let saved: string | null = null
+
+  function refresh(): boolean {
+    if (!store) return false
+    try {
+      const current = store.getItem(KEY)
+      if (current !== saved) {
+        snapshot = parse(current)
+        saved = current
+        persistent = true
+      }
+      return true
+    } catch {
+      persistent = false
+      return false
+    }
+  }
+
   try {
     store = storage()
-    snapshot = parse(store.getItem(KEY))
-    persistent = true
+    persistent = refresh()
   } catch {
-    // Giữ tham chiếu store nếu đã lấy được trước khi lỗi xảy ra để clear vẫn
-    // xóa được bản ghi cũ, thay vì báo thành công mà không đụng tới storage.
     persistent = false
   }
 
-  /** Ghi bản ghi xuống storage; lỗi ghi chỉ tắt `persistent`, giữ tham chiếu để clear vẫn xóa được. */
-  function save(): void {
-    if (!store) return
+  function edit(change: () => void): void {
+    // Sự kiện storage của tab khác có thể chưa đến. Không ghi đè nếu không đọc được.
+    const readable = refresh()
+    change()
+    if (!store || !readable) return
     try {
-      store.setItem(KEY, JSON.stringify(snapshot))
+      const text = JSON.stringify(snapshot)
+      store.setItem(KEY, text)
+      saved = text
       persistent = true
     } catch {
       persistent = false
@@ -116,14 +138,21 @@ export function openProgress(storage: () => Storage): Progress {
   }
 
   return {
+    sync(event: StorageEvent): boolean {
+      if (!store || event.storageArea !== store || (event.key !== null && event.key !== KEY)) return false
+      refresh()
+      return true
+    },
+
     put(result: Result): void {
       const clean = pickResult(result)
       if (!clean) return
-      snapshot.results = snapshot.results.filter(
-        (item) => item.game !== clean.game || item.task !== clean.task,
-      )
-      snapshot.results.unshift(clean)
-      save()
+      edit(() => {
+        snapshot.results = snapshot.results.filter(
+          (item) => item.game !== clean.game || item.task !== clean.task,
+        )
+        snapshot.results.unshift(clean)
+      })
     },
 
     latest(game: string, task: string): Result | null {
@@ -140,6 +169,7 @@ export function openProgress(storage: () => Storage): Progress {
       if (!store) return false
       try {
         store.removeItem(KEY)
+        saved = null
         return true
       } catch {
         return false
@@ -150,9 +180,10 @@ export function openProgress(storage: () => Storage): Progress {
       return { ...snapshot.settings }
     },
 
-    configure(next: Settings): void {
-      snapshot.settings = pickSettings(next)
-      save()
+    configure(next: Partial<Settings>): void {
+      edit(() => {
+        snapshot.settings = pickSettings({ ...snapshot.settings, ...next })
+      })
     },
 
     get persistent(): boolean {

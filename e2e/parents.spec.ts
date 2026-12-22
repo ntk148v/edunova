@@ -116,3 +116,29 @@ test('the offline tip keeps Nova and the parent button separately reachable', as
   await button(page, 'Phụ huynh').click()
   await expect(page.getByRole('heading', { name: 'Góc phụ huynh' })).toBeVisible()
 })
+
+test('a reset reaches an open parent view and muting in that tab keeps results erased', async ({ page, context }) => {
+  await page.goto('./')
+  await page.evaluate(() => localStorage.setItem('edunova.v1', JSON.stringify({
+    version: 1,
+    results: [{ game: 'picnic', task: 'pair', skill: 'one-to-one', outcome: 'independent' }],
+    settings: { volume: 0.5, family: true },
+  })))
+  await page.reload()
+  const other = await context.newPage()
+  await other.goto('./')
+  for (const tab of [page, other]) {
+    await button(tab, 'Phụ huynh').click()
+    await expect(tab.getByText('Tự làm')).toBeVisible()
+  }
+
+  await button(page, 'Xóa tiến trình').click()
+  await button(page, 'Xác nhận xóa').click()
+  await expect.soft(other.getByText('Tự làm')).toBeHidden()
+  await expect.soft(other.getByRole('checkbox')).not.toBeChecked()
+  await button(other, 'Quay lại').click()
+  await button(other, 'Tắt âm thanh').click()
+  expect(await other.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1')!)))
+    .toEqual({ version: 1, results: [], settings: { volume: 0, family: false } })
+  await expect(page.getByRole('slider')).toHaveValue('0')
+})

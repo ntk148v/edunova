@@ -160,6 +160,52 @@ describe('openProgress', () => {
     expect(second.settings).toEqual({ volume: 0.5, family: true })
   })
 
+  it('respects a reset in another tab even before a storage event arrives', () => {
+    const storage = fakeStorage()
+    const first = openProgress(() => storage)
+    first.put(result)
+    first.configure({ volume: 0.6, family: true })
+    const second = openProgress(() => storage)
+    first.clear()
+    second.configure({ volume: 0 })
+    const reopened = openProgress(() => storage)
+    expect(reopened.all()).toEqual([])
+    expect(reopened.settings).toEqual({ volume: 0, family: false })
+  })
+
+  it('adds only the new result to the latest shared snapshot', () => {
+    const storage = fakeStorage()
+    const first = openProgress(() => storage)
+    first.put(result)
+    const second = openProgress(() => storage)
+    first.clear()
+    const pair = { ...result, task: 'pair' }
+    const share = { ...result, task: 'share' }
+    first.put(pair)
+    first.configure({ volume: 0.5, family: true })
+    second.put(share)
+    const reopened = openProgress(() => storage)
+    expect(reopened.all()).toEqual([share, pair])
+    expect(reopened.settings).toEqual({ volume: 0.5, family: true })
+  })
+
+  it('keeps unsaved results and settings across edits after hitting the quota', () => {
+    const options = { failSet: false }
+    const storage = fakeStorage(options)
+    const progress = openProgress(() => storage)
+    progress.put(result)
+    options.failSet = true
+    const pair = { ...result, task: 'pair' }
+    progress.put(pair)
+    progress.configure({ volume: 0.5, family: true })
+    expect(progress.all()).toEqual([pair, result])
+    expect(progress.persistent).toBe(false)
+    options.failSet = false
+    progress.put({ ...result, outcome: 'helped' })
+    expect(openProgress(() => storage).latest('picnic', 'pair')).toEqual(pair)
+    expect(openProgress(() => storage).settings).toEqual({ volume: 0.5, family: true })
+  })
+
   it('clears only app keys after confirmation', () => {
     const storage = fakeStorage({ seed: { 'other.key': 'keep' } })
     const progress = openProgress(() => storage)
