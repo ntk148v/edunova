@@ -1,0 +1,317 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom
+ * idea: "Step into Bông's picnic by tapping a friend." · vibe: "Sunlit Vietnamese cut-paper picture book"
+ * paper: oklch(98% 0.028 87) · accent: oklch(49% 0.095 178) · display: Baloo 2 · body: Nunito
+ * nav: sound and parents · signature: two-colour picnic title in Bông's overall and carrot colours
+ * states: sound on/off · axes: light/rounded-heavy/cool · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, fit accents and masks separately from button metrics */
+/* Hallmark · waive 38iii · one two-tone title · the colours pair thỏ con with Bông's bright carrot and teal overalls */
+/* Hallmark · waive 39b · no forms on the title screen · Chơi ngay has a large target for preschoolers using a shared tablet */
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('/fonts/baloo-2-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('/fonts/baloo-2-vietnamese-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-vietnamese-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+
+:root {
+  --font-display: 'Baloo 2', 'Nunito', sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --color-paper: oklch(98% 0.028 87);
+  --color-ink: oklch(33% 0.063 185);
+  --color-accent: oklch(49% 0.095 178);
+  --color-accent-ink: var(--color-paper);
+  --color-focus: oklch(29% 0.11 260);
+  --color-carrot: oklch(64% 0.19 41);
+  --color-gold: oklch(85% 0.16 81);
+  --color-toffee: oklch(53% 0.16 40);
+  --color-crust: oklch(86% 0.068 80);
+  --color-shadow: oklch(26% 0.058 49 / 28%);
+  --color-light: oklch(99% 0.01 85);
+  --color-clear: transparent;
+  --radius-pill: 999px;
+  --shadow-card: 0 0.4rem 0.8rem var(--color-shadow);
+  --dur-micro: 120ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --container: 104rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-accent) var(--color-paper); }
+body {
+  margin: 0;
+  font: 1rem/1.5 var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  caret-color: var(--color-accent);
+}
+
+::selection { color: var(--color-accent-ink); background: var(--color-accent); }
+button, input, select, textarea { font: inherit; }
+h1, h2, h3 {
+  min-width: 0;
+  font: 800 2rem/1.15 var(--font-display);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--color-light);
+}
+
+.welcome {
+  background-size: cover;
+  background-position: center;
+  user-select: none;
+}
+
+.welcome-stage {
+  width: min(100%, var(--container), 225dvh);
+  min-height: max(100dvh, 20rem);
+  margin-inline: auto;
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.welcome button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: var(--color-clear);
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.welcome-bar button, .welcome-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6em 1.12em;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  box-shadow: 0 0.18em var(--color-crust), var(--shadow-card);
+}
+
+.welcome button:disabled { opacity: 0.6; cursor: not-allowed; }
+.welcome button:focus-visible { box-shadow: 0 0 0 9px var(--color-light); }
+
+.welcome button svg {
+  width: 1.35em;
+  height: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.welcome-bar {
+  position: absolute;
+  z-index: 1;
+  inset: max(env(safe-area-inset-top), 3.8dvh) max(env(safe-area-inset-right), 3.5cqw) auto max(env(safe-area-inset-left), 3.5cqw);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.2cqw, 1.25rem);
+  font-size: clamp(1rem, min(1.45cqw, 2.6dvh), 1.4rem);
+}
+
+.welcome-bar .welcome-sound {
+  padding: 0;
+  width: 2.7em;
+  aspect-ratio: 1;
+}
+
+/* Nova occupies the 362 × 420 crop at (45, 450) on the 1254px sheet. */
+.nova-sprite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 362 / 420;
+  background-size: 346.41% auto;
+  background-position: 5.045% 53.96%;
+  background-repeat: no-repeat;
+}
+
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  font: 800 clamp(1.75rem, min(3.1cqw, 5.8dvh), 3.2rem)/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--color-accent);
+  -webkit-text-stroke: 0.16em var(--color-paper);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.08em 0.04em var(--color-shadow));
+}
+
+.welcome-brand span span { color: var(--color-carrot); }
+.welcome-brand .nova-sprite { width: 1.52em; margin-right: 0.08em; transform: rotate(-12deg); }
+
+.welcome-title, .welcome-actions {
+  width: 50%;
+  margin: 0 0 0 3%;
+  text-align: center;
+}
+
+.welcome-title {
+  position: relative;
+  margin-top: 4dvh;
+  font-size: min(11.8cqw, 20dvh);
+  line-height: 0.81;
+  letter-spacing: -0.035em;
+  color: var(--color-accent);
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 0.036em var(--color-crust)) drop-shadow(0 0.05em 0.04em var(--color-shadow));
+}
+
+.welcome-title span {
+  display: block;
+  -webkit-text-stroke: 0.16em var(--color-paper);
+  paint-order: stroke fill;
+}
+
+.welcome-title span + span { color: var(--color-carrot); font-size: 1.08em; }
+
+.sparkles {
+  position: absolute;
+  width: 0.36em;
+  fill: var(--color-gold);
+  stroke: var(--color-paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.sparkles:first-of-type { top: 48%; left: calc(50% - 2.1em); transform: rotate(-12deg); }
+.sparkles:last-child { top: -10%; right: calc(50% - 2.1em); transform: rotate(24deg); }
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: max(1.2rem, min(1.8cqw, 3.4dvh));
+  margin-top: min(4.1cqw, 7dvh);
+  font-size: clamp(1rem, min(1.7cqw, 3.15dvh), 1.8rem);
+}
+
+.welcome-actions .welcome-play {
+  font-size: 1.56em;
+  font-weight: 1000;
+  padding: 0.4em 1.16em;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border: 0.12em solid var(--color-paper);
+  box-shadow: inset 0 -0.13em var(--color-ink), 0 0.1em var(--color-crust), var(--shadow-card);
+}
+
+.welcome-play svg { color: var(--color-gold); }
+
+.welcome-friends {
+  width: min(49cqw, 76dvh);
+  position: absolute;
+  bottom: 5dvh;
+  left: 73%;
+  transform: translateX(-50%);
+}
+
+.welcome-friends button { border-radius: 38%; }
+.welcome-friends [data-hand="bong"] { display: block; width: 100%; }
+.welcome-friends img { display: block; width: 100%; height: auto; }
+.welcome-friends [data-hand="nova"] {
+  position: absolute;
+  top: -11%;
+  right: 0;
+  width: 23%;
+  filter: drop-shadow(0 0.25em 0.25em var(--color-shadow));
+}
+
+@keyframes nova-float {
+  50% { transform: translateY(5%) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-friends .nova-sprite { animation: nova-float 4s ease-in-out; }
+}
+
+@media (hover: hover) {
+  .welcome button:hover { transform: scale(1.035); }
+}
+
+.welcome button:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome button { transition: none; }
+  .welcome button:hover, .welcome button:active { transform: none; }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 31rem) {
+  .welcome-stage {
+    justify-content: space-evenly;
+    gap: min(1.5dvh, 4cqw);
+    padding-block: calc(max(5.5rem, 12dvh) + env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  .welcome-bar { top: max(2dvh, env(safe-area-inset-top)); }
+  .welcome-brand { font-size: clamp(1.25rem, 6.5cqw, 2.5rem); }
+  .welcome-title, .welcome-actions { margin: 0 auto; width: 95%; }
+  .welcome-title { font-size: min(21cqw, 11.8dvh); }
+  .welcome-friends {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-self: center;
+    width: min(88cqw, 45dvh, max(12rem, 77dvh - 15rem));
+    margin-top: 3dvh;
+  }
+
+  .welcome-actions {
+    order: 1;
+    font-size: clamp(1rem, min(4.65cqw, 2.3dvh), 1.65rem);
+    gap: max(0.9rem, 1.7dvh);
+  }
+}
+
+@media (max-width: 27rem) {
+  .welcome-bar { font-size: 0.875rem; }
+  .welcome-bar button { padding-inline: 0.75em; }
+}
+
+@media (max-height: 32rem) and (min-aspect-ratio: 11/10) and (min-width: 31rem) {
+  .welcome-title { margin-top: 12dvh; font-size: min(11cqw, 17dvh); }
+  .welcome-actions { margin-top: 5dvh; gap: 0.8rem; }
+  .welcome-friends { width: min(49cqw, 71dvh); }
+}
