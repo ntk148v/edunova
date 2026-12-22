@@ -15,7 +15,7 @@ export interface Progress {
   put(result: Result): void
   latest(game: string, task: string): Result | null
   all(): Result[]
-  /** Xóa kết quả đã lưu; trả về false khi bản ghi cũ không xóa được để UI cảnh báo. */
+  /** Xóa kết quả đã lưu; trả về false khi bản ghi cũ không xóa được hoặc không xác nhận được xóa. */
   clear(): boolean
   readonly settings: Settings
   configure(settings: Settings): void
@@ -99,7 +99,8 @@ export function openProgress(storage: () => Storage): Progress {
     snapshot = parse(store.getItem(KEY))
     persistent = true
   } catch {
-    store = null
+    // Giữ tham chiếu store nếu đã lấy được trước khi lỗi xảy ra để clear vẫn
+    // xóa được bản ghi cũ, thay vì báo thành công mà không đụng tới storage.
     persistent = false
   }
 
@@ -135,7 +136,8 @@ export function openProgress(storage: () => Storage): Progress {
 
     clear(): boolean {
       snapshot = emptySnapshot()
-      if (!store) return true
+      // Không có storage thì không xác nhận được xóa; báo false để UI cảnh báo.
+      if (!store) return false
       try {
         store.removeItem(KEY)
         return true

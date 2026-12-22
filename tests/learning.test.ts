@@ -7,7 +7,14 @@ const KEY = 'edunova.v1'
 
 /** Storage giả trong bộ nhớ, có thể bắt chước lỗi của trình duyệt. */
 function fakeStorage(
-  options: { seed?: Record<string, string>; failGet?: boolean; failSet?: boolean; failRemove?: boolean } = {},
+  options: {
+    seed?: Record<string, string>
+    failGet?: boolean
+    /** Chỉ chặn đọc; removeItem vẫn hoạt động để kiểm tra clear sau lỗi đọc. */
+    failGetOnly?: boolean
+    failSet?: boolean
+    failRemove?: boolean
+  } = {},
 ): Storage {
   const map = new Map<string, string>(Object.entries(options.seed ?? {}))
   const failGet = () => {
@@ -22,7 +29,7 @@ function fakeStorage(
     },
     clear: () => map.clear(),
     getItem: (key) => {
-      if (options.failGet) failGet()
+      if (options.failGet || options.failGetOnly) failGet()
       return map.get(key) ?? null
     },
     setItem: (key, value) => {
@@ -180,5 +187,32 @@ describe('openProgress', () => {
     const progress = openProgress(() => storage)
     expect(progress.clear()).toBe(false)
     expect(storage.getItem(KEY)).not.toBeNull()
+  })
+
+  it('reports failure when storage denies access to the saved snapshot', () => {
+    const storage = fakeStorage({
+      seed: { [KEY]: JSON.stringify({ version: 1, results: [result], settings: { volume: 1, family: false } }) },
+      failGet: true,
+    })
+    const progress = openProgress(() => storage)
+    expect(progress.clear()).toBe(false)
+    expect(storage.length).toBe(1)
+  })
+
+  it('reports failure when storage is unavailable at open', () => {
+    const progress = openProgress(() => {
+      throw new DOMException('denied', 'SecurityError')
+    })
+    expect(progress.clear()).toBe(false)
+  })
+
+  it('still deletes the saved snapshot when only the getter is denied', () => {
+    const storage = fakeStorage({
+      seed: { [KEY]: JSON.stringify({ version: 1, results: [result], settings: { volume: 1, family: false } }) },
+      failGetOnly: true,
+    })
+    const progress = openProgress(() => storage)
+    expect(progress.clear()).toBe(true)
+    expect(storage.length).toBe(0)
   })
 })
