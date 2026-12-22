@@ -111,3 +111,23 @@
 @media (max-height: 24rem) {
   .camera-guide p { top: auto; bottom: 108%; font-size: 0.875rem; }
 }
+
+/* Adult-only technical readout. Hand hit tests must pass through it. */
+.camera-probe {
+  position: fixed;
+  z-index: 3;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  max-width: min(92vw, 22rem);
+  padding: 0.6rem 0.8rem;
+  border-radius: 1rem;
+  color: var(--color-paper);
+  background: color-mix(in oklch, var(--color-ink) 88%, transparent);
+  font: 700 0.85rem/1.35 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.camera-probe h2 { font-size: 1rem; margin: 0 0 0.3rem; }
+.camera-probe dl { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.8rem; margin: 0; }
+.camera-probe dd { margin: 0; }
+.camera-probe p { margin: 0.4rem 0 0; font-weight: 600; }

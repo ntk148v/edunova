@@ -4,7 +4,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 
 // Keep video decoding, stream cleanup, hand input and the game real. Supply a
 // controllable palm at the detector boundary in the Vite development server.
-async function prepare(page: Page) {
+async function prepare(page: Page, path = './') {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       const canvas = document.createElement('canvas')
@@ -24,7 +24,7 @@ async function prepare(page: Page) {
     contentType: 'application/javascript',
     body: 'export const createDetector = async () => ({ detect: () => window.palms ?? [], close() {} })',
   }))
-  await page.goto('./')
+  await page.goto(path)
 }
 
 async function enable(page: Page) {
@@ -234,4 +234,32 @@ test('a stalled or failed detector releases the camera', async ({ page, hasTouch
   await button(page, 'Bật camera').click()
   await expect(page.getByRole('alert')).toContainText('camera')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+})
+
+test('frame timing readout appears only when an adult opens the probe', async ({ page }) => {
+  const requested: string[] = []
+  page.on('request', request => requested.push(request.url()))
+  await prepare(page)
+  await enable(page)
+  await point(page, 'html')
+  await expect(page.getByText(/một tay vào giữa/i)).toBeHidden()
+  await page.waitForTimeout(1200)
+  await expect(page.getByRole('complementary', { name: 'Đo kỹ thuật camera' })).toHaveCount(0)
+  expect(requested.some(url => url.includes('/vision/probe'))).toBe(false)
+
+  await prepare(page, './?kiem-tra-camera')
+  await enable(page)
+  const readout = page.getByRole('complementary', { name: 'Đo kỹ thuật camera' })
+  await expect(readout).toContainText('650 ms, tính riêng')
+  await expect(readout).toContainText(/Trễ xử lý\d+ \/ \d+ \/ \d+ ms/)
+  // The readout must not block hand hit tests underneath it.
+  const box = (await readout.boundingBox())!
+  const covered = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.camera-probe') !== null,
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+  expect(covered).toBe(false)
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))
+  expect(stored).not.toMatch(/latency|detectMs|probe/i)
+  await button(page, 'Tắt camera').click()
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await expect(readout).toContainText('Khung đã xử lý')
 })

@@ -1,6 +1,6 @@
 import type { Controls } from '../runtime/contract'
 import type { Camera, Palm } from '../vision/camera'
-import { createDwell, mirror, type Frame } from './dwell'
+import { createDwell, HOLD_MS, mirror, type Frame } from './dwell'
 import { toScene } from './pointer'
 
 export interface HandPort {
@@ -12,7 +12,7 @@ export interface HandPort {
 }
 
 export function connectHand(camera: Camera, port: HandPort): () => void {
-  const dwell = createDwell(650)
+  const dwell = createDwell(HOLD_MS)
   let stopped = false
   let waitForLeave = false
   let first = true

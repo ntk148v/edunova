@@ -1,4 +1,5 @@
 import type { Detector, Palm } from './detector'
+import type { FrameTiming } from './probe'
 
 export type { Palm }
 
@@ -21,7 +22,8 @@ const browser: CameraDeps = {
   createVideo: () => document.createElement('video'),
 }
 
-export function createCamera(deps: CameraDeps = browser): Camera {
+/** `onTiming` receives numbers only, for an adult's opt-in technical check. */
+export function createCamera(deps: CameraDeps = browser, onTiming?: (timing: FrameTiming) => void): Camera {
   // Each start owns its resources, even while a previous permission prompt is pending.
   let active: (() => void) | undefined
 
@@ -37,6 +39,7 @@ export function createCamera(deps: CameraDeps = browser): Camera {
     let stream: MediaStream | undefined
     let detector: Detector | undefined
     let frame: number | undefined
+    let previous: number | undefined
 
     function release() {
       if (frame !== undefined) video.cancelVideoFrameCallback(frame)
@@ -60,12 +63,26 @@ export function createCamera(deps: CameraDeps = browser): Camera {
       fail(new Error('Camera disconnected'))
     }
 
-    async function processFrame(ms: number) {
+    async function processFrame(ms: number, meta?: VideoFrameCallbackMetadata) {
       if (active !== release || !detector) return
       frame = undefined
       try {
+        const begin = performance.now()
         const palms = await detector.detect(video, ms)
+        const detected = performance.now()
         if (active === release) onFrame(palms)
+        if (onTiming && active === release) {
+          const origin = meta?.captureTime ?? meta?.presentationTime
+          const latency = origin === undefined ? NaN : performance.now() - origin
+          onTiming({
+            detectMs: detected - begin,
+            // Some browsers report a capture clock with a wrong offset. Drop impossible values.
+            latencyMs: Number.isFinite(latency) && latency >= 0 ? latency : null,
+            intervalMs: previous === undefined ? null : ms - previous,
+            captured: meta?.captureTime !== undefined,
+          })
+          previous = ms
+        }
         // Schedule only after inference and delivery. onFrame may itself stop the session.
         if (active === release) frame = video.requestVideoFrameCallback(processFrame)
       } catch (error) {

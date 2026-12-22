@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { resolveCue } from '../content/catalog'
 import type { Controls } from '../runtime/contract'
 import { asset } from '../runtime/registry'
+import type { Probe, ProbeSummary, Stats } from '../vision/probe'
 import { playCue, stopCue } from './audio'
 import './camera.css'
 
 type Phase = 'off' | 'asking' | 'starting' | 'seeking' | 'tracking' | 'paused' | 'error'
+
+// An adult opens the page with this query to measure frame timing. Nothing is stored or sent.
+const probing = () => new URLSearchParams(location.search).has('kiem-tra-camera')
+const ms = (s: Stats | null) => s ? `${s.p50} / ${s.p95} / ${s.max} ms` : '—'
 
 export function useCamera() {
   const [phase, setPhase] = useState<Phase>('off')
@@ -13,6 +18,8 @@ export function useCamera() {
   const cursor = useRef<HTMLDivElement>(null)
   const disconnect = useRef<(() => void) | null>(null)
   const pause = useRef<(() => void) | null>(null)
+  const [probe, setProbe] = useState<Probe | null>(null)
+  const [summary, setSummary] = useState<ProbeSummary | null>(null)
   const live = phase === 'seeking' || phase === 'tracking' || phase === 'paused'
   const active = live || phase === 'starting'
 
@@ -33,11 +40,15 @@ export function useCamera() {
       setPhase('error')
     }
     try {
-      const [{ createCamera }, { connectHand }] = await Promise.all([
+      const [{ createCamera }, { connectHand }, measure] = await Promise.all([
         import('../vision/camera'), import('../input/hand'),
+        probing() ? import('../vision/probe') : null,
       ])
       if (cancelled) return
-      disconnect.current = connectHand(createCamera(), {
+      const next = measure?.createProbe() ?? null
+      setProbe(next)
+      setSummary(null)
+      disconnect.current = connectHand(createCamera(undefined, next?.record), {
         controls: () => controls.current,
         ready: callback => { pause.current = callback },
         state: value => {
@@ -62,6 +73,16 @@ export function useCamera() {
       if (!cancelled) error()
     }
   }
+
+  useEffect(() => {
+    // Keep the last numbers readable after stop, but stop refreshing them.
+    if (!probe || !live) return
+    const timer = setInterval(() => setSummary(probe.summary()), 1000)
+    return () => {
+      clearInterval(timer)
+      setSummary(probe.summary())
+    }
+  }, [probe, live])
 
   useEffect(() => {
     function hide() {
@@ -141,6 +162,23 @@ export function useCamera() {
           {nova}
           <p>Đưa một tay vào giữa và giữ yên nhé!</p>
         </div>
+      )}
+      {summary && (
+        <aside className="camera-probe" aria-label="Đo kỹ thuật camera">
+          <h2>Đo kỹ thuật camera</h2>
+          <dl>
+            <dt>Khung đã xử lý</dt><dd>{summary.frames}</dd>
+            <dt>Khoảng cách khung</dt>
+            <dd>{ms(summary.interval)}{summary.interval && ` · ~${Math.round(1000 / Math.max(1, summary.interval.p50))} khung/giây`}</dd>
+            <dt>Nhận diện tay</dt><dd>{ms(summary.detect)}</dd>
+            <dt>Trễ xử lý</dt><dd>{ms(summary.latency)}</dd>
+            <dt>Giữ tay chủ động</dt><dd>{summary.holdMs} ms, tính riêng</dd>
+          </dl>
+          <p>Số liệu: trung vị / p95 / cao nhất của 300 khung gần nhất. Chỉ nằm trong bộ nhớ của trang này.</p>
+          <p>{summary.captured
+            ? 'Trễ xử lý tính từ lúc camera ghi khung hình đến khi xử lý xong thao tác.'
+            : 'Trình duyệt không báo lúc ghi khung hình. Trễ xử lý tính từ lúc hiện khung hình, nên thấp hơn thực tế.'}</p>
+        </aside>
       )}
       {active && <div ref={cursor} className="hand-cursor" hidden role="progressbar" aria-label="Giữ tay để chọn" />}
     </>

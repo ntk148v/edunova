@@ -178,3 +178,36 @@ it('loads the local video model and keeps only normalized palm centers', async (
     vi.doUnmock('@mediapipe/tasks-vision')
   }
 })
+
+it('reports frame timings only when a probe is attached', async () => {
+  const track = Object.assign(new EventTarget(), { stop: vi.fn() })
+  const callbacks: VideoFrameRequestCallback[] = []
+  const video = {
+    srcObject: null,
+    play: vi.fn(async () => {}),
+    pause: vi.fn(),
+    requestVideoFrameCallback: vi.fn((callback: VideoFrameRequestCallback) => callbacks.push(callback)),
+    cancelVideoFrameCallback: vi.fn(),
+  }
+  const onTiming = vi.fn()
+  const camera = createCamera({
+    getUserMedia: async () => ({ getTracks: () => [track] }) as unknown as MediaStream,
+    createDetector: async () => ({ detect: () => [{ x: 0.2, y: 0.3 }], close() {} }),
+    createVideo: () => video as unknown as HTMLVideoElement,
+  }, onTiming)
+  const onFrame = vi.fn()
+  await camera.start(onFrame)
+  const now = performance.now()
+  await callbacks.at(-1)!(now, { captureTime: now - 40, presentationTime: now - 10 } as VideoFrameCallbackMetadata)
+  await callbacks.at(-1)!(now + 33, { presentationTime: performance.now() - 10 } as VideoFrameCallbackMetadata)
+    const [first, second] = onTiming.mock.calls.map(call => call[0])
+  expect(first).toMatchObject({ intervalMs: null, captured: true })
+  expect(first.latencyMs).toBeGreaterThanOrEqual(40)
+  expect(second).toMatchObject({ intervalMs: 33, captured: false })
+  expect(second.latencyMs).toBeGreaterThanOrEqual(10)
+  await callbacks.at(-1)!(now + 66, { captureTime: performance.now() + 5000 } as VideoFrameCallbackMetadata)
+  expect(onTiming.mock.lastCall![0].latencyMs).toBeNull()
+  // Timings carry numbers only, never palm positions.
+  expect(Object.keys(first).sort()).toEqual(['captured', 'detectMs', 'intervalMs', 'latencyMs'])
+  camera.stop()
+})

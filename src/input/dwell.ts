@@ -13,6 +13,9 @@ export function mirror(x: number): number {
   return 1 - x
 }
 
+/** Intentional hold before a webcam selection fires. */
+export const HOLD_MS = 650
+
 /** Sample gap in milliseconds that is treated as a lost hand, not a held dwell. */
 const PAUSE_GAP_MS = 800
 
