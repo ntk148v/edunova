@@ -1,12 +1,21 @@
 import { defineConfig } from '@playwright/test'
 
+const preview = process.env.PREVIEW_BASE
+if (preview && !/^\/(?:[\w.-]+\/)*$/.test(preview)) {
+  throw new Error('PREVIEW_BASE must be a path such as / or /edunova/')
+}
+const baseURL = preview ? `http://127.0.0.1:4173${preview}` : 'http://127.0.0.1:5173/'
+
 export default defineConfig({
   testDir: 'e2e',
-  use: { baseURL: 'http://127.0.0.1:5173', viewport: { width: 1200, height: 900 } },
+  workers: 2,
+  use: { baseURL, viewport: { width: 1200, height: 900 } },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --strictPort --bypass-lock',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: !process.env.CI,
+    command: preview
+      ? `npm run preview -- --host 127.0.0.1 --strictPort --base=${preview}`
+      : 'npm run dev -- --host 127.0.0.1 --strictPort --bypass-lock',
+    url: baseURL,
+    reuseExistingServer: !process.env.CI && !preview,
   },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },

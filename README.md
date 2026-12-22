@@ -1,0 +1,51 @@
+# EduNova
+
+**Bữa tiệc thỏ con** là trò chơi thử nghiệm tiếng Việt cho trẻ 3–5 tuổi và gia đình. Bé chia cà rốt cho từng bạn, đổi ý nếu cần và rung chuông mời ăn. Nova có thể làm mẫu. Phụ huynh có thể xem kết quả gần nhất và thử lại với đồ vật thật.
+
+## Chơi tại nhà
+
+1. Chọn **Chơi ngay** để dùng chuột hoặc cảm ứng. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
+2. Để dùng webcam trên laptop, người lớn chọn **Chơi bằng camera**, đọc giải thích rồi chọn **Bật camera**. Đưa một tay vào giữa màn hình, đợi vòng tròn đầy, rồi chọn Bông. Giữ tay trên một củ, di chuyển đến đĩa rồi giữ lại để đặt.
+3. Chọn Nova để xem gợi ý. Chọn chuông khi đã sẵn sàng. Sau mỗi lượt, bé tự chọn chơi tiếp, chơi lại hoặc thoát.
+4. Trong **Phụ huynh**, bật bố cục gia đình khi ngồi xa, chỉnh âm lượng hoặc xóa tiến trình. Trẻ dùng chung trình duyệt sẽ thấy chung kết quả. Kết quả là quan sát trong trò chơi, chưa đủ để đánh giá năng lực của trẻ.
+
+Ứng dụng chỉ xin quyền video khi người lớn bật camera. Model và âm thanh nằm cùng trang. Khung hình và tọa độ tay được xử lý trong bộ nhớ trên thiết bị. Khi ra khỏi phiên, đổi sang chuột hoặc chạm, hay chuyển tab, ứng dụng dừng camera. Có thể chơi khi trình duyệt chặn quyền video hoặc lưu trữ.
+
+## Chạy cục bộ
+
+Dùng Node 24 và npm. Từ thư mục dự án chạy các lệnh sau rồi mở địa chỉ localhost mà Vite in ra. Trình duyệt cần localhost hoặc HTTPS để dùng webcam.
+
+```sh
+npm ci
+npm run dev
+```
+
+## Kiểm tra
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca điều khiển bằng tay chủ động cấp vị trí bàn tay giả cho bộ nhận diện. Hai ca preview bên dưới tải MediaPipe và model thật, dùng video từ canvas, kiểm tra tải lại, phạm vi request và dừng video. Các ca này chạy riêng vì cần bản dựng tĩnh.
+
+```sh
+npm run build -- --base=/
+PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts
+
+npm run build -- --base=/edunova/
+PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts
+```
+
+Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/edunova/` khi GitHub Pages phục vụ dưới tên repo đó. Không mở trực tiếp index.html bằng file://. Kiểm tra hai đường dẫn cục bộ chưa xác nhận một lần phát hành công khai.
+
+## Trước khi mở rộng
+
+Đây là mốc một trò. Cần thử với webcam và tablet thật, nghe duyệt giọng tổng hợp, rồi quan sát tại nhà trước khi quyết định bổ sung hai trò Toybox. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
+
+- [Phiếu quan sát tại nhà](docs/pilot/quan-sat-bua-tiec-tho-con.md)
+- [Mẫu tổng hợp ẩn danh](docs/pilot/tong-hop.md)
+- [Nguồn tranh, âm thanh, model và phông chữ](docs/assets.md)
+- [Thiết kế sản phẩm](docs/superpowers/specs/2026-12-22-edunova-mvp-design.md)
+- [Kế hoạch phát triển](docs/superpowers/plans/2026-12-22-edunova-mvp.md)
