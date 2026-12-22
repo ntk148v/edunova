@@ -46,6 +46,7 @@ Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/eduno
 
 Đây là mốc một trò. Cần thử với webcam và tablet thật, nghe duyệt giọng tổng hợp, rồi quan sát tại nhà trước khi quyết định bổ sung hai trò Toybox. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
 
+- [Kiểm tra thiết bị và nghe 11 câu hướng dẫn](docs/pilot/kiem-tra-thiet-bi.md)
 - [Phiếu quan sát tại nhà](docs/pilot/quan-sat-bua-tiec-tho-con.md)
 - [Mẫu tổng hợp ẩn danh](docs/pilot/tong-hop.md)
 - [Nguồn tranh, âm thanh, model và phông chữ](docs/assets.md)
