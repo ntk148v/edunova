@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
 import { resolveCue } from '../content/catalog'
 import { openProgress, type Settings } from '../learning/store'
-import { playCue, setVolume, stopCue } from './audio'
+import { playCue, playEffect, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
-import { games } from './games'
+import { Toybox } from './Toybox'
+import type { Game } from '../runtime/contract'
+import { firstGame, toys } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
 
-type Screen = 'welcome' | 'parents' | 'play' | 'finished'
+type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
-  const camera = useCamera()
-  const game = games[0]
+  const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro')
+  const expanded = new URLSearchParams(location.search).has('toybox')
+  const [game, setGame] = useState<Game>(firstGame)
+  function start(selected: Game) {
+    setGame(selected)
+    navigate('play')
+  }
 
   useEffect(() => {
     function sync(event: StorageEvent) {
@@ -32,7 +39,7 @@ export function App() {
   }, [settings.volume])
 
   function navigate(next: Screen) {
-    if (next !== 'play' || !camera.active) camera.stop()
+    if (next !== 'play' && next !== 'toys') camera.stop()
     stopCue()
     setScreen(next)
   }
@@ -49,16 +56,23 @@ export function App() {
   }
 
   if (screen === 'parents') {
-    return <Parents progress={progress} settings={settings} configure={configure}
+    return <Parents expanded={expanded} progress={progress} settings={settings} configure={configure}
       reset={reset} back={() => navigate('welcome')} />
   }
 
-  if (game && screen === 'play') {
+  if (screen === 'toys') {
+    return <>
+      <Toybox play={start} back={() => navigate('welcome')}>{camera.buttons}</Toybox>
+      {camera.overlay}
+    </>
+  }
+
+  if (screen === 'play') {
     return (
       <main data-family={settings.family}>
         <Play game={game} exit={() => navigate('finished')} report={progress.put}
           onReady={camera.onReady} onError={camera.stop}
-          cue={id => void playCue(resolveCue(id))}>
+          effect={playEffect} cue={id => void playCue(resolveCue(id))}>
           {camera.buttons}
         </Play>
         {camera.overlay}
@@ -68,12 +82,16 @@ export function App() {
 
   return (
     <>
-      {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
+      {screen === 'finished' && <FamilyTip tip={toys.find(toy => toy.id === game.id)?.tip} dismiss={() => navigate('welcome')} />}
       <Welcome
-        onPlay={() => navigate('play')}
+        onPlay={() => start(firstGame)}
+        onToys={expanded ? () => {
+          navigate('toys')
+          void playCue(resolveCue('common.toys'))
+        } : undefined}
         onCamera={camera.toggle}
         cameraButtons={camera.active ? camera.buttons : null}
-        onDirectPlay={() => { camera.stop(); navigate('play') }}
+        onDirectPlay={() => { camera.stop(); start(firstGame) }}
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}
         muted={settings.volume === 0}

@@ -6,7 +6,7 @@ import { defaultLanguages, resolveCue } from '../src/content/catalog'
 import type { Languages } from '../src/content/catalog'
 import { games } from '../src/app/games'
 import { cues } from '../src/content/vi'
-import { playCue, setVolume, stopCue } from '../src/app/audio'
+import { playCue, playEffect, setVolume, stopCue } from '../src/app/audio'
 import type { Cue } from '../src/content/catalog'
 
 const vi = defaultLanguages
@@ -120,6 +120,22 @@ describe('audio playback', () => {
   afterEach(() => {
     stopCue()
     vitest.unstubAllGlobals()
+  })
+
+  it('respects mute and stops toy sounds on exit without cutting off speech', () => {
+    setVolume(0)
+    playEffect('pop')
+    expect(FakeAudio.instances).toHaveLength(0)
+    setVolume(0.5)
+    playEffect('bell')
+    void playCue(cue)
+    const [bell, speech] = FakeAudio.instances
+    expect(bell?.volume).toBe(0.5)
+    expect(bell?.paused).toBe(false)
+    expect(speech?.paused).toBe(false)
+    stopCue()
+    expect(bell?.paused).toBe(true)
+    expect(speech?.paused).toBe(true)
   })
 
   it('plays a cue and resolves when it ends', async () => {

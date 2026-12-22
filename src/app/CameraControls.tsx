@@ -12,7 +12,9 @@ type Phase = 'off' | 'asking' | 'starting' | 'seeking' | 'tracking' | 'paused' |
 const probing = () => new URLSearchParams(location.search).has('kiem-tra-camera')
 const ms = (s: Stats | null) => s ? `${s.p50} / ${s.p95} / ${s.max} ms` : '—'
 
-export function useCamera() {
+export function useCamera(introduction: string) {
+  const intro = useRef(introduction)
+  useEffect(() => { intro.current = introduction }, [introduction])
   const [phase, setPhase] = useState<Phase>('off')
   const controls = useRef<Controls | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
@@ -55,7 +57,7 @@ export function useCamera() {
           setPhase(value)
           if (value === 'seeking') void playCue(resolveCue('common.hand'))
           if (value === 'paused') void playCue(resolveCue('common.pause'))
-          if (value === 'tracking' && !controls.current) void playCue(resolveCue('common.intro'))
+          if (value === 'tracking' && !controls.current) void playCue(resolveCue(intro.current))
         },
         drawProgress(point, progress) {
           const ring = cursor.current

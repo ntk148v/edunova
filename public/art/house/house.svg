@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" width="400" height="440">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbefd6"/>
+      <stop offset="1" stop-color="#efd9b2"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f08a5d"/>
+      <stop offset="1" stop-color="#d45c3a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfe6ea"/>
+      <stop offset="1" stop-color="#6fb7c2"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a8683d"/>
+      <stop offset="1" stop-color="#8a5330"/>
+    </linearGradient>
+  </defs>
+  <!-- chimney -->
+  <rect x="276" y="58" width="46" height="96" rx="6" fill="#c9714c" stroke="#6b3b22" stroke-width="5"/>
+  <rect x="268" y="48" width="62" height="20" rx="7" fill="#b65f3e" stroke="#6b3b22" stroke-width="5"/>
+  <path d="M284 82h30M284 106h30M284 130h30" stroke="#a9563a" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <!-- wall -->
+  <rect x="42" y="188" width="316" height="236" rx="14" fill="url(#wall)" stroke="#6b3b22" stroke-width="6"/>
+  <path d="M58 404c80 10 200 10 284 0" stroke="#d9bd8f" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <path d="M60 206v196" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <rect x="42" y="188" width="18" height="236" rx="8" fill="url(#beam)" opacity=".9"/>
+  <rect x="340" y="188" width="18" height="236" rx="8" fill="url(#beam)" opacity=".9"/>
+  <!-- windows -->
+  <g stroke="#6b3b22" stroke-width="5" stroke-linejoin="round">
+    <rect x="58" y="236" width="68" height="54" rx="10" fill="url(#glass)"/>
+    <rect x="274" y="236" width="68" height="54" rx="10" fill="url(#glass)"/>
+    <path d="M92 238v50M60 263h64M308 238v50M276 263h64" fill="none" stroke-width="4"/>
+    <rect x="50" y="288" width="82" height="14" rx="6" fill="#a8683d"/>
+    <rect x="268" y="288" width="82" height="14" rx="6" fill="#a8683d"/>
+  </g>
+  <path d="M68 246l14 0M68 255l8 0M284 246l14 0M284 255l8 0" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+  <!-- flower boxes -->
+  <g stroke="#6b3b22" stroke-width="3">
+    <circle cx="70" cy="288" r="7" fill="#f6a5b8"/><circle cx="86" cy="284" r="7" fill="#ffd35c"/>
+    <circle cx="104" cy="288" r="7" fill="#f6a5b8"/><circle cx="120" cy="285" r="7" fill="#fff7e8"/>
+    <circle cx="280" cy="285" r="7" fill="#fff7e8"/><circle cx="296" cy="288" r="7" fill="#ffd35c"/>
+    <circle cx="314" cy="284" r="7" fill="#f6a5b8"/><circle cx="330" cy="288" r="7" fill="#ffd35c"/>
+  </g>
+  <!-- roof -->
+  <path d="M14 214 200 44l186 170c6 6 2 16-8 16H22c-10 0-14-10-8-16z" fill="url(#roof)" stroke="#6b3b22" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#b84d30" stroke-width="4" stroke-linecap="round" opacity=".55">
+    <path d="M150 100q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0"/>
+    <path d="M110 140q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0"/>
+    <path d="M68 180q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0q12 8 24 0"/>
+  </g>
+  <path d="M60 196 196 72" stroke="#ffc6a2" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+  <circle cx="200" cy="150" r="22" fill="#fbefd6" stroke="#6b3b22" stroke-width="5"/>
+  <circle cx="200" cy="150" r="11" fill="#ffd35c" stroke="#6b3b22" stroke-width="3"/>
+  <!-- door step -->
+  <rect x="118" y="414" width="164" height="22" rx="10" fill="#c9b39a" stroke="#6b3b22" stroke-width="5"/>
+  <path d="M132 420h136" stroke="#efe3d2" stroke-width="5" stroke-linecap="round"/>
+</svg>

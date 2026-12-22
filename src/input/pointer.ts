@@ -24,7 +24,7 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     if (e.button !== 0) return
     const [x, y] = position(e)
     const target = controls.hitTest(x, y)
-    const grabbed = target?.startsWith('carrot-') ?? false
+    const grabbed = target !== null && controls.isGrabbable?.(target) === true
     if (grabbed && target) controls.dispatch({ kind: 'grab', target })
     active = { id: e.pointerId, x, y, target, grabbed, moved: false }
     canvas.setPointerCapture(e.pointerId)
@@ -50,8 +50,11 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     if (grabbed && !moved && Math.hypot(endX - x, endY - y) <= 16) return
     const target = controls.hitTest(endX, endY)
     if (!target) return cancel()
-    if (controls.isHolding()) controls.dispatch({ kind: 'drop', target })
-    else if (pressed === target) controls.dispatch({ kind: 'select', target })
+    if (controls.isHolding()) {
+      // A second tap has no pointermove. Free placement needs the final coordinates.
+      controls.preview(endX, endY)
+      controls.dispatch({ kind: 'drop', target })
+    } else if (pressed === target) controls.dispatch({ kind: 'select', target })
   }, { signal })
 
   canvas.addEventListener('pointercancel', cancel, { signal })

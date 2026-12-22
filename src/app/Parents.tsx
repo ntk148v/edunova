@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { toys } from './games'
 import type { Progress, Settings } from '../learning/store'
 import type { Outcome } from '../runtime/contract'
 import { asset } from '../runtime/registry'
@@ -16,15 +17,19 @@ const outcomes: Record<Outcome, string> = {
   incomplete: 'Chưa hoàn thành',
 }
 
-export function FamilyTip({ dismiss }: { dismiss?: () => void }) {
+const picnicTip = {
+  title: 'Phát khăn cho thú bông',
+  text: 'Ba mẹ lấy ba bạn thú bông và bốn chiếc khăn. Mời bé phát cho mỗi bạn một chiếc, rồi hỏi “Con thấy bạn nào còn thiếu không?”',
+}
+
+export function FamilyTip({ dismiss, tip = picnicTip }: { dismiss?: () => void; tip?: typeof picnicTip }) {
   return (
     <aside className="family-tip" aria-label="Chơi cùng con ngoài màn hình">
       <span className="nova-sprite" aria-hidden="true"
         style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
       <div>
-        <h2>Phát khăn cho thú bông</h2>
-        <p>Ba mẹ lấy ba bạn thú bông và bốn chiếc khăn. Mời bé phát cho mỗi bạn một chiếc,
-          rồi hỏi “Con thấy bạn nào còn thiếu không?”</p>
+        <h2>{tip.title}</h2>
+        <p>{tip.text}</p>
       </div>
       {dismiss && (
         <button type="button" aria-label="Đóng gợi ý" onClick={dismiss}>
@@ -36,6 +41,7 @@ export function FamilyTip({ dismiss }: { dismiss?: () => void }) {
 }
 
 interface Props {
+  expanded?: boolean
   progress: Progress
   settings: Settings
   configure: (settings: Partial<Settings>) => void
@@ -43,7 +49,7 @@ interface Props {
   back: () => void
 }
 
-export function Parents({ progress, settings, configure, reset, back }: Props) {
+export function Parents({ expanded, progress, settings, configure, reset, back }: Props) {
   const confirmation = useRef<HTMLDialogElement>(null)
   const [cleared, setCleared] = useState<boolean>()
   const volume = Math.round(100 * settings.volume)
@@ -62,11 +68,11 @@ export function Parents({ progress, settings, configure, reset, back }: Props) {
         <div className="parents-page">
           <div className="parents-columns">
             <section>
-              <h2>Bữa tiệc thỏ con</h2>
+              <h2>{expanded ? 'Hoạt động của bé' : 'Bữa tiệc thỏ con'}</h2>
               <p>Kết quả gần nhất của từng hoạt động trên thiết bị này. Cả nhà dùng chung một tiến trình trong trình duyệt.</p>
               <dl>
-                {activities.map(({ task, title, detail }) => {
-                  const result = progress.latest('picnic', task)
+                {[...activities.map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : [])].map(({ id, task, title, detail }) => {
+                  const result = progress.latest(id, task)
                   return (
                     <div key={task}>
                       <dt><strong>{title}</strong>{detail}</dt>

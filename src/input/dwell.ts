@@ -5,6 +5,7 @@ export interface Frame {
   ms: number
   hands: number
   target: string | null
+  dropPoint?: readonly [number, number]
   kind: 'select' | 'grab' | 'drop'
 }
 
@@ -47,11 +48,14 @@ export function createDwell(holdMs: number): Dwell {
   let heldMs = 0
   let target: string | null = null
   let kind: Frame['kind'] | null = null
+  // Anchor in the 1200×720 scene, so a slow sweep never counts as a hold.
+  let anchor: Frame['dropPoint']
   let fired = false
   let progress = 0
 
   /** Clear the dwell slot; the caller decides about the paused flag. */
   function clear() {
+    anchor = undefined
     tracking = false
     lastMs = 0
     heldMs = 0
@@ -77,6 +81,7 @@ export function createDwell(holdMs: number): Dwell {
       if (!tracking) {
         if (frame.hands !== 1) return []
         tracking = true
+        anchor = frame.dropPoint
         lastMs = frame.ms
         target = frame.target
         kind = frame.kind
@@ -93,6 +98,7 @@ export function createDwell(holdMs: number): Dwell {
 
       // One hand over no target: leaving → reset the timer and rearm.
       if (frame.target === null) {
+        anchor = undefined
         heldMs = 0
         progress = 0
         fired = false
@@ -107,7 +113,10 @@ export function createDwell(holdMs: number): Dwell {
 
       // Left, changed target, or changed kind → dwell restarts from here.
       // Switching targets before firing stays allowed for deliberate moves.
-      if (frame.target !== target || frame.kind !== kind) {
+      const moved = anchor && frame.dropPoint &&
+        Math.hypot(anchor[0] - frame.dropPoint[0], anchor[1] - frame.dropPoint[1]) > 48
+      if (frame.target !== target || frame.kind !== kind || moved) {
+        anchor = frame.dropPoint
         target = frame.target
         kind = frame.kind
         heldMs = 0

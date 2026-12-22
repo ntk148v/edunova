@@ -4,6 +4,7 @@ import './theme.css'
 
 interface WelcomeProps {
   onPlay: () => void
+  onToys?: () => void
   onDirectPlay?: () => void
   cameraButtons?: ReactNode
   onCamera: () => void
@@ -32,7 +33,7 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onPlay, onDirectPlay, cameraButtons, onCamera, onParents, onSound, onHint, muted }: WelcomeProps) {
+export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, onCamera, onParents, onSound, onHint, muted }: WelcomeProps) {
   return (
     <main
       className="welcome"
@@ -44,6 +45,12 @@ export function Welcome({ onPlay, onDirectPlay, cameraButtons, onCamera, onParen
             <Nova />
             <span>Edu<span>Nova</span></span>
           </div>
+          {onToys && <button type="button" data-hand="toys" onClick={onToys}>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M3 14h26v6H3zM5 20v9h22v-9M16 14v15M16 14C2 14 4 1 10 4q4 1 6 10c14 0 12-13 6-10q-4 1-6 10Z" />
+            </svg>
+            Hộp đồ chơi
+          </button>}
           <button className="welcome-sound" type="button" onClick={onSound}
             aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
             <svg viewBox="0 0 32 32" aria-hidden="true">

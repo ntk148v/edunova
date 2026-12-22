@@ -7,7 +7,7 @@ import './play.css'
 
 type Props = SessionPort & { game: Game; children?: ReactNode }
 
-export function Play({ game, exit, report, cue, onReady, onState, onError, children }: Props) {
+export function Play({ game, exit, report, cue, effect, onReady, onState, onError, children }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
@@ -21,7 +21,7 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
   }
 
   function leave() {
-    if (state && !state.done && !failed) recordRound(state, 'stop')
+    if (state && !state.done && !failed && !game.invitationOnly) recordRound(state, 'stop')
     exit()
   }
 
@@ -40,6 +40,7 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
     exit: quit,
     report: record,
     cue: narrate,
+    effect,
     onReady(input) {
       controls.current = input
       ready(input)
@@ -52,7 +53,8 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
   }), [game])
 
   const prompt = state && !failed ? `${game.id}.${state.done ? 'success' : state.task}` : null
-  const replay = state?.hinted || state?.task === 'share'
+  const invite = state?.task === 'free'
+  const replay = game.invitationOnly || state?.hinted || state?.task === 'share'
   return (
     <section className="play">
       <header>
@@ -64,7 +66,7 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
         </button>
         {prompt && <h1 aria-live="polite">{resolveCue(prompt).text}</h1>}
         <p role="status" className={prompt ? 'play-summary' : undefined}>
-          {failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở bữa tiệc…'}
+          {failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở trò chơi…'}
         </p>
         <button type="button" disabled={!prompt} onClick={() => prompt && cue?.(prompt)}>
           <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -79,11 +81,11 @@ export function Play({ game, exit, report, cue, onReady, onState, onError, child
       <div className="play-board">
         <div className="play-frame">
           <div className="stage" ref={host} />
-          {state?.done && !failed && (
-            <button type="button" data-hand="next" onClick={() => controls.current?.next()}>
-              {replay ? 'Chơi lại' : 'Chơi tiếp'}
+          {(state?.done || invite) && !failed && (
+            <button type="button" data-hand="next" className={game.invitationOnly ? 'toy-next' : undefined} onClick={() => controls.current?.next()}>
+              {invite ? 'Thử thách' : replay ? 'Chơi lại' : 'Chơi tiếp'}
               <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d={replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
+                <path d={!invite && replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
               </svg>
             </button>
           )}

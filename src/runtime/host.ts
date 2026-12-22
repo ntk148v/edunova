@@ -19,6 +19,7 @@ export function mount(el: HTMLElement, game: Game, port: SessionPort): () => voi
         port.onReady?.(controls)
       },
       onState: state => { if (!disposed) port.onState?.(state) },
+      effect: id => { if (!disposed) port.effect?.(id) },
       cue: id => { if (!disposed) port.cue?.(id) },
       onError: () => { if (!disposed) port.onError?.() },
     })
@@ -34,7 +35,7 @@ export function mount(el: HTMLElement, game: Game, port: SessionPort): () => voi
     })
     const { canvas } = instance
     canvas.style.cssText = 'display:block;width:100%;height:auto;touch-action:none'
-    canvas.setAttribute('aria-label', 'Bữa tiệc thỏ con')
+    canvas.setAttribute('aria-label', game.title ?? game.id)
   }
 
   void boot().catch(() => { if (!disposed) port.onError?.() })

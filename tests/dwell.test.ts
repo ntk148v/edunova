@@ -170,3 +170,13 @@ describe('createDwell', () => {
     expect(d.progress()).toBe(0)
   })
 })
+
+it('keeps carrying a block across a large drop area until the hand settles', () => {
+  const dwell = createDwell(650)
+  const floor = (ms: number, x: number): Frame => ({
+    ms, hands: 1, kind: 'drop', target: 'floor', dropPoint: [x, 380],
+  })
+  for (let i = 0; i < 6; i++) expect(dwell.sample(floor(200 * i, 250 + i * 60))).toEqual([])
+  expect(dwell.sample(floor(1600, 559))).toEqual([])
+  expect(dwell.sample(floor(1650, 546))).toEqual([{ kind: 'drop', target: 'floor' }])
+})

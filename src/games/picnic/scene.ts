@@ -137,6 +137,8 @@ class Picnic extends Phaser.Scene implements Controls {
     })
   }
 
+  isGrabbable(target: string) { return target.startsWith('carrot-') }
+
   hitTest(x: number, y: number) {
     if (this.done || this.showing || x < 0 || y < 0 || x > 1200 || y > 720) return null
     const near = (p: Point, rx: number, ry = rx) => ((x - p.x) / rx) ** 2 + ((y - p.y) / ry) ** 2 <= 1

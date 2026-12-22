@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360">
+ <defs>
+  <linearGradient id="jade"><stop stop-color="#107885"/><stop offset=".24" stop-color="#62dfcf"/><stop offset=".65" stop-color="#1ebcb0"/><stop offset="1" stop-color="#007785"/></linearGradient>
+  <linearGradient id="cap"><stop stop-color="#fa8622"/><stop offset=".38" stop-color="#ffe16f"/><stop offset="1" stop-color="#f57c18"/></linearGradient>
+  <radialGradient id="film" cx=".45" cy=".38" r=".69"><stop stop-color="#d1ffff" stop-opacity=".4"/><stop offset=".56" stop-color="#92eaff" stop-opacity=".8"/><stop offset=".76" stop-color="#e6bdff"/><stop offset=".9" stop-color="#ffdfa8"/><stop offset="1" stop-color="#fff"/></radialGradient>
+  <g id="orb"><circle r="49" fill="url(#film)" stroke="#fffcec" stroke-width="4"/><path d="M-34-13Q-29-30-12-34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cy="20" cx="27" r="6" fill="#fff"/></g>
+ </defs>
+ <g transform="rotate(19 259 198)" fill="none" stroke-linecap="round">
+  <path d="M260 296V141" stroke="#bd3f2b" stroke-width="24"/>
+  <circle cx="260" cy="98" r="48" stroke="#bf4822" stroke-width="20"/>
+  <path d="M257 290V139" stroke="#ff8653" stroke-width="16"/>
+  <circle cx="257" cy="94" r="48" stroke="#ff8754" stroke-width="16"/>
+ </g>
+ <g transform="rotate(-10 150 238)">
+  <rect x="74" y="146" width="152" height="176" rx="39" fill="url(#jade)" stroke="#086d78" stroke-width="5"/>
+  <rect x="78" y="129" width="144" height="49" rx="13" fill="url(#cap)" stroke="#cf611a" stroke-width="5"/>
+  <path d="M94 138h110" stroke="#fff5b9" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="150" cy="244" r="51" fill="#fff4cb"/>
+  <path d="m150 203 14 26 29 6-22 21 4 29-25-14-26 14 5-29-22-21 30-6Z" fill="#ffad29"/>
+ </g>
+ <use href="#orb" transform="translate(132 66) scale(.99)"/>
+ <use href="#orb" transform="translate(215 99) scale(.52)"/>
+ <use href="#orb" transform="translate(343 229) scale(.91)"/>
+ <use href="#orb" transform="translate(298 295) scale(.38)"/>
+</svg>

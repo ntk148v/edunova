@@ -61,4 +61,49 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/picnic/hint.wav',
     visualHint: 'Nova làm mẫu chậm: bế cà rốt, đưa qua đĩa rồi buông tay.',
   },
+  'common.toys': {
+    text: 'Con chọn lọ bong bóng hoặc ngôi nhà nhé!',
+    file: 'audio/vi/common/toys.wav',
+    visualHint: 'Hai món đồ chơi nhô lên khỏi hộp gỗ.',
+  },
+  'bubbles.free': {
+    text: 'Con chạm vào bong bóng xem nào!',
+    file: 'audio/vi/bubbles/free.wav',
+    visualHint: 'Bong bóng tỏa sáng khi vỡ.',
+  },
+  'bubbles.count': {
+    text: 'Con làm vỡ hai quả rồi gõ chuông nhé.',
+    file: 'audio/vi/bubbles/count.wav',
+    visualHint: 'Hai dấu tròn giúp bé đếm số quả đã vỡ.',
+  },
+  'bubbles.retry': {
+    text: 'Mình thử lại nhé. Con làm vỡ hai quả thôi nhé!',
+    file: 'audio/vi/bubbles/retry.wav',
+    visualHint: 'Các quả xuất hiện lại để bé đếm.',
+  },
+  'bubbles.success': {
+    text: 'Đúng hai quả rồi!',
+    file: 'audio/vi/bubbles/success.wav',
+    visualHint: 'Hai dấu tròn sáng lên.',
+  },
+  'house.free': {
+    text: 'Con thử xếp các khối gỗ nhé!',
+    file: 'audio/vi/house/free.wav',
+    visualHint: 'Các khối có thể được nhấc lên và đặt lại.',
+  },
+  'house.circle': {
+    text: 'Con tìm miếng hình tròn cho ô cửa nhé.',
+    file: 'audio/vi/house/circle.wav',
+    visualHint: 'Ô tròn trên ngôi nhà gợi ý hình cần tìm.',
+  },
+  'house.retry': {
+    text: 'Con nhìn lại hình của ô cửa nhé!',
+    file: 'audio/vi/house/retry.wav',
+    visualHint: 'Miếng chưa khớp trở lại vị trí cũ.',
+  },
+  'house.success': {
+    text: 'Hình tròn vừa khít rồi!',
+    file: 'audio/vi/house/success.wav',
+    visualHint: 'Miếng tròn khớp vào ô cửa.',
+  },
 }

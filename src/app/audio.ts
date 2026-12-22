@@ -1,3 +1,4 @@
+import { asset } from '../runtime/registry'
 import type { Cue } from '../content/catalog'
 
 /**
@@ -20,11 +21,23 @@ interface Current {
 let current: Current | null = null
 let tokenCounter = 0
 
-/**
- * Dừng câu đang phát và kết thúc promise của câu đó (bị ngắt, không phải lỗi).
- * Gọi khi không có gì đang phát cũng vô hại.
- */
+let effect: HTMLAudioElement | undefined
+
+export function playEffect(id: 'pop' | 'bell') {
+  if (!volume) return
+  effect?.pause()
+  effect = new Audio(asset('audio/vi/bubbles/' + id + '.wav'))
+  effect.volume = volume
+  void effect.play().catch(() => {})
+}
+
 export function stopCue(): void {
+  effect?.pause()
+  effect = undefined
+  stopSpeech()
+}
+
+function stopSpeech() {
   const playing = current
   current = null
   if (playing) {
@@ -38,7 +51,7 @@ export function stopCue(): void {
  * phát xong, bị dừng, bị thay thế, bị chặn bởi trình duyệt hoặc gặp tệp lỗi.
  */
 export function playCue(cue: Cue): Promise<void> {
-  stopCue()
+  stopSpeech()
   if (volume <= 0 || cue.audio === '') return Promise.resolve()
 
   const audio = new Audio(cue.audio)
@@ -71,5 +84,8 @@ export function setVolume(next: number): void {
   if (!Number.isFinite(next)) return
   volume = Math.min(1, Math.max(0, next))
   if (volume === 0) stopCue()
-  else if (current) current.audio.volume = volume
+  else {
+    if (current) current.audio.volume = volume
+    if (effect) effect.volume = volume
+  }
 }

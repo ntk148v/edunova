@@ -1,0 +1,81 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom
+ * idea: "Pick a toy from a wooden chest" · vibe: "Sunlit picture book"
+ * signature: oversized wooden toys · posture: full-palette · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, maintain legibility on small screens */
+:root {
+  --wood-rim: #ffc778;
+  --wood-panel: #e98938;
+  --wood-dark: #89411d;
+  --wood-deep: #5e2919;
+  --wood-grain: #aa521744;
+}
+
+.toy-room.welcome-stage {
+  padding-block: max(4.8rem, 13dvh) 3dvh;
+  align-items: center;
+  gap: 3dvh;
+}
+.toy-room .welcome-bar button:first-child { margin-right: auto; }
+.toy-room h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(2.5rem, min(12cqw, 10dvh), 7rem);
+  -webkit-text-stroke: 0.18em var(--color-paper);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.08em 0.04em var(--color-shadow));
+}
+.toy-chest {
+  width: min(94%, 116dvh, 68rem);
+  aspect-ratio: 1.83;
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.toy-chest::before, .toy-chest::after {
+  content: '';
+  position: absolute;
+  inset: 54% 0 1%;
+  z-index: -1;
+  border-radius: 5% 5% 9% 9% / 20%;
+  box-shadow: inset 0 0.55rem var(--wood-rim), 0 0.45rem var(--wood-dark), var(--shadow-card);
+  background: linear-gradient(var(--wood-dark), var(--wood-deep));
+}
+.toy-chest::after {
+  inset: 68% 1% 0;
+  background: repeating-linear-gradient(178deg, var(--color-clear) 0 1.2em, var(--wood-grain) 1.3em 1.35em),
+    linear-gradient(var(--wood-rim), var(--wood-panel));
+  border: 0.25rem solid var(--wood-dark);
+}
+.toy-chest button {
+  position: relative;
+  flex-direction: column;
+  width: 46%;
+  border-radius: 15%;
+  font: 800 clamp(0.92rem, 3.25cqw, 2.2rem)/1.05 var(--font-display);
+  gap: 0;
+}
+.toy-chest img {
+  width: 100%;
+  height: 75%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.17em 0.12em var(--color-shadow));
+}
+.toy-chest button span {
+  align-content: center;
+  height: 22%;
+  white-space: normal;
+  text-wrap: balance;
+  color: var(--wood-deep);
+  text-shadow: 0 0.06em var(--wood-rim);
+}
+@media (max-width: 42rem) {
+  .welcome-bar:has([data-hand="toys"]) .welcome-brand,
+  .toy-room .welcome-bar button span { display: none; }
+  .welcome-bar:has([data-hand="toys"]) { justify-content: space-between; }
+  .welcome-bar:has([data-hand="toys"]) button { padding-inline: 0.6em; }
+}
+@media (max-width: 23rem) {
+  .welcome-bar button[data-hand="toys"] svg { display: none; }
+}

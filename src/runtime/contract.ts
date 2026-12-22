@@ -20,6 +20,7 @@ export interface Result {
 export interface SessionPort {
   report(result: Result): void
   exit(): void
+  effect?(id: 'pop' | 'bell'): void
   cue?(id: string): void
   onState?(state: PlayState): void
   onReady?(controls: Controls | null): void
@@ -42,6 +43,7 @@ export interface PlayState {
 export interface Controls {
   hitTest(x: number, y: number): string | null
   dispatch(action: Action): void
+  isGrabbable?(target: string): boolean
   isHolding(): boolean
   preview(x: number, y: number): void
   next(): void
@@ -55,6 +57,9 @@ export type InputKind = 'pointer' | 'touch' | 'hand'
 
 /** Một trò chơi đăng ký vào registry; chưa nạp scene khi chỉ liệt kê. */
 export interface Game {
+  title?: string
+  /** Only completed challenges count in open-ended play. */
+  invitationOnly?: boolean
   id: string
   skills: string[]
   locales: string[]

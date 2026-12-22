@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360">
+ <defs>
+  <linearGradient id="pine" x2=".25" y2="1"><stop stop-color="#fff1b1"/><stop offset="1" stop-color="#f5ae45"/></linearGradient>
+  <linearGradient id="roof" x2=".3" y2="1"><stop stop-color="#ff9962"/><stop offset="1" stop-color="#e44725"/></linearGradient>
+  <pattern id="grain" width="80" height="31" patternUnits="userSpaceOnUse"><path d="M0 14q20-7 40 0t40 0M0 26q20 4 40 0t40 0" fill="none" stroke="#7d3017" stroke-width="2" opacity=".14"/></pattern>
+ </defs>
+ <g transform="rotate(6 210 215)" stroke-linejoin="round">
+  <rect x="65" y="166" width="290" height="157" rx="18" fill="#a45128"/>
+  <rect x="65" y="166" width="290" height="143" rx="15" fill="url(#pine)" stroke="#ffe49a" stroke-width="6"/>
+  <rect x="65" y="166" width="290" height="143" rx="15" fill="url(#grain)"/>
+  <path d="M210 46 43 169v15h334v-15Z" stroke="#a5391b" stroke-width="22" fill="#a5391b"/>
+  <path d="M210 36 43 166h334Z" stroke="url(#roof)" stroke-width="22" fill="url(#roof)"/>
+  <path d="M39 161 203 33Q210 27 217 33L376 158" fill="none" stroke="#ffbb85" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="210" cy="113" r="31" fill="#994227" stroke="#ffbf72" stroke-width="6"/>
+  <circle cx="210" cy="117" r="23" fill="#fff0ba"/>
+  <rect x="99" y="211" width="78" height="74" rx="10" fill="#07625f" stroke="#ffe4a1" stroke-width="9"/>
+  <path d="M138 210v76m-40-38h80" stroke="#ffe4a1" stroke-width="8"/>
+  <path d="M214 319v-70a54 54 0 0 1 108 0v70Z" fill="#00645b"/>
+  <path d="M218 308v-60a47 47 0 0 1 94 0v60Z" fill="#31af92"/>
+  <circle cx="242" cy="266" r="10" fill="#ffe57c"/>
+ </g>
+</svg>

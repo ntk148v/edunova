@@ -61,6 +61,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     const hit = document.elementFromPoint(x, y)
     const button = hit?.closest<HTMLButtonElement>('button[data-hand]')
     let target: string | null = null
+    let dropPoint: Frame['dropPoint']
     let kind: Frame['kind'] = 'select'
     if (!tracking) {
       if (Math.hypot(x - innerWidth / 2, y - innerHeight / 2) <= Math.min(innerWidth, innerHeight) * 0.12) {
@@ -72,16 +73,17 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
       const scene = toScene(x, y, hit.getBoundingClientRect())
       target = controls.hitTest(...scene)
       if (controls.isHolding()) {
+        dropPoint = scene
         controls.preview(...scene)
         kind = 'drop'
-      } else if (target?.startsWith('carrot-')) kind = 'grab'
+      } else if (target && controls.isGrabbable?.(target)) kind = 'grab'
     }
 
     // A fast movement between distant targets can skip the empty region
     // between them. A stationary grab changing to a basket hit cannot.
     if (firedAt && Math.hypot(x - firedAt.x, y - firedAt.y) > innerWidth * 0.08) target = null
     if (!target) firedAt = null
-    const [action] = dwell.sample({ ms, hands: 1, target, kind })
+    const [action] = dwell.sample({ ms, hands: 1, target, kind, dropPoint })
     if (action?.kind === 'pause') return pause()
     port.drawProgress(point, dwell.progress())
     if (!action) return
