@@ -20,12 +20,12 @@ function playAt(page: Page, touch: boolean) {
   }
 }
 
-/** Wait until Nova has played the example and read the pattern from the status. */
-async function turn(page: Page, length: number) {
+/** Wait until Nova has played the example and read the order to play from the status. */
+async function turn(page: Page, length: number, reverse = false) {
   const status = page.getByRole('status')
-  // The example starts after the spoken instruction ends. The scene falls back after 8 s at most.
-  await expect(status).toContainText('Lượt của con', { timeout: 20000 })
-  const names = /Lượt của con: gõ (.+?)\. Đã gõ/.exec((await status.textContent())!)![1]!.split(', ')
+  // The example starts after the spoken instruction(s) end. The scene falls back after 8 s per cue at most.
+  await expect(status).toContainText(reverse ? 'Lượt của con: gõ ngược từ cuối về đầu: ' : 'Lượt của con', { timeout: 25000 })
+  const names = /Lượt của con: gõ (?:ngược từ cuối về đầu: )?(.+?)\. Đã gõ/.exec((await status.textContent())!)![1]!.split(', ')
   expect(names).toHaveLength(length)
   names.forEach((name, i) => {
     expect(Object.keys(drums)).toContain(name)
@@ -39,12 +39,20 @@ const open = async (page: Page) => {
   await expect(page.getByRole('status')).toContainText('Chơi tự do', { timeout: 12000 })
 }
 
-test('free play, a helped echo, then an independent echo that grows the pattern', async ({ page, hasTouch }) => {
+/** The example Nova plays, read from the status while it plays. */
+async function example(page: Page, length: number) {
+  const status = page.getByRole('status')
+  await expect(status).toContainText(`Nghe mẫu ${length} tiếng: `)
+  return /Nghe mẫu \d+ tiếng: ([^.]+)/.exec((await status.textContent())!)![1]!.trim().split(', ')
+}
+
+test('free play, a helped level 1 that still moves on, then level 2 with three beats', async ({ page, hasTouch }) => {
   // Several rounds, each waiting for the spoken instruction and the example.
   test.setTimeout(60000)
   await page.goto('./')
   const hit = playAt(page, hasTouch)
   const status = page.getByRole('status')
+  const heading = page.getByRole('heading', { level: 1 })
   await open(page)
   await hit(drums['Trâu']!)
   await hit(drums['Gà']!)
@@ -53,6 +61,7 @@ test('free play, a helped echo, then an independent echo that grows the pattern'
   await expect(status).toContainText('Đã gõ 2 tiếng trống')
 
   await button(page, 'Thử thách').click()
+  await expect(heading).toContainText('Màn 1/6')
   await expect(status).toContainText('Nghe mẫu 2 tiếng')
   // Taps while Nova plays the example change nothing.
   await hit(drums['Ếch']!)
@@ -75,25 +84,65 @@ test('free play, a helped echo, then an independent echo that grows the pattern'
   await hit(drums[names[1]!]!)
   await expect(status).toContainText('Đúng rồi!')
   expect(await saved(page)).toEqual([{ game: 'music', task: 'echo', skill: 'listening', outcome: 'helped' }])
-  // No auto-advance: the round waits for an explicit replay.
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  // No auto-advance. A helped success still moves on, only when the child asks.
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   await expect(status).toContainText('Đúng rồi!')
+  await expect(heading).toContainText('Màn 1/6')
 
-  // After a helped round the pattern eases back, but never below two.
-  await button(page, 'Chơi lại').click()
-  names = await turn(page, 2)
-  for (const name of names) await hit(drums[name]!)
-  await expect(status).toContainText('Đúng rồi!')
-  expect((await saved(page)).at(-1)).toEqual({ game: 'music', task: 'echo', skill: 'listening', outcome: 'independent' })
-
-  // After an independent round the pattern grows by one.
-  await button(page, 'Chơi lại').click()
+  await button(page, 'Màn tiếp').click()
+  await expect(heading).toContainText('Màn 2/6')
   names = await turn(page, 3)
   for (const [i, name] of names.entries()) {
     await hit(drums[name]!)
     if (i < 2) await expect(status).toContainText(`Đã gõ ${i + 1}/3`)
   }
   await expect(status).toContainText('Đúng rồi! Con đã gõ lại đủ 3 tiếng')
+  expect((await saved(page)).at(-1)).toEqual({ game: 'music', task: 'echo', skill: 'listening', outcome: 'independent' })
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
+})
+
+test('the picker opens a backwards level, then the six-beat last level that replays', async ({ page, hasTouch }) => {
+  test.setTimeout(60000)
+  await page.goto('./')
+  const hit = playAt(page, hasTouch)
+  const status = page.getByRole('status')
+  const heading = page.getByRole('heading', { level: 1 })
+  await open(page)
+  await button(page, 'Chọn màn').click()
+  await button(page, 'Màn 4').click()
+  await expect(heading).toContainText('Màn 4/6')
+  const heard = await example(page, 4)
+  let names = await turn(page, 4, true)
+  // Backwards: from the last beat to the first, and the first tap always differs from the example.
+  expect(names).toEqual([...heard].reverse())
+  expect(names[0]).not.toBe(heard[0])
+  expect(new Set(names).size).toBe(3)
+
+  // Playing it forwards is a mistake. The step stays and the right drum lights up.
+  await hit(drums[heard[0]!]!)
+  await expect(status).toContainText(`Gợi ý: gõ trống ${names[0]} đang sáng`)
+  await expect(status).toContainText('Đã gõ 0/4')
+  for (const [i, name] of names.entries()) {
+    await hit(drums[name]!)
+    if (i < 3) await expect(status).toContainText(`Đã gõ ${i + 1}/4`)
+  }
+  await expect(status).toContainText('Đúng rồi! Con đã gõ lại đủ 4 tiếng')
+  expect(await saved(page)).toEqual([{ game: 'music', task: 'echo', skill: 'listening', outcome: 'helped' }])
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
+
+  // From a finished round the picker jumps straight to the last level.
+  await button(page, 'Chọn màn').click()
+  await button(page, 'Màn 6').click()
+  await expect(heading).toContainText('Màn 6/6')
+  names = await turn(page, 6, true)
+  for (let i = 1; i < names.length; i++) expect(names[i]).not.toBe(names[i - 1])
+  for (const [i, name] of names.entries()) {
+    await hit(drums[name]!)
+    if (i < 5) await expect(status).toContainText(`Đã gõ ${i + 1}/6`)
+  }
+  await expect(status).toContainText('Đúng rồi! Con đã gõ lại đủ 6 tiếng')
+  expect((await saved(page)).at(-1)).toEqual({ game: 'music', task: 'echo', skill: 'listening', outcome: 'independent' })
+  await expect(button(page, 'Chơi lại')).toBeVisible()
 })
 
 test('the fingertip plays drums, a pause during the example never sticks and skips scoring', async ({ page, hasTouch }) => {

@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { prepareArt, preloadArt } from '../art'
-import { makePattern, MIN_LENGTH, nextLength, press, type Drum } from './rules'
+import { clampLevel, expected, levelOf, makePattern, press, type Drum } from './rules'
 
 type Task = 'free' | 'echo'
 /** demo: Nova gõ mẫu. idle: mẫu bị tạm dừng, chờ bé chạm để nghe lại. turn: lượt của bé. */
@@ -43,7 +43,12 @@ const specs = [
 const listener = { x: 767, y: 566, w: 92 }
 const sign = { x: 130, y: 150, r: 90 }
 const badge = { x: 412, y: 114 }
-const beadAt = (i: number) => ({ x: 500 + i * 92, y: 114 })
+// Up to four beads keep the first spacing. Longer patterns squeeze into the same plank.
+const spacing = (n: number) => n <= 4 ? 92 : 296 / (n - 1)
+const beadAt = (i: number, n: number) => ({ x: 500 + i * spacing(n), y: 114 })
+const beadRadius = (n: number) => Math.min(32, spacing(n) * 0.43)
+// The backwards guide: a ribbon arrow under the plank, pointing from the last bead to the first.
+const guide = { y: 182 }
 
 const oval = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rotation = 0) => {
   g.beginPath(); g.ellipse(x, y, rx, ry, rotation, 0, tau)
@@ -64,8 +69,10 @@ function eye(g: CanvasRenderingContext2D, x: number, y: number, r: number, white
 class Music extends Phaser.Scene implements Controls {
   private task: Task = 'free'
   private phase: Phase = 'turn'
-  private length = MIN_LENGTH
+  private level = 1
   private pattern: Drum[] = []
+  /** The order the child plays: the example, or the example backwards. */
+  private order: Drum[] = []
   private step = 0
   private lit = 0
   private taps = 0
@@ -86,6 +93,7 @@ class Music extends Phaser.Scene implements Controls {
   private beads!: Phaser.GameObjects.Container
   private cursor!: Phaser.GameObjects.Arc
   private arrow!: Phaser.GameObjects.Container
+  private back!: Phaser.GameObjects.Container
   private turnIcon!: Phaser.GameObjects.Image
   private replay!: Phaser.GameObjects.Container
   private effects!: Phaser.GameObjects.Container
@@ -213,6 +221,12 @@ class Music extends Phaser.Scene implements Controls {
     // The container carries the position. Only the inner triangle bobs.
     const point = this.add.triangle(0, 0, -26, 0, 26, 0, 0, 34, 0xf6c64a).setStrokeStyle(5, 0xfffdf2)
     this.arrow = this.add.container(0, 0, [point]).setDepth(8).setVisible(false)
+    // Drawn around its own centre: a shadowed ribbon with the head on the left.
+    const tip = this.add.graphics()
+    tip.fillStyle(0x5e3b25, 0.16).fillRoundedRect(-120, -6, 280, 22, 11).fillTriangle(-166, 5, -120, -25, -120, 35)
+    tip.lineStyle(5, 0xfffdf2, 1).strokeRoundedRect(-124, -11, 280, 22, 11).strokeTriangle(-170, 0, -124, -30, -124, 30)
+    tip.fillStyle(0xf2a93a, 1).fillRoundedRect(-124, -11, 280, 22, 11).fillTriangle(-170, 0, -124, -30, -124, 30)
+    this.back = this.add.container(0, guide.y, [tip]).setDepth(6).setVisible(false)
     this.replay = this.add.container(sign.x, sign.y + 34, [
       this.add.ellipse(0, 112, 90, 18, 0x5e3b25, 0.22),
       this.add.image(0, 0, 'sign').setScale(0.95),
@@ -220,6 +234,7 @@ class Music extends Phaser.Scene implements Controls {
     if (!this.still) {
       this.tweens.add({ targets: this.cursor, scale: 1.12, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       this.tweens.add({ targets: point, y: 14, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
+      this.tweens.add({ targets: tip, x: -18, duration: 640, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
   }
 
@@ -281,23 +296,32 @@ class Music extends Phaser.Scene implements Controls {
     const echo = this.task === 'echo'
     const turn = echo && this.phase === 'turn' && !this.done
     const helping = turn && this.hinted
+    const { reverse } = levelOf(this.level)
+    const n = this.pattern.length
+    const r = beadRadius(n)
     // The finished board hides, so the top-right Chơi lại never covers it.
     this.board.setVisible(echo && !this.done)
     this.replay.setVisible(echo).setAlpha(this.phase === 'demo' && !this.waiting && !this.done ? 0.55 : 1)
     this.turnIcon.setTexture(echo && this.phase !== 'turn' ? 'icon-look' : 'icon-hand')
     this.beads.removeAll(true)
-    const shown = this.done ? this.pattern.length : this.phase === 'demo' ? this.lit : this.phase === 'turn' ? this.step : 0
+    const shown = this.done ? n : this.phase === 'demo' ? this.lit : this.phase === 'turn' ? this.step : 0
+    // Nova always plays left to right. Backwards, the child fills the beads from the right end.
+    const backwards = reverse && this.phase === 'turn' && !this.done
     this.pattern.forEach((drum, i) => {
-      const { x, y } = beadAt(i)
-      const filled = i < shown
-      this.beads.add(this.add.circle(x, y, 32, 0xfff6e2).setStrokeStyle(5, filled ? this.pads[drum]!.color : 0xe0cba4))
+      const { x, y } = beadAt(i, n)
+      const filled = backwards ? i >= n - shown : i < shown
+      this.beads.add(this.add.circle(x, y, r, 0xfff6e2).setStrokeStyle(5, filled ? this.pads[drum]!.color : 0xe0cba4))
       if (filled || helping) {
         const icon = this.add.image(x, y + 2, 'playthings', this.pads[drum]!.frame).setAlpha(filled ? 1 : 0.4)
-        this.beads.add(icon.setScale(52 / Math.max(icon.width, icon.height)))
+        this.beads.add(icon.setScale(r * 1.62 / Math.max(icon.width, icon.height)))
       } else this.beads.add(this.add.circle(x, y, 8, 0xe0cba4))
     })
-    this.cursor.setVisible(turn).setPosition(beadAt(this.step).x, beadAt(this.step).y)
-    const target = helping ? this.pattern[this.step] : undefined
+    const at = beadAt(backwards ? n - 1 - this.step : this.step, n)
+    this.cursor.setVisible(turn).setRadius(r + 6).setPosition(at.x, at.y)
+    // The arrow spans the beads and points left, so "start at the end" needs no words.
+    this.back.setVisible(echo && reverse && !this.done && this.phase !== 'demo')
+      .setX((beadAt(0, n).x + beadAt(n - 1, n).x) / 2 + 10)
+    const target = helping ? this.order[this.step] : undefined
     this.pads.forEach((pad, i) => {
       const playing = echo && this.phase === 'demo' && this.lit > 0 && this.pattern[this.lit - 1] === i && !this.done
       pad.glow.setVisible(playing || target === i)
@@ -319,17 +343,21 @@ class Music extends Phaser.Scene implements Controls {
 
   private publish() {
     const total = this.pattern.length
+    const { reverse } = levelOf(this.level)
     const status = this.task === 'free'
       ? `Chơi tự do. Đã gõ ${this.taps} tiếng trống`
       : this.done ? `Đúng rồi! Con đã gõ lại đủ ${total} tiếng: ${this.names(this.pattern)}`
         : this.phase === 'demo' ? `Nghe mẫu ${total} tiếng: ${this.names(this.pattern)}`
           : this.abandoned ? 'Lượt nghe đã dừng. Chạm vào loa để bắt đầu lượt mới'
           : this.phase === 'idle' ? 'Mẫu đang dừng. Chạm vào loa hoặc một chiếc trống để nghe lại'
-            : `${this.hinted ? `Gợi ý: gõ trống ${this.pads[this.pattern[this.step]!]!.name} đang sáng. ` : ''}`
-              + `Lượt của con: gõ ${this.names(this.pattern)}. Đã gõ ${this.step}/${total}`
+            : `${this.hinted ? `Gợi ý: gõ trống ${this.pads[this.order[this.step]!]!.name} đang sáng. ` : ''}`
+              + `Lượt của con: gõ ${reverse ? 'ngược từ cuối về đầu: ' : ''}${this.names(this.order)}. Đã gõ ${this.step}/${total}`
+    const echo = this.task === 'echo'
     this.port.onState?.({
       task: this.task, skill: 'listening', status,
       hinted: this.hinted, interrupted: this.interrupted, done: this.done,
+      ...echo && { level: this.level },
+      ...echo && !this.done && { prompt: reverse ? 'music.reverse' : 'music.echo' },
     })
   }
 
@@ -349,15 +377,20 @@ class Music extends Phaser.Scene implements Controls {
     this.step = this.lit = 0
     const token = this.cueToken
     this.waiting = true
-    const start = () => {
+    // Backwards levels add a second instruction after the first one.
+    const cues = levelOf(this.level).reverse ? ['music.echo', 'music.reverse'] : ['music.echo']
+    const speak = (k: number) => {
       // A pause, a new round or an exit cancels a late end of the voice.
       if (token !== this.cueToken || this.gone) return
-      this.playDemo(AFTER_VOICE_MS)
+      if (k === cues.length) return this.playDemo(AFTER_VOICE_MS)
+      let moved = false
+      const on = () => { if (!moved) { moved = true; speak(k + 1) } }
+      this.demo.push(this.time.delayedCall(VOICE_MS, on))
+      this.port.cue?.(cues[k]!, on)
     }
-    this.demo.push(this.time.delayedCall(VOICE_MS, start))
     this.refresh()
     this.publish()
-    this.port.cue?.('music.echo', start)
+    speak(0)
   }
 
   /** Nova plays the pattern, one lit drum and one bead per beat, then hands the turn to the child. */
@@ -446,7 +479,7 @@ class Music extends Phaser.Scene implements Controls {
     }
     if (this.phase === 'idle') return this.playDemo(300)
     this.strike(hit)
-    const result = press(this.pattern, this.step, hit)
+    const result = press(this.order, this.step, hit)
     if (result === 'wrong') {
       this.hinted = true
       this.shake(hit)
@@ -463,18 +496,24 @@ class Music extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** A new pattern at the same length with clean flags, so the child can still earn the star. */
+  /** A new pattern at the same level with clean flags, so the child can still earn the star. */
   private restart() {
-    this.pattern = makePattern(this.length)
+    this.deal()
     this.hinted = this.interrupted = this.abandoned = false
     this.fresh = true
     this.playDemo(300)
   }
 
-  next() {
-    if (this.task === 'free') this.length = MIN_LENGTH
-    else if (this.done) this.length = nextLength(this.length, { done: this.done, hinted: this.hinted, interrupted: this.interrupted })
-    else return
+  /** A new pattern for the current level, never the same as the previous one. */
+  private deal() {
+    const { length, reverse } = levelOf(this.level)
+    this.pattern = makePattern(length, Math.random, { reverse, avoid: this.pattern })
+    this.order = expected(this.pattern, reverse)
+  }
+
+  next(level = 1) {
+    if (this.task !== 'free' && !this.done) return
+    this.level = clampLevel(level)
     this.task = 'echo'
     this.stopDemo()
     this.effects.removeAll(true)
@@ -483,7 +522,7 @@ class Music extends Phaser.Scene implements Controls {
       pad.root.setY(pad.y)
       this.idle(pad, i)
     })
-    this.pattern = makePattern(this.length)
+    this.deal()
     this.hinted = this.done = this.interrupted = this.abandoned = false
     this.fresh = true
     this.announce()
