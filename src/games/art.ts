@@ -1,0 +1,44 @@
+import type Phaser from 'phaser'
+import { asset } from '../runtime/registry'
+
+type Region = [x: number, y: number, width: number, height: number]
+
+const valley = 'art/common/valley.png'
+const sheet = 'art/picnic/sheet.png'
+const playthings = 'art/common/playthings.png'
+
+/** Every picture a shared picture-book scene may need. */
+export const sceneAssets = [valley, sheet, playthings]
+
+const toyFrames: Record<string, Region> = {
+  bong: [42, 14, 358, 430], honey: [446, 14, 359, 430], ash: [856, 14, 369, 430],
+  nova: [58, 454, 338, 416], carrot: [490, 476, 298, 362], bell: [878, 473, 304, 368],
+  plate: [12, 949, 396, 223], basket: [436, 928, 374, 253], mat: [821, 964, 433, 205],
+}
+const playthingFrames: Record<string, Region> = {
+  buffalo: [63, 63, 414, 411], frog: [635, 31, 261, 450], chick: [1086, 26, 369, 461],
+  cottage: [25, 549, 483, 431], duck: [582, 563, 363, 414], jar: [1127, 535, 261, 445],
+}
+
+/** Picnic only needs the valley and the toy sheet; it skips the playthings atlas. */
+export type ArtOptions = { playthings?: boolean }
+
+export function preloadArt(scene: Phaser.Scene, { playthings: extra = true }: ArtOptions = {}) {
+  scene.load.image('valley', asset(valley))
+  scene.load.image('toys', asset(sheet))
+  if (extra) scene.load.image('playthings', asset(playthings))
+}
+
+/** Registers every frame. Adds no images. Returns false when a picture failed to load. */
+export function prepareArt(scene: Phaser.Scene, { playthings: extra = true }: ArtOptions = {}) {
+  const atlases: [string, Record<string, Region>][] = [['toys', toyFrames]]
+  if (extra) atlases.push(['playthings', playthingFrames])
+  if (!scene.textures.exists('valley') || atlases.some(([key]) => !scene.textures.exists(key))) return false
+  for (const [key, frames] of atlases) {
+    const texture = scene.textures.get(key)
+    for (const [name, region] of Object.entries(frames)) {
+      if (!texture.has(name)) texture.add(name, 0, ...region)
+    }
+  }
+  return true
+}
