@@ -82,7 +82,9 @@ test('a load stalled for 45 seconds fails once and ignores the late scene', asyn
   const status = page.getByRole('status')
   const loading = page.getByRole('progressbar', { name: 'Đang tải trò chơi' })
   try {
+    // Pause the fake clock so real time on a slow runner cannot reach the 45 s timer early.
     await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 1_000)
     await page.getByRole('button', { name: 'Chơi ngay' }).click()
     await expect(loading).toBeVisible()
     await page.clock.runFor(44_000)
