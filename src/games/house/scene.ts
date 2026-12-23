@@ -19,8 +19,8 @@ const painted = (fx: number, fy: number) =>
 const chimney = painted(0.76, 0.05)
 const panes = [painted(0.19, 0.627), painted(0.8, 0.627)]
 const pane = { width: 0.11 * home.width, height: 0.13 * home.height }
-/** Bông sits on the grass behind the mat, above the blocks and away from every target. */
-const friend = { x: 290, y: 378, width: 160 }
+/** Bông sits on the far edge of the mat, just behind the blocks. */
+const friend = { x: 305, y: 417, width: 160 }
 const [coral, honey, teal, sky, leaf] = [0xe8735a, 0xf2c14e, 0x4fb3a9, 0x6aa7d8, 0x8cc152]
 const names: Record<Shape, string> = { circle: 'tròn', square: 'vuông', triangle: 'tam giác' }
 
@@ -69,11 +69,13 @@ class House extends Phaser.Scene implements Controls {
       return
     }
     this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
+    this.add.image(290, 540, 'toys', 'mat').setDisplaySize(700, 330)
+    this.add.ellipse(friend.x, friend.y - 8, friend.width * 1.02, 34, 0x67381e, 0.16)
+    this.add.ellipse(friend.x, friend.y - 4, friend.width * 0.8, 22, 0x67381e, 0.2)
     this.bong = this.add.image(friend.x, friend.y, 'toys', 'bong').setOrigin(0.5, 0.98)
     this.bong.setScale(friend.width / this.bong.width)
     if (!this.still) this.tweens.add({ targets: this.bong, y: friend.y - 5, duration: 1300,
       ease: 'Sine.inOut', yoyo: true, repeat: -1 })
-    this.add.image(290, 540, 'toys', 'mat').setDisplaySize(700, 330)
     this.add.ellipse(home.x, home.y + 206, 470, 40, 0x5e3b25, 0.16)
     this.add.ellipse(home.x, home.y + 214, 540, 58, 0x67381e, 0.1)
     this.building = this.add.image(home.x, home.y, 'playthings', 'cottage')
@@ -90,7 +92,7 @@ class House extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** Felt-paper block: a deeper layer underneath, a soft rim, a lighter top layer and paper grain. */
+  /** Felt-paper block: a keyline, a deeper layer underneath, a soft rim, a lighter top layer and paper grain. */
   private texture(shape: Shape, color: number) {
     const key = `house-${shape}-${color.toString(16)}`
     if (this.textures.exists(key)) return key
@@ -117,6 +119,14 @@ class House extends Phaser.Scene implements Controls {
       })
       g.closePath()
     }
+    // A warm off-white keyline under the silhouette keeps each block clear of the gingham.
+    g.strokeStyle = 'rgba(255,247,230,0.95)'
+    g.lineWidth = 8
+    g.lineJoin = 'round'
+    outline(0, 7, 1)
+    g.stroke()
+    outline(0, 0, 1)
+    g.stroke()
     outline(0, 7, 1)
     g.fillStyle = tone(side, 1)
     g.fill()
