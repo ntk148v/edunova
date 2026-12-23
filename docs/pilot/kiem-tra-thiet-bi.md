@@ -1,6 +1,6 @@
 # Trước buổi chơi thử
 
-Người lớn chạy thử **Bữa tiệc thỏ con** trên thiết bị dự kiến sử dụng. Đánh dấu trên bản giấy. Không ghi hình, thu tiếng hay lưu tọa độ bàn tay. Để trống mục chưa thử.
+Người lớn chạy thử EduNova trên thiết bị dự kiến sử dụng. Đánh dấu trên bản giấy. Không ghi hình, thu tiếng hay lưu tọa độ bàn tay. Để trống mục chưa thử.
 
 | Thiết bị | Trình duyệt | Cách điều khiển cần thử |
 |---|---|---|
@@ -30,15 +30,23 @@ Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiể
 - [ ] Mở trang với đuôi `?kiem-tra-camera` (ví dụ `http://localhost:5173/?kiem-tra-camera`), rồi bật camera như bình thường. Bảng Đo kỹ thuật camera hiện ở góc trên bên trái. Bảng không nhận thao tác và chỉ giữ số liệu trong bộ nhớ của trang.
 - [ ] Chơi một lượt đủ dài. Ghi trên giấy trung vị và p95 của Khoảng cách khung, Nhận diện tay và Trễ xử lý. Thời gian Giữ tay chủ động (650 ms) được tính riêng, không cộng vào trễ xử lý.
 - [ ] Thiết kế chưa đặt ngưỡng độ trễ. Nếu vòng tròn giữ tay bị giật hoặc phản hồi chậm rõ rệt, điều tra trước khi thử với trẻ. Nếu bảng báo không có lúc ghi khung hình, trễ thật cao hơn số hiển thị.
+- [ ] Quan sát hình mẫu cầm thả và chọc bóng khi xin quyền và căn tay. Thử giảm chuyển động. So sánh độ mượt khi có hình mẫu và khi đã vào trò.
+- [ ] Giữ tay yên, sau đó đưa nhanh đến các mép màn hình. Thử nắm ở sát giỏ, kiểm tra con trỏ ít rung và theo kịp tay khi đổi hướng.
 
 ## Hộp đồ chơi
 
-Chọn **Hộp đồ chơi** từ trang chính. Dùng `?pilot` riêng cho buổi quan sát T9.
+Chọn **Hộp đồ chơi** từ trang chính. Kiểm tra cả bốn trò mở được ngay. Dùng `?pilot` riêng cho buổi quan sát T9.
 
 - [ ] Trong **Bong bóng sắc màu**, xòe tay trên một quả rồi chỉ ngón trỏ vào quả đó. Chỉ đầu ngón trỏ làm vỡ bóng. Giữ nguyên ngón tay khi bóng hiện lại, kiểm tra bóng không tự vỡ.
 - [ ] Chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
 - [ ] Trong **Ngôi nhà hình khối**, nắm tay để cầm một khối gỗ, đưa tay chậm qua sân rồi xòe để thả. Kiểm tra khối không rơi giữa đường.
 - [ ] Thử khối vuông cùng màu với khối tròn, sau đó thử khối tròn nhỏ hơn ở lượt kế tiếp. Kiểm tra **Phụ huynh** chỉ ghi nhận các thử thách hoàn thành liên tục.
+- [ ] Chỉ ngón tay lướt qua một quả đến quả khác rồi dừng. Thử ở nhiều tốc độ, dưới ánh sáng thường và yếu. Ghi nhận quả vỡ ngoài ý muốn hoặc không vỡ khi ngón tay hơi rung.
+- [ ] Trong **Cây cầu sắc màu**, chọn miếng theo hình, thử cả kéo thả và nắm thả. Thử sai rồi sửa lại theo gợi ý. Thử lại khi tắt tiếng.
+- [ ] Trong **Dàn nhạc tí hon**, nghe ba tiếng trống rồi gõ lại mẫu. Thử chạm, chỉ ngón trỏ, xem mẫu lần nữa và tắt tiếng. Khi im lặng vẫn nhìn được thứ tự trống sáng.
+- [ ] Ở hai trò mới, tự hoàn thành thử thách rồi chọn **Chơi lại**. Mẫu khó hơn. Thử lại sau khi cần giúp đỡ, kiểm tra mẫu dễ hơn ở lượt kế nếu chưa ở mức đầu.
+- [ ] Hoàn thành một thử thách rồi thoát và mở bản đồ. Một ngôi sao mở **Bầu trời đêm**. Chạm từng đom đóm, chọn **Trời sáng**. Chơi lại cùng trò không nhân đôi sao.
+- [ ] Kiểm tra sao sau khi tải lại trang. Lượt bị gián đoạn và chơi tự do không thêm sao. Thử xóa tiến trình trong một hồ sơ trình duyệt dành riêng cho người lớn.
 
 ## Lời hướng dẫn
 
@@ -54,7 +62,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 11 câu của trò chính và 9 câu của Hộp đồ chơi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 11 câu của trò chính và 17 câu của Hộp đồ chơi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -73,7 +81,7 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [picnic.retry](../../public/audio/vi/picnic/retry.wav) | Con thử nhìn lại các đĩa nhé! |
 | ☐ | [picnic.success](../../public/audio/vi/picnic/success.wav) | Cảm ơn con! Mời các bạn cùng ăn nào! |
 | ☐ | [picnic.hint](../../public/audio/vi/picnic/hint.wav) | Con cùng xem Nova làm nhé! |
-| ☐ | [common.toys](../../public/audio/vi/common/toys.wav) | Con chọn lọ bong bóng hoặc ngôi nhà nhé! |
+| ☐ | [common.toys](../../public/audio/vi/common/toys.wav) | Con chọn một trò trên bản đồ nhé! |
 | ☐ | [bubbles.free](../../public/audio/vi/bubbles/free.wav) | Con chạm vào bong bóng xem nào! |
 | ☐ | [bubbles.count](../../public/audio/vi/bubbles/count.wav) | Con làm vỡ hai quả rồi gõ chuông nhé. |
 | ☐ | [bubbles.retry](../../public/audio/vi/bubbles/retry.wav) | Mình thử lại nhé. Con làm vỡ hai quả thôi nhé! |
@@ -82,5 +90,13 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [house.circle](../../public/audio/vi/house/circle.wav) | Con tìm miếng hình tròn cho ô cửa nhé. |
 | ☐ | [house.retry](../../public/audio/vi/house/retry.wav) | Con nhìn lại hình của ô cửa nhé! |
 | ☐ | [house.success](../../public/audio/vi/house/success.wav) | Hình tròn vừa khít rồi! |
+| ☐ | [bridge.free](../../public/audio/vi/bridge/free.wav) | Con chọn miếng gỗ để bắc cầu nhé! |
+| ☐ | [bridge.pattern](../../public/audio/vi/bridge/pattern.wav) | Con nhìn các hình rồi lát tiếp cây cầu nhé! |
+| ☐ | [bridge.retry](../../public/audio/vi/bridge/retry.wav) | Con nhìn lại thứ tự các hình nhé! |
+| ☐ | [bridge.success](../../public/audio/vi/bridge/success.wav) | Cầu xong rồi, mình qua suối thôi! |
+| ☐ | [music.free](../../public/audio/vi/music/free.wav) | Con chạm vào từng chiếc trống để nghe nhé! |
+| ☐ | [music.echo](../../public/audio/vi/music/echo.wav) | Con nghe rồi gõ lại theo thứ tự nhé! |
+| ☐ | [music.retry](../../public/audio/vi/music/retry.wav) | Mình thử lại nhé! |
+| ☐ | [music.success](../../public/audio/vi/music/success.wav) | Con gõ đúng rồi! |
 
-Sau khi kiểm tra, xóa kết quả chơi thử của người lớn trên trình duyệt dành cho buổi thử. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.
+Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.
