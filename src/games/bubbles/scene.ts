@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
-import { asset } from '../../runtime/registry'
+import { preloadArt, prepareArt } from '../art'
 import { checkCount, pop } from './rules'
 
 type Point = { x: number; y: number }
@@ -26,6 +26,10 @@ const layouts: Point[][] = [
   [{ x: 220, y: 330 }, { x: 480, y: 230 }, { x: 740, y: 320 }, { x: 990, y: 240 }],
 ]
 
+/** Bông and the soap jar sit on the mat between the bubbles and the bell, clear of every target. */
+const friend = { x: 845, y: 650, width: 170 }
+const jar = { x: 722, y: 602, width: 82 }
+
 // Two goal slots above the bell show the target count without sound.
 const goals: Point[] = [{ x: 1000, y: 455 }, { x: 1090, y: 455 }]
 
@@ -42,6 +46,7 @@ class Bubbles extends Phaser.Scene implements Controls {
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private bubbles: Bubble[] = []
   private chime!: Phaser.GameObjects.Image
+  private bong!: Phaser.GameObjects.Image
   private marks!: Phaser.GameObjects.Container
   private goalMarks!: Phaser.GameObjects.Container
   private effects!: Phaser.GameObjects.Container
@@ -49,18 +54,23 @@ class Bubbles extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('bubbles') }
 
   preload() {
-    this.load.image('valley', asset('art/common/valley.png'))
-    this.load.image('toys', asset('art/picnic/sheet.png'))
+    preloadArt(this)
   }
 
   create() {
-    if (!this.textures.exists('toys') || !this.textures.exists('valley')) {
+    if (!prepareArt(this)) {
       this.port.onError?.()
       return
     }
-    this.textures.get('toys').add('bell', 0, 878, 473, 304, 368)
     colors.forEach(color => this.paint(color))
     this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
+    this.add.image(850, 610, 'toys', 'mat').setDisplaySize(760, 260)
+    this.add.ellipse(friend.x, friend.y - 6, friend.width * 0.95, 30, 0x67381e, 0.18)
+    this.add.ellipse(jar.x, jar.y - 4, jar.width * 1.1, 18, 0x67381e, 0.2)
+    this.bong = this.add.image(friend.x, friend.y, 'toys', 'bong').setOrigin(0.5, 0.98).setFlipX(true)
+    this.bong.setScale(friend.width / this.bong.width)
+    const soap = this.add.image(jar.x, jar.y, 'playthings', 'jar').setOrigin(0.5, 0.99)
+    soap.setScale(jar.width / soap.width)
     this.add.ellipse(bell.x, bell.y + 82, 146, 26, 0x5e3b25, 0.2)
     this.chime = this.add.image(bell.x, bell.y, 'toys', 'bell')
     this.chime.setScale(148 / this.chime.width).setOrigin(0.5, 0.42).setDepth(3)
@@ -73,40 +83,49 @@ class Bubbles extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** Paint one glossy soap bubble texture: tinted body, iridescent rim, soft highlights. */
+  /** Paint one soap bubble in soft watercolour: tinted wash, gentle rainbow rim, a quiet shine and paper grain. */
   private paint(color: number) {
     const size = 256, c = 128, r = 116, tau = Math.PI * 2
     const texture = this.textures.createCanvas('bubble-' + color, size, size)!
     const g = texture.getContext()
-    const body = g.createRadialGradient(c - 34, c - 40, 6, c, c, r)
-    body.addColorStop(0, 'rgba(255,253,244,0.62)')
-    body.addColorStop(0.5, css(color, 0.3))
-    body.addColorStop(0.86, css(color, 0.62))
-    body.addColorStop(1, css(color, 0.92))
+    const body = g.createRadialGradient(c - 30, c - 36, 8, c, c, r)
+    body.addColorStop(0, 'rgba(255,252,240,0.5)')
+    body.addColorStop(0.55, css(color, 0.24))
+    body.addColorStop(0.88, css(color, 0.5))
+    body.addColorStop(1, css(color, 0.72))
     g.fillStyle = body
     g.beginPath(); g.arc(c, c, r, 0, tau); g.fill()
+    g.save()
+    g.beginPath(); g.arc(c, c, r, 0, tau); g.clip()
+    let seed = color % 997
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let k = 0; k < 1400; k++) {
+      g.fillStyle = random() < 0.5 ? 'rgba(255,250,236,0.12)' : css(color, 0.1)
+      g.fillRect(random() * size, random() * size, 1 + random() * 2, 1 + random() * 2)
+    }
+    g.restore()
     g.lineCap = 'round'
     for (const [from, to, tint] of [
-      [0.1, 0.9, 'rgba(255,176,206,0.75)'], [1.15, 1.95, 'rgba(140,226,214,0.7)'],
-      [3.5, 4.3, 'rgba(255,236,160,0.8)'], [4.55, 5.2, 'rgba(196,176,255,0.6)'],
+      [0.1, 0.9, 'rgba(255,186,206,0.5)'], [1.15, 1.95, 'rgba(150,222,210,0.45)'],
+      [3.5, 4.3, 'rgba(255,232,168,0.55)'], [4.55, 5.2, 'rgba(200,184,250,0.42)'],
     ] as const) {
-      g.strokeStyle = tint; g.lineWidth = 8
-      g.beginPath(); g.arc(c, c, r - 8, from, to); g.stroke()
+      g.strokeStyle = tint; g.lineWidth = 10
+      g.beginPath(); g.arc(c, c, r - 9, from, to); g.stroke()
     }
-    g.strokeStyle = 'rgba(255,255,250,0.95)'; g.lineWidth = 4
+    g.strokeStyle = 'rgba(255,252,242,0.7)'; g.lineWidth = 3
     g.beginPath(); g.arc(c, c, r - 2, 0, tau); g.stroke()
-    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 7
+    g.strokeStyle = 'rgba(255,255,250,0.32)'; g.lineWidth = 7
     g.beginPath(); g.arc(c, c, r - 24, 0.3 * Math.PI, 0.72 * Math.PI); g.stroke()
     g.save()
     g.translate(c - 46, c - 52); g.rotate(-0.65)
     const shine = g.createRadialGradient(0, 0, 0, 0, 0, 38)
-    shine.addColorStop(0, 'rgba(255,255,255,0.98)')
-    shine.addColorStop(1, 'rgba(255,255,255,0)')
+    shine.addColorStop(0, 'rgba(255,253,245,0.8)')
+    shine.addColorStop(1, 'rgba(255,253,245,0)')
     g.fillStyle = shine
     g.beginPath(); g.ellipse(0, 0, 40, 20, 0, 0, tau); g.fill()
     g.restore()
-    g.fillStyle = 'rgba(255,255,255,0.9)'
-    g.beginPath(); g.arc(c + 40, c - 66, 8, 0, tau); g.fill()
+    g.fillStyle = 'rgba(255,253,245,0.7)'
+    g.beginPath(); g.arc(c + 40, c - 66, 7, 0, tau); g.fill()
     texture.refresh()
   }
 
@@ -114,6 +133,9 @@ class Bubbles extends Phaser.Scene implements Controls {
     this.time.removeAllEvents()
     this.tweens.killAll()
     this.chime.setAngle(0)
+    this.bong.setPosition(friend.x, friend.y).setAngle(0)
+    if (!this.still) this.tweens.add({ targets: this.bong, y: friend.y - 5, duration: 1300,
+      ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     for (const bubble of this.bubbles) bubble.image.destroy()
     this.marks.removeAll(true)
     this.effects.removeAll(true)
@@ -294,6 +316,7 @@ class Bubbles extends Phaser.Scene implements Controls {
   }
 
   private celebrate() {
+    if (!this.still) this.tweens.add({ targets: this.bong, angle: 8, duration: 250, yoyo: true, repeat: 2 })
     for (const [i, bubble] of this.bubbles.entries()) {
       const { home } = bubble
       if (!bubble.popped) {
