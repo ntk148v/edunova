@@ -28,6 +28,10 @@ e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c  public/vision/
 
 ## Cảnh và nhân vật
 
+![Bong bóng và Ngôi nhà ở hàng trên, Cây cầu và Dàn nhạc ở hàng dưới](concepts/edunova-play.jpg)
+
+Ảnh chụp bốn trò ở chế độ chơi tự do trên Chrome với khung trình duyệt 1280 × 800 và chế độ giảm chuyển động.
+
 Tranh ý tưởng [Nova Valley](concepts/edunova-valley-v01.png), ba tệp PNG và hai tranh WebP trong `public/art/` được tạo bằng ImageGen cho EduNova. Hai tranh mới lấy cảnh picnic và thung lũng làm mẫu, sau đó mã hóa WebP bằng cwebp ở chất lượng 92 để giảm dung lượng, giữ nguyên kích thước. Các biểu tượng trên bản đồ vẫn dùng bốn SVG trong `public/art/common/`.
 
 | Tệp trong `public/art/` | Phạm vi sử dụng |
