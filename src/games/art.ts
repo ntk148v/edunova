@@ -7,8 +7,12 @@ const valley = 'art/common/valley.png'
 const sheet = 'art/picnic/sheet.png'
 const playthings = 'art/common/playthings.png'
 
-/** Every picture a shared picture-book scene may need. */
-export const sceneAssets = [valley, sheet, playthings]
+/** Every picture a shared picture-book scene may need, with an optional backdrop instead of the valley. */
+export function artAssets(backdrop = valley) {
+  return [backdrop, sheet, playthings]
+}
+
+export const sceneAssets = artAssets()
 
 const toyFrames: Record<string, Region> = {
   bong: [42, 14, 358, 430], honey: [446, 14, 359, 430], ash: [856, 14, 369, 430],
@@ -20,11 +24,14 @@ const playthingFrames: Record<string, Region> = {
   cottage: [25, 549, 483, 431], duck: [582, 563, 363, 414], jar: [1127, 535, 261, 445],
 }
 
-/** Picnic only needs the valley and the toy sheet; it skips the playthings atlas. */
-export type ArtOptions = { playthings?: boolean }
+/**
+ * Picnic only needs the valley and the toy sheet; it skips the playthings atlas.
+ * A backdrop path replaces the valley picture but keeps the 'valley' key.
+ */
+export type ArtOptions = { playthings?: boolean; backdrop?: string }
 
-export function preloadArt(scene: Phaser.Scene, { playthings: extra = true }: ArtOptions = {}) {
-  scene.load.image('valley', asset(valley))
+export function preloadArt(scene: Phaser.Scene, { playthings: extra = true, backdrop = valley }: ArtOptions = {}) {
+  scene.load.image('valley', asset(backdrop))
   scene.load.image('toys', asset(sheet))
   if (extra) scene.load.image('playthings', asset(playthings))
 }
