@@ -83,7 +83,7 @@ class Bubbles extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** Paint one soap bubble in soft watercolour: tinted wash, gentle rainbow rim, a quiet shine and paper grain. */
+  /** Paint one soap bubble in soft watercolour: tinted wash, bright rim, gentle rainbow, a quiet shine and paper grain. */
   private paint(color: number) {
     const size = 256, c = 128, r = 116, tau = Math.PI * 2
     const texture = this.textures.createCanvas('bubble-' + color, size, size)!
@@ -92,7 +92,7 @@ class Bubbles extends Phaser.Scene implements Controls {
     body.addColorStop(0, 'rgba(255,252,240,0.5)')
     body.addColorStop(0.55, css(color, 0.24))
     body.addColorStop(0.88, css(color, 0.5))
-    body.addColorStop(1, css(color, 0.72))
+    body.addColorStop(1, css(color, 0.8))
     g.fillStyle = body
     g.beginPath(); g.arc(c, c, r, 0, tau); g.fill()
     g.save()
@@ -112,7 +112,11 @@ class Bubbles extends Phaser.Scene implements Controls {
       g.strokeStyle = tint; g.lineWidth = 10
       g.beginPath(); g.arc(c, c, r - 9, from, to); g.stroke()
     }
-    g.strokeStyle = 'rgba(255,252,242,0.7)'; g.lineWidth = 3
+    // A deeper line just outside and a near-white rim keep each bubble easy to aim at.
+    const edge = Phaser.Display.Color.IntegerToColor(color).darken(22).color
+    g.strokeStyle = css(edge, 0.4); g.lineWidth = 3
+    g.beginPath(); g.arc(c, c, r + 2.5, 0, tau); g.stroke()
+    g.strokeStyle = 'rgba(255,253,246,0.95)'; g.lineWidth = 4
     g.beginPath(); g.arc(c, c, r - 2, 0, tau); g.stroke()
     g.strokeStyle = 'rgba(255,255,250,0.32)'; g.lineWidth = 7
     g.beginPath(); g.arc(c, c, r - 24, 0.3 * Math.PI, 0.72 * Math.PI); g.stroke()
