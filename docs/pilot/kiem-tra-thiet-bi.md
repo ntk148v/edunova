@@ -43,11 +43,13 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Trong **Bong bóng sắc màu**, xòe tay trên một quả rồi chỉ ngón trỏ vào quả đó. Chỉ đầu ngón trỏ làm vỡ bóng. Giữ nguyên ngón tay khi bóng hiện lại, kiểm tra bóng không tự vỡ.
 - [ ] Chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
 - [ ] Trong **Ngôi nhà hình khối**, nắm tay để cầm một khối gỗ, đưa tay chậm qua sân rồi xòe để thả. Kiểm tra khối không rơi giữa đường.
-- [ ] Thử khối vuông cùng màu với khối tròn, sau đó thử khối tròn nhỏ hơn ở lượt kế tiếp. Kiểm tra **Phụ huynh** chỉ ghi nhận các thử thách hoàn thành liên tục.
+- [ ] Thử khối vuông cùng màu với khối tròn ở màn 1. Ở màn 6, thử khối hình thoi hai lần rồi ghép bốn khối đúng thứ tự. Kiểm tra gợi ý và kết quả có trợ giúp.
 - [ ] Chỉ ngón tay lướt qua một quả đến quả khác rồi dừng. Thử ở nhiều tốc độ, dưới ánh sáng thường và yếu. Ghi nhận quả vỡ ngoài ý muốn hoặc không vỡ khi ngón tay hơi rung.
-- [ ] Trong **Cây cầu sắc màu**, chọn miếng theo hình, thử cả kéo thả và nắm thả. Thử sai rồi sửa lại theo gợi ý. Thử lại khi tắt tiếng.
-- [ ] Trong **Dàn nhạc tí hon**, nghe ba tiếng trống rồi gõ lại mẫu. Thử chạm, chỉ ngón trỏ, xem mẫu lần nữa và tắt tiếng. Khi im lặng vẫn nhìn được thứ tự trống sáng.
-- [ ] Ở hai trò mới, tự hoàn thành thử thách rồi chọn **Chơi lại**. Mẫu khó hơn. Thử lại sau khi cần giúp đỡ, kiểm tra mẫu dễ hơn ở lượt kế nếu chưa ở mức đầu.
+- [ ] Trong **Cây cầu sắc màu**, sửa chỗ khuyết giữa cầu ở màn 5, rồi ghép đối xứng ở màn 6. Thử cả kéo thả và nắm thả. Thử sai rồi sửa theo gợi ý.
+- [ ] Trong **Dàn nhạc tí hon**, gõ theo mẫu ở màn 2 rồi gõ ngược ở màn 4 và 6. Thử chạm, chỉ ngón trỏ, xem mẫu lần nữa và tắt tiếng. Khi im lặng vẫn nhìn được thứ tự trống sáng.
+- [ ] Ở **Bong bóng**, chọc theo mẫu ở màn 6. Thử cả hai quả có cùng hình. Kiểm tra giữ yên ngón tay trên một quả sai chỉ tính một lần, sau đó thử sai lần nữa để xem gợi ý.
+- [ ] Ở cả bốn trò, dùng **Chọn màn** với chuột, cảm ứng và tay. Kiểm tra sáu nút khi xoay màn hình. Giữ tay ở giữa để chắc chắn không tự chọn. Nhấn Escape để đóng bằng bàn phím.
+- [ ] Thử **Màn tiếp** sau khi hoàn thành có gợi ý. Ở màn 6 hoặc khi làm xong một lượt bị gián đoạn, kiểm tra **Chơi lại** giữ đúng độ khó. Lượt gián đoạn không thay đổi kết quả.
 - [ ] Hoàn thành một thử thách rồi thoát về bản đồ. Một ngôi sao mở **Bầu trời đêm**. Chạm từng đom đóm, chọn **Trời sáng**. Chơi lại cùng trò không nhân đôi sao.
 - [ ] Kiểm tra sao sau khi tải lại trang. Lượt bị gián đoạn và chơi tự do không thêm sao. Thử xóa tiến trình trong một hồ sơ trình duyệt dành riêng cho người lớn.
 
