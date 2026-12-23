@@ -1,6 +1,6 @@
 # Kiểm tra bản web EduNova
 
-Bản ba trò là bản thử kỹ thuật. Đường dẫn mặc định giữ nguyên buổi chơi thử một trò. Thêm `?toybox` để mở lối vào hai trò mới. Thêm `?toybox&kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
+Bản ba trò là bản thử kỹ thuật. Trang chính có **Hộp đồ chơi**. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
 
 ## Kiểm tra trước khi triển khai
 
@@ -30,7 +30,7 @@ Lệnh này phải thất bại ở bước chờ nút **Tắt camera**. Chạy 
 
 - **GitHub Pages** dùng [workflow thủ công](../.github/workflows/pages.yml) cho trang dự án dưới tên repo. Chọn GitHub Actions trong phần Pages, xem [hướng dẫn của GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Chạy EduNova Pages với `publish` tắt để chỉ kiểm tra. Khi đã có phê duyệt phát hành, chọn đúng ref đã kiểm tra và bật `publish`. Gói tải lên là bản cuối trong vòng lặp với base theo tên repo.
 - **Vercel** dùng Node 24, lệnh `npm run build -- --base=/` và thư mục đầu ra `dist`. Kiểm tra URL preview trước khi đưa lên production. Không bật phân tích hành vi hay tải thêm script bên thứ ba.
-- **Khôi phục** bằng cách chọn lại ref đã kiểm tra gần nhất trong workflow Pages hoặc bản triển khai đã kiểm tra trước đó trên Vercel. Kiểm tra lại đường dẫn mặc định và `?toybox` sau khi đổi bản.
+- **Khôi phục** bằng cách chọn lại ref đã kiểm tra gần nhất trong workflow Pages hoặc bản triển khai đã kiểm tra trước đó trên Vercel. Kiểm tra lại ba trò ở trang chính và đường dẫn `?pilot` sau khi đổi bản.
 
 ## Bằng chứng và việc còn lại
 

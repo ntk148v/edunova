@@ -19,10 +19,10 @@ Người lớn chạy thử **Bữa tiệc thỏ con** trên thiết bị dự k
 Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiểm tra cả khi ngồi gần và ngồi xa.
 
 - [ ] Từ chối quyền camera một lần. Kiểm tra vẫn chơi được bằng chuột. Cho phép lại từ cài đặt trình duyệt khi thử tiếp.
-- [ ] Chọn **Chơi bằng camera**, rồi **Bật camera**. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy. Giữ trên Bông để vào trò.
+- [ ] Chọn **Chơi ngay**, rồi **Bật camera** và xác nhận. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy.
 - [ ] Xòe tay trên củ cà rốt, nắm để cầm, giữ nắm và di chuyển đến đĩa rồi xòe để thả. Thử mở tay ngoài đĩa và giỏ. Củ phải trở về chỗ cũ. Giữ trên chuông rồi trên **Chơi tiếp** để sang lượt mới.
 - [ ] Che tay thoáng qua trên đường tới củ rồi đưa tay trở lại gần chỗ cũ. Thử lại khi đang cầm, vẫn giữ nắm. Kiểm tra không phải về giữa, không tự cầm hay thả củ. Nếu tay đã xòe khi xuất hiện lại, củ phải về chỗ cũ.
-- [ ] Bật lại camera, chọn **Giữ yên để cầm** trong hộp thoại. Giữ 650 ms trên củ để cầm rồi giữ trên đĩa để đặt. So sánh kết quả với cách nắm tay.
+- [ ] Xòe tay trên củ hơn một giây. Củ chỉ sáng lên. Nắm tay và giữ trên đĩa hơn một giây. Củ chỉ rơi xuống đĩa khi xòe tay.
 - [ ] Đưa tay ra ngoài hơn một giây khi đang cầm củ rồi thử lại với hai tay cùng xuất hiện. Cả hai lần phải tạm dừng, không tự đặt củ. Thử **Tạm dừng** để đổi người chơi.
 - [ ] Tắt camera giữa lượt. Đặt tiếp bằng chuột. Thử thoát sau khi mất tay và kiểm tra kết quả trước đó trong **Phụ huynh** vẫn giữ nguyên.
 - [ ] Kiểm tra riêng khi tắt camera, thoát và chuyển tab. Đèn camera phải tắt nếu chỉ EduNova đang dùng webcam. Quay lại tab không tự bật lại.
@@ -31,12 +31,13 @@ Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiể
 - [ ] Chơi một lượt đủ dài. Ghi trên giấy trung vị và p95 của Khoảng cách khung, Nhận diện tay và Trễ xử lý. Thời gian Giữ tay chủ động (650 ms) được tính riêng, không cộng vào trễ xử lý.
 - [ ] Thiết kế chưa đặt ngưỡng độ trễ. Nếu vòng tròn giữ tay bị giật hoặc phản hồi chậm rõ rệt, điều tra trước khi thử với trẻ. Nếu bảng báo không có lúc ghi khung hình, trễ thật cao hơn số hiển thị.
 
-## Hai trò thử nghiệm
+## Hộp đồ chơi
 
-Mở `?toybox` riêng với người lớn. Giữ buổi quan sát T9 ở trang mặc định.
+Chọn **Hộp đồ chơi** từ trang chính. Dùng `?pilot` riêng cho buổi quan sát T9.
 
-- [ ] Chọn **Hộp đồ chơi**. Chơi tự do, rồi chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
-- [ ] Cầm một khối gỗ, đưa tay chậm qua sân rồi xòe để thả. Lặp lại với cách giữ yên ở đích. Ghi lại nếu khối rơi giữa đường. Riêng với cách giữ yên, bộ điều khiển đếm lại 650 ms khi tay di chuyển quá 48 đơn vị trong cảnh rộng 1.200 đơn vị. Tay đi quá chậm có thể vẫn bị coi là đứng yên.
+- [ ] Trong **Bong bóng sắc màu**, xòe tay trên một quả rồi chỉ ngón trỏ vào quả đó. Chỉ đầu ngón trỏ làm vỡ bóng. Giữ nguyên ngón tay khi bóng hiện lại, kiểm tra bóng không tự vỡ.
+- [ ] Chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
+- [ ] Trong **Ngôi nhà hình khối**, nắm tay để cầm một khối gỗ, đưa tay chậm qua sân rồi xòe để thả. Kiểm tra khối không rơi giữa đường.
 - [ ] Thử khối vuông cùng màu với khối tròn, sau đó thử khối tròn nhỏ hơn ở lượt kế tiếp. Kiểm tra **Phụ huynh** chỉ ghi nhận các thử thách hoàn thành liên tục.
 
 ## Lời hướng dẫn

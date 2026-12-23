@@ -2,7 +2,7 @@
 
 ## Camera
 
-Các tệp trong `public/vision/` được phân phối nguyên bản cùng ứng dụng. Sau khi người lớn chọn camera và trình duyệt cấp quyền video, EduNova nạp [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) qua đường dẫn của bản dựng. Ứng dụng tính tâm lòng bàn tay và phân biệt tay xòe, tay nắm hoặc tư thế chưa rõ từ các điểm nhận diện ngay trên thiết bị. Bộ điều khiển chỉ nhận vị trí tâm và tư thế, không lưu các điểm nhận diện. Hai tay trong khung hình là tín hiệu để tạm dừng.
+Các tệp trong `public/vision/` được phân phối nguyên bản cùng ứng dụng. Sau khi người lớn chọn camera và trình duyệt cấp quyền video, EduNova nạp [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) qua đường dẫn của bản dựng. Ứng dụng nhận biết tay xòe, tay nắm và ngón trỏ đang chỉ ngay trên thiết bị. Bộ điều khiển dùng tâm lòng bàn tay để cầm đồ vật và đầu ngón trỏ để chọc bong bóng. Ứng dụng không lưu các điểm nhận diện. Hai tay trong khung hình là tín hiệu để tạm dừng.
 
 | Thành phần | Nguồn và phiên bản | Quyền sử dụng |
 |---|---|---|
