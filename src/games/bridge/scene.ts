@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { preloadArt, prepareArt } from '../art'
-import { complete, kinds, names, nextLevel, place, puzzle, SLOTS, type Kind, type Puzzle } from './rules'
+import { clamp, complete, cueFor, kinds, names, place, puzzle, SLOTS, type Kind, type Puzzle } from './rules'
 
 type Point = { x: number; y: number }
 type Piece = {
@@ -25,9 +25,9 @@ const slotAt = (i: number): Point => ({ x: deck.left + deck.step * (i + 0.5), y:
 
 class Bridge extends Phaser.Scene implements Controls {
   private task: 'free' | 'pattern' = 'free'
-  private level = 0
+  private level = 1
   private round = -1
-  private board: Puzzle = puzzle(0, 0)
+  private board: Puzzle = puzzle(1, 0)
   private pieces: Piece[] = []
   private held: number | null = null
   private from: Point = { x: 0, y: 0 }
@@ -37,9 +37,12 @@ class Bridge extends Phaser.Scene implements Controls {
   private hinted = false
   private interrupted = false
   private missed: Kind | null = null
+  /** The blank where the last wrong plank was tried, so help shows there. */
+  private helpAt: number | null = null
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private gaps!: Phaser.GameObjects.Graphics
   private beacon!: Phaser.GameObjects.Graphics
+  private guide!: Phaser.GameObjects.Graphics
   private ghost!: Phaser.GameObjects.Image
   private duck!: Phaser.GameObjects.Container
   private duckFace!: Phaser.GameObjects.Image
@@ -61,6 +64,7 @@ class Bridge extends Phaser.Scene implements Controls {
     // The painted stream, banks and bridge frame; its deck spans x 202..998, y 298..373.
     this.add.image(0, -52, 'valley').setOrigin(0).setDisplaySize(1200, 784)
     this.add.image(600, 598, 'toys', 'mat').setDisplaySize(1160, 270).setDepth(0.5)
+    this.guide = this.add.graphics().setDepth(2)
     this.gaps = this.add.graphics().setDepth(3)
     this.beacon = this.add.graphics().setDepth(4)
     this.ghost = this.add.image(0, 0, this.plank('circle')).setOrigin(0.5, 42 / 96).setAlpha(0.45).setDepth(5)
@@ -190,6 +194,7 @@ class Bridge extends Phaser.Scene implements Controls {
     this.duck.setPosition(duckFrom.x, duckFrom.y).setScale(1, 1)
     this.held = null
     this.top = 0
+    this.drawGuide()
     if (this.task === 'free') {
       this.pieces = Array.from({ length: 8 }, (_, j) =>
         this.piece(kinds[j % kinds.length]!, { x: 110 + 140 * j, y: trayY }, null, false, j))
@@ -211,6 +216,31 @@ class Bridge extends Phaser.Scene implements Controls {
     prefix.forEach((p, i) => this.tweens.add({
       targets: p.face, y: -14, duration: 170, yoyo: true, delay: 700 + i * 380, ease: 'Sine.out',
     }))
+  }
+
+  /**
+   * Mirror levels: a paper fold mark at the centre of the bridge, and soft arcs under the deck
+   * joining each plank to its mirror partner, so the model to follow is plain to see.
+   */
+  private drawGuide() {
+    const g = this.guide.clear()
+    if (this.task !== 'pattern' || this.board.mode !== 'mirror') return
+    const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y)
+    for (let i = 0; i < SLOTS / 2; i += 1) {
+      const [a, b] = [slotAt(i).x, slotAt(SLOTS - 1 - i).x]
+      const dip = 392 + (SLOTS / 2 - i) * 22
+      const arc = new Phaser.Curves.QuadraticBezier(v(a, 376), v(600, dip * 2 - 376), v(b, 376))
+      g.lineStyle(9, shade, 0.16)
+      arc.draw(g, 32)
+      g.lineStyle(5, wood.paper, 0.9)
+      arc.draw(g, 32)
+      for (const x of [a, b]) g.fillStyle(wood.paper, 0.95).fillCircle(x, 376, 6)
+    }
+    // The fold: a cream ribbon from the rail down to the deck, with a small diamond on top.
+    g.fillStyle(shade, 0.16).fillRoundedRect(596, 254, 10, 48, 5)
+    g.fillStyle(wood.paper, 0.95).fillRoundedRect(597, 250, 6, 50, 3)
+    g.fillStyle(0xffd76a).fillPoints([{ x: 600, y: 236 }, { x: 611, y: 248 }, { x: 600, y: 260 }, { x: 589, y: 248 }], true)
+    g.lineStyle(2, wood.grain, 0.5).strokePoints([{ x: 600, y: 236 }, { x: 611, y: 248 }, { x: 600, y: 260 }, { x: 589, y: 248 }], true)
   }
 
   private filled(): (Kind | null)[] {
@@ -246,7 +276,8 @@ class Bridge extends Phaser.Scene implements Controls {
   private refreshHelp() {
     this.tweens.killTweensOf(this.helpRing)
     const filled = this.filled()
-    const blank = this.board.blanks.find(i => !filled[i])
+    const open = this.board.blanks.filter(i => !filled[i])
+    const blank = this.helpAt !== null && open.includes(this.helpAt) ? this.helpAt : open[0]
     const show = this.task === 'pattern' && this.hinted && !this.done && blank !== undefined
     this.ghost.setVisible(show)
     this.helpRing.setVisible(false).setAlpha(1)
@@ -282,13 +313,16 @@ class Bridge extends Phaser.Scene implements Controls {
       const open = this.board.blanks.filter(i => !filled[i]).length
       parts = [
         this.missed ? `Miếng hình ${names[this.missed]} chưa hợp. Hình mờ chỉ miếng cần tìm` : '',
+        this.board.mode === 'mirror' ? 'Hai nửa cầu giống nhau như soi gương' : '',
         'Cầu: ' + filled.map(k => k ? names[k] : 'ô trống').join(', '),
         `Còn ${open} ô trống`,
       ]
     }
+    const challenge = this.task === 'pattern'
     this.port.onState?.({
       task: this.task, skill: 'patterns', status: [...parts, holding].filter(Boolean).join('. '),
       hinted: this.hinted, interrupted: this.interrupted, done: this.done,
+      ...challenge && { level: this.level, prompt: this.done ? 'bridge.success' : cueFor(this.level) },
     })
   }
 
@@ -415,6 +449,7 @@ class Bridge extends Phaser.Scene implements Controls {
       }
     } else {
       this.missed = p.kind
+      this.helpAt = slot
       this.hinted = true
       this.port.cue?.('bridge.retry')
       p.body.setDepth(10 + ++this.top * 0.01)
@@ -456,16 +491,19 @@ class Bridge extends Phaser.Scene implements Controls {
     }
   }
 
-  next() {
+  /** A fresh challenge at the level the child picked (1..6). Only from free play or a finished bridge. */
+  next(level = 1) {
     if (this.task === 'pattern' && !this.done) return
-    this.level = this.task === 'free' ? 0 : nextLevel(this.level, { hinted: this.hinted, interrupted: this.interrupted })
+    this.level = clamp(level)
     this.task = 'pattern'
+    // Each new bridge turns the pieces and, in repair, the holes; the very first stays the known one.
     this.round++
     this.board = puzzle(this.level, this.round)
     this.done = this.hinted = this.interrupted = false
     this.missed = null
+    this.helpAt = null
     this.layout()
-    this.port.cue?.('bridge.pattern')
+    this.port.cue?.(cueFor(this.level))
     this.publish()
   }
 }
