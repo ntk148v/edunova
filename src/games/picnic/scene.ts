@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
-import { asset } from '../../runtime/registry'
+import { preloadArt, prepareArt } from '../art'
 import { rounds, type Round } from './rounds'
 import { move, ring, start } from './rules'
 
@@ -9,11 +9,6 @@ type Picture = Phaser.GameObjects.Image
 const basket = { x: 132, y: 625 }
 const bell = { x: 1068, y: 610 }
 const nova = { x: 190, y: 165 }
-const frames: Record<string, [number, number, number, number]> = {
-  bong: [42, 14, 358, 430], honey: [446, 14, 359, 430], ash: [856, 14, 369, 430],
-  nova: [58, 454, 338, 416], carrot: [490, 476, 298, 362], bell: [878, 473, 304, 368],
-  plate: [12, 949, 396, 223], basket: [436, 928, 374, 253], mat: [821, 964, 433, 205],
-}
 
 class Picnic extends Phaser.Scene implements Controls {
   private board = start('demo')
@@ -37,17 +32,14 @@ class Picnic extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('picnic') }
 
   preload() {
-    this.load.image('valley', asset('art/common/valley.png'))
-    this.load.image('toys', asset('art/picnic/sheet.png'))
+    preloadArt(this, { playthings: false })
   }
 
   create() {
-    if (!this.textures.exists('toys') || !this.textures.exists('valley')) {
+    if (!prepareArt(this, { playthings: false })) {
       this.port.onError?.()
       return
     }
-    const sheet = this.textures.get('toys')
-    for (const [name, region] of Object.entries(frames)) sheet.add(name, 0, ...region)
     this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
     this.art('mat', { x: 600, y: 557 }, 1120).setDisplaySize(1120, 345)
     this.shadow(basket, 224, 63)
