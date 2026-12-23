@@ -1,10 +1,6 @@
 import type { CueSource } from './catalog'
 
-/**
- * Lời thoại tiếng Việt cho phần chung và trò Bữa tiệc thỏ con.
- * Văn bản lấy nguyên văn từ kịch bản đã duyệt; âm thanh là từng câu
- * ghi trọn trong public/audio/vi, không ghép từ lẻ.
- */
+// Mỗi câu có một tệp ghi trọn lời tiếng Việt và một gợi ý bằng hình.
 export const cues: Record<string, CueSource> = {
   'common.intro': {
     text: 'Mình là Nova. Con chọn bạn Bông để cùng chơi nhé!',
@@ -62,9 +58,9 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Nova làm mẫu chậm: bế cà rốt, đưa qua đĩa rồi buông tay.',
   },
   'common.toys': {
-    text: 'Con chọn lọ bong bóng hoặc ngôi nhà nhé!',
+    text: 'Con chọn một trò trên bản đồ nhé!',
     file: 'audio/vi/common/toys.wav',
-    visualHint: 'Hai món đồ chơi nhô lên khỏi hộp gỗ.',
+    visualHint: 'Bốn món đồ chơi nằm dọc con đường trên bản đồ.',
   },
   'bubbles.free': {
     text: 'Con chạm vào bong bóng xem nào!',
@@ -105,5 +101,45 @@ export const cues: Record<string, CueSource> = {
     text: 'Hình tròn vừa khít rồi!',
     file: 'audio/vi/house/success.wav',
     visualHint: 'Miếng tròn khớp vào ô cửa.',
+  },
+  'bridge.free': {
+    text: 'Con chọn miếng gỗ để bắc cầu nhé!',
+    file: 'audio/vi/bridge/free.wav',
+    visualHint: 'Bé đưa miếng gỗ vào chỗ trống trên cầu.',
+  },
+  'bridge.pattern': {
+    text: 'Con nhìn các hình rồi lát tiếp cây cầu nhé!',
+    file: 'audio/vi/bridge/pattern.wav',
+    visualHint: 'Các miếng gỗ đầu cầu cho thấy thứ tự cần lặp lại.',
+  },
+  'bridge.retry': {
+    text: 'Con nhìn lại thứ tự các hình nhé!',
+    file: 'audio/vi/bridge/retry.wav',
+    visualHint: 'Chỗ trống trên cầu nhắc bé thử lại.',
+  },
+  'bridge.success': {
+    text: 'Cầu xong rồi, mình qua suối thôi!',
+    file: 'audio/vi/bridge/success.wav',
+    visualHint: 'Bạn nhỏ đi qua cầu.',
+  },
+  'music.free': {
+    text: 'Con chạm vào từng chiếc trống để nghe nhé!',
+    file: 'audio/vi/music/free.wav',
+    visualHint: 'Mặt trống sáng lên khi bé gõ.',
+  },
+  'music.echo': {
+    text: 'Con nghe rồi gõ lại theo thứ tự nhé!',
+    file: 'audio/vi/music/echo.wav',
+    visualHint: 'Từng mặt trống sáng lên theo thứ tự.',
+  },
+  'music.retry': {
+    text: 'Mình thử lại nhé!',
+    file: 'audio/vi/music/retry.wav',
+    visualHint: 'Bé xem lại thứ tự gõ trống.',
+  },
+  'music.success': {
+    text: 'Con gõ đúng rồi!',
+    file: 'audio/vi/music/success.wav',
+    visualHint: 'Các bạn trống cùng mừng bé hoàn thành.',
   },
 }

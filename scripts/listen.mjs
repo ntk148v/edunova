@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { cues } from '../src/content/vi.ts'
 
-const toybox = (id) => id === 'common.toys' || id.startsWith('bubbles.') || id.startsWith('house.')
+const toybox = (id) => id === 'common.toys' || /^(bubbles|house|bridge|music)\./.test(id)
 const ids = Object.keys(cues)
 const main = ids.filter((id) => !toybox(id))
 const toys = ids.filter(toybox)
-if (main.length !== 11 || toys.length !== 9) {
-  throw new Error(`Cần 11 câu chính và 9 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
+if (main.length !== 11 || toys.length !== 17) {
+  throw new Error(`Cần 11 câu chính và 17 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
 }
 
 const escape = (s) =>
@@ -75,7 +75,7 @@ process.stdout.write(`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'sha256-${hash}'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="Trang nghe thử 20 lời hướng dẫn tiếng Việt của EduNova trước buổi chơi thử.">
+<meta name="description" content="Trang nghe thử ${ids.length} lời hướng dẫn tiếng Việt của EduNova trước buổi chơi thử.">
 <meta name="referrer" content="no-referrer">
 <title>Nghe thử lời hướng dẫn EduNova</title>
 <style>
@@ -95,7 +95,7 @@ ${main.map(item).join('\n')}
 </section>
 <section aria-labelledby="toys-title">
 <h2 id="toys-title">Hộp đồ chơi</h2>
-<p class="note">${toys.length} câu, chỉ có khi mở trang với đuôi <code>?toybox</code>.</p>
+<p class="note">${toys.length} câu cho bản đồ và bốn trò chơi.</p>
 <ol>
 ${toys.map(item).join('\n')}
 </ol>
