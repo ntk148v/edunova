@@ -33,6 +33,8 @@ test('levels 1 to 3 advance with Màn tiếp: circle, square among warm shades, 
   await hit(...door)
   await expect(status).toContainText('Khối tròn đã vừa ô cửa')
 
+  // All levels share one latest result for this activity.
+  await expect.poll(() => saved(page)).toEqual([result('independent')])
   await button(page, 'Màn tiếp').click()
   await expect(page.getByText('Màn 2/6')).toBeVisible()
   await expect(status).toContainText('Ghép khối vuông vào chỗ sáng')
@@ -45,6 +47,8 @@ test('levels 1 to 3 advance with Màn tiếp: circle, square among warm shades, 
   await hit(...door)
   await expect(status).toContainText('Ngôi nhà đã ghép xong')
 
+  // All levels share one latest result for this activity.
+  await expect.poll(() => saved(page)).toEqual([result('independent')])
   await button(page, 'Màn tiếp').click()
   await expect(page.getByText('Màn 3/6')).toBeVisible()
   await expect(status).toContainText('Ghép khối tam giác vào chỗ sáng')
@@ -52,7 +56,7 @@ test('levels 1 to 3 advance with Màn tiếp: circle, square among warm shades, 
   await hit(...roof)
   await expect(status).toContainText('Ngôi nhà đã ghép xong')
   await expect(button(page, 'Màn tiếp')).toBeVisible()
-  await expect.poll(() => saved(page)).toEqual([result('independent'), result('independent'), result('independent')])
+  await expect.poll(() => saved(page)).toEqual([result('independent')])
 })
 
 test('Chọn màn opens level 6: four shapes in order, two wrong tries bring a hint and count as helped', async ({ page, hasTouch }) => {
@@ -108,7 +112,7 @@ test('Chọn màn opens level 6: four shapes in order, two wrong tries bring a h
   await hit(530, 470)
   await hit(...roof)
   await expect(status).toContainText('Ngôi nhà đã ghép xong')
-  await expect.poll(() => saved(page)).toEqual([result('helped'), result('independent')])
+  await expect.poll(() => saved(page)).toEqual([result('independent')])
 
   // From a finished level, the picker can go straight back to level 4.
   await button(page, 'Chọn màn').click()
