@@ -14,7 +14,7 @@ npm test
 npm run test:e2e
 for base in /edunova/ /; do
   npm run build -- --base="$base"
-  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts
+  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts
 done
 ```
 

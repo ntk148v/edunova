@@ -49,14 +49,14 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca điều khiển bằng tay chủ động cấp vị trí bàn tay giả cho bộ nhận diện. Hai ca preview bên dưới tải MediaPipe và model thật, dùng video từ canvas, kiểm tra tải lại, phạm vi request và dừng video. Các ca này chạy riêng vì cần bản dựng tĩnh.
+Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca điều khiển bằng tay chủ động cấp vị trí bàn tay giả cho bộ nhận diện. Các ca kiểm tra bản dựng tĩnh bên dưới bao gồm tải chậm, khôi phục khi lỗi, cả ba trò chơi và quyền riêng tư. Các ca dùng MediaPipe thật lấy video từ canvas.
 
 ```sh
 npm run build -- --base=/
-PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts
+PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts
 
 npm run build -- --base=/edunova/
-PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts
+PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts
 ```
 
 Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/edunova/` khi GitHub Pages phục vụ dưới tên repo đó. Không mở trực tiếp index.html bằng file://. Kiểm tra hai đường dẫn cục bộ chưa xác nhận một lần phát hành công khai.
