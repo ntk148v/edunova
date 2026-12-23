@@ -191,7 +191,91 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   }
 }
 
-.game-loading {
+/* Level badge inside the heading: a small paper pill, readable on phones. */
+.play h1 .level-badge {
+  display: inline-block;
+  vertical-align: 0.12em;
+  padding: 0.12em 0.55em;
+  border-radius: var(--radius-pill);
+  font-size: 0.62em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  -webkit-text-stroke: 0;
+  box-shadow: 0 0 0 0.14em var(--color-paper), 0 0.12em 0 0.14em var(--color-crust);
+}
+
+/* Level picker: above the board, below the hand cursor (z-index 4). */
+.level-picker {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  background: oklch(30% 0.04 60 / 0.35);
+}
+
+.level-sheet {
+  position: relative;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(0.75rem, 3vmin, 1.5rem);
+  border-radius: clamp(1rem, 3.5vmin, 2rem);
+  background: var(--color-paper);
+  box-shadow: 0 0.25rem 0 var(--color-crust), var(--shadow-card);
+}
+
+.level-sheet h2 {
+  margin: 0 3rem 0.6em;
+  font: 800 clamp(1.25rem, 4.5vmin, 2rem)/1.1 var(--font-display);
+  text-align: center;
+  color: var(--color-accent);
+}
+
+.play .level-close {
+  position: absolute;
+  top: clamp(0.5rem, 2vmin, 1rem);
+  right: clamp(0.5rem, 2vmin, 1rem);
+  padding: 0;
+}
+
+/* The empty middle column keeps a choice off the screen centre, where a hand re-centers. */
+.level-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: max(1rem, 26vmin);
+  row-gap: clamp(0.45rem, 1.8vmin, 0.9rem);
+}
+
+.play .level-grid button {
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.35em 0.5em;
+  border-radius: 1em;
+  text-align: center;
+  white-space: normal;
+  font-size: clamp(0.85rem, 2.6vmin, 1.2rem);
+  line-height: 1.1;
+}
+
+.level-grid strong {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 800 1.25em/1 var(--font-display);
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+}
+
+.play .level-grid [aria-current] { box-shadow: 0 0 0 0.2em var(--color-gold), 0 0.18em var(--color-crust); }
+
   position: absolute;
   inset: 0;
   display: grid;

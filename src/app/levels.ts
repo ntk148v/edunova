@@ -1,0 +1,32 @@
+import type { PlayState } from '../runtime/contract'
+
+export const LEVELS = 6
+
+/**
+ * Short Vietnamese labels under each number in the "Chọn màn" picker, six per game, from easy to hard.
+ * Only games listed here have levels.
+ */
+export const levelLabels: Record<string, readonly string[]> = {
+  bubbles: ['Đếm 2 quả', 'Đếm 3 quả', 'Đếm 4 quả', 'Chọc 2 hình', 'Chọc 3 hình', 'Chọc 4 hình'],
+  house: ['Hình tròn', 'Hình vuông', 'Hình tam giác', 'Ghép 2 khối', 'Ghép 3 khối', 'Ghép 4 khối'],
+  bridge: ['Lát 1 ô', 'Lát 2 ô', 'Hai hình giống nhau', 'Ba hình khác nhau', 'Sửa giữa cầu', 'Soi gương'],
+  music: ['Gõ 2 tiếng', 'Gõ 3 tiếng', 'Gõ 4 tiếng', 'Gõ ngược 4', 'Gõ ngược 5', 'Gõ ngược 6'],
+}
+
+export const hasLevels = (game: string) => Object.hasOwn(levelLabels, game)
+
+export interface NextStep {
+  label: 'Thử thách' | 'Màn tiếp' | 'Chơi lại'
+  level: number
+}
+
+/**
+ * The board button of a levelled game. Free play starts level 1. A finished level moves on,
+ * helped or not. An interrupted round and the last level play the same level again. Never automatic.
+ */
+export function nextStep(state: PlayState): NextStep | null {
+  if (state.task === 'free') return { label: 'Thử thách', level: 1 }
+  if (!state.done || state.level === undefined) return null
+  if (state.interrupted || state.level >= LEVELS) return { label: 'Chơi lại', level: state.level }
+  return { label: 'Màn tiếp', level: state.level + 1 }
+}

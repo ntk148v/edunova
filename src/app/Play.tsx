@@ -3,6 +3,7 @@ import { resolveCue } from '../content/catalog'
 import { assess } from '../learning/assess'
 import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract'
 import { mount } from '../runtime/host'
+import { hasLevels, LEVELS, levelLabels, nextStep } from './levels'
 import './play.css'
 
 type Props = SessionPort & { game: Game; tip?: string; children?: ReactNode }
@@ -12,6 +13,8 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
   const [failed, setFailed] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
 
   function recordRound(round: PlayState, end: 'done' | 'stop') {
     const { task, skill, hinted, interrupted } = round
@@ -67,19 +70,56 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
     }
   }, [game, failed])
 
-  const prompt = state && !failed ? `${game.id}.${state.done ? 'success' : state.task}` : null
+  const prompt = state && !failed ? state.prompt ?? `${game.id}.${state.done ? 'success' : state.task}` : null
   const invite = state?.task === 'free'
-  const replay = game.invitationOnly || state?.hinted || state?.task === 'share'
+  const levelled = hasLevels(game.id)
+  const step = state && levelled ? nextStep(state) : null
+  const replay = step ? step.label === 'Chơi lại' : game.invitationOnly || state?.hinted || state?.task === 'share'
+  // The picker opens only between challenges, so it never interrupts a scored round.
+  const choosing = levelled && !failed && (invite || state?.done === true)
+  const open = picking && choosing
+
+  function start(level?: number) {
+    setPicking(false)
+    controls.current?.next(level)
+  }
+
+  function openPicker() {
+    // Free play may hold an item: return it before the board becomes inert.
+    if (controls.current?.isHolding()) controls.current.dispatch({ kind: 'cancel' })
+    setPicking(true)
+  }
+
+  function closePicker() {
+    setPicking(false)
+    opener.current?.focus()
+  }
+
+  // Escape closes the picker even when focus has left it, for example after a tap on the backdrop.
+  const escape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === 'Escape') closePicker()
+  })
+  useEffect(() => {
+    if (!open) return
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [open])
+
   return (
     <section className="play">
-      <header>
+      <header inert={open}>
         <button type="button" onClick={leave}>
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M28 16H5M15 5 4 16l11 11" />
           </svg>
           <span>Thoát</span>
         </button>
-        {prompt && <h1 aria-live="polite">{tip && state?.task === 'free' ? tip : resolveCue(prompt).text}</h1>}
+        {prompt && (
+          <h1 aria-live="polite">
+            {state?.level !== undefined && <><span className="level-badge">Màn {state.level}/{LEVELS}</span>{' '}</>}
+            {tip && state?.task === 'free' ? tip : resolveCue(prompt).text}
+          </h1>
+        )}
         <p role="status" className={prompt ? 'play-summary' : undefined}>
           {failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở trò chơi…'}
         </p>
@@ -91,9 +131,18 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
           </svg>
           <span>Nghe lại</span>
         </button>
+        {choosing && (
+          <button type="button" ref={opener} data-hand="levels" aria-label="Chọn màn" aria-haspopup="dialog"
+            onClick={openPicker}>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M3 28h8v-7h7v-7h7V5h4" />
+            </svg>
+            <span>Chọn màn</span>
+          </button>
+        )}
         {children}
       </header>
-      <div className="play-board">
+      <div className="play-board" inert={open}>
         <div className="play-frame">
           <div className="stage" ref={host} />
           {!prompt && (
@@ -109,8 +158,8 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
             </div>
           )}
           {(state?.done || invite) && !failed && (
-            <button type="button" data-hand="next" className={invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite') : undefined} onClick={() => controls.current?.next()}>
-              {invite ? 'Thử thách' : replay ? 'Chơi lại' : 'Chơi tiếp'}
+            <button type="button" data-hand="next" className={invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite') : undefined} onClick={() => start(step?.level)}>
+              {invite ? 'Thử thách' : step ? step.label : replay ? 'Chơi lại' : 'Chơi tiếp'}
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d={!invite && replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
               </svg>
@@ -118,6 +167,27 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
           )}
         </div>
       </div>
+      {open && (
+        // Not a modal <dialog>: the top layer would hide the hand cursor. The rest of the screen is inert instead.
+        <div className="level-picker" onClick={event => event.target === event.currentTarget && closePicker()}>
+          <div className="level-sheet" role="dialog" aria-modal="true" aria-labelledby="level-title">
+            <h2 id="level-title">Chọn màn</h2>
+            <button type="button" className="level-close" data-hand="levels-close" aria-label="Đóng" onClick={closePicker}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+            </button>
+            {/* Two columns around an empty middle, so re-centering a hand never lands on a choice. */}
+            <div className="level-grid">
+              {levelLabels[game.id]!.map((label, i) => (
+                <button type="button" key={i} data-hand={`level-${i + 1}`} aria-label={`Màn ${i + 1}`}
+                  aria-describedby={`level-label-${i + 1}`} aria-current={state?.level === i + 1 || undefined} autoFocus={i === 0} onClick={() => start(i + 1)}>
+                  <strong>{i + 1}</strong>
+                  <span id={`level-label-${i + 1}`}>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
