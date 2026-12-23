@@ -35,6 +35,12 @@ npm ci
 npm run dev
 ```
 
+### Chơi từ thiết bị khác
+
+Chạy `npm run play:lan` để dựng bản nén và phục vụ trên mọi địa chỉ IPv4 ở cổng 5173. Nếu đang dùng `npm run dev` trên cổng này, dừng máy chủ đó trước. Mở địa chỉ Network mà Vite in ra và thêm `?toybox`. Dùng mạng tin cậy. Trên máy khác, có thể chơi bằng chuột và chạm qua HTTP. Webcam cần HTTPS hoặc localhost.
+
+Khi tải lần đầu, tên trò và vòng chờ xuất hiện trong khung. Nếu không tải được trong 45 giây, chọn **Tải lại trang** rồi mở lại trò. Máy chủ kiểm thử phát triển dùng cổng riêng 5174.
+
 ## Kiểm tra
 
 ```sh

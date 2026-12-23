@@ -36,21 +36,34 @@ export function Play({ game, exit, report, cue, effect, onReady, onState, onErro
   })
   const fail = useEffectEvent(() => onError?.())
 
-  useEffect(() => mount(host.current!, game, {
-    exit: quit,
-    report: record,
-    cue: narrate,
-    effect,
-    onReady(input) {
-      controls.current = input
-      ready(input)
-    },
-    onState: publish,
-    onError() {
+  useEffect(() => {
+    if (failed) return
+    function failLoad() {
+      window.clearTimeout(timer)
       setFailed(true)
       fail()
-    },
-  }), [game])
+    }
+    const timer = window.setTimeout(failLoad, 45000)
+    const dispose = mount(host.current!, game, {
+      exit: quit,
+      report: record,
+      cue: narrate,
+      effect,
+      onReady(input) {
+        controls.current = input
+        ready(input)
+      },
+      onState(value) {
+        window.clearTimeout(timer)
+        publish(value)
+      },
+      onError: failLoad,
+    })
+    return () => {
+      window.clearTimeout(timer)
+      dispose()
+    }
+  }, [game, failed])
 
   const prompt = state && !failed ? `${game.id}.${state.done ? 'success' : state.task}` : null
   const invite = state?.task === 'free'
@@ -81,6 +94,18 @@ export function Play({ game, exit, report, cue, effect, onReady, onState, onErro
       <div className="play-board">
         <div className="play-frame">
           <div className="stage" ref={host} />
+          {!prompt && (
+            <div className="game-loading">
+              {failed ? (
+                <button type="button" onClick={() => window.location.reload()}>Tải lại trang</button>
+              ) : (
+                <>
+                  <span role="progressbar" aria-label="Đang tải trò chơi" />
+                  <strong>{game.title}</strong>
+                </>
+              )}
+            </div>
+          )}
           {(state?.done || invite) && !failed && (
             <button type="button" data-hand="next" className={game.invitationOnly ? 'toy-next' : undefined} onClick={() => controls.current?.next()}>
               {invite ? 'Thử thách' : replay ? 'Chơi lại' : 'Chơi tiếp'}

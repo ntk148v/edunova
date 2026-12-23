@@ -4,7 +4,7 @@ const preview = process.env.PREVIEW_BASE
 if (preview && !/^\/(?:[\w.-]+\/)*$/.test(preview)) {
   throw new Error('PREVIEW_BASE must be a path such as / or /edunova/')
 }
-const baseURL = preview ? `http://127.0.0.1:4173${preview}` : 'http://127.0.0.1:5173/'
+const baseURL = preview ? `http://127.0.0.1:4173${preview}` : 'http://127.0.0.1:5174/'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: {
     command: preview
       ? `npm run preview -- --host 127.0.0.1 --strictPort --bypass-lock --base=${preview}`
-      : 'npm run dev -- --host 127.0.0.1 --strictPort --bypass-lock',
+      : 'npm run dev -- --port 5174 --host 127.0.0.1 --strictPort --bypass-lock',
     url: baseURL,
     reuseExistingServer: !process.env.CI && !preview,
   },
