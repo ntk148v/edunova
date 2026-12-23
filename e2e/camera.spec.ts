@@ -67,7 +67,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   await expect(status).toContainText('Giỏ còn 1 củ')
   const canvas = page.locator('canvas')
   const rect = (await canvas.boundingBox())!
-  for (const [x, y] of [[132, 565], [840, 533], [1068, 610]]) {
+  for (const [x, y] of [[132, 565], [840, 533], [1068, 610]] as const) {
     const position = { x: x * rect.width / 1200, y: y * rect.height / 720 }
     if (hasTouch) await canvas.tap({ position })
     else await canvas.click({ position })
@@ -118,7 +118,7 @@ test('denied or busy camera explains the cause and returns to ordinary play', as
   await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Camera đang bận' : 'chưa cho dùng camera')
   const canvas = page.locator('canvas')
   const box = (await canvas.boundingBox())!
-  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]]) {
+  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
     const position = { x: x * box.width / 1200, y: y * box.height / 720 }
     if (hasTouch) await canvas.tap({ position })
     else await canvas.click({ position })
@@ -134,7 +134,7 @@ async function startGuidedRound(page: Page) {
   await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
   const canvas = page.locator('canvas')
   const box = (await canvas.boundingBox())!
-  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]]) {
+  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
     await canvas.click({ position: { x: x * box.width / 1200, y: y * box.height / 720 } })
   }
   await button(page, 'Chơi tiếp').click()

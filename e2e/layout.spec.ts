@@ -22,7 +22,7 @@ test('the full picnic, instructions and next action fit the screen even without 
   const next = button('Chơi tiếp')
   const checkLayout = async () => {
     // Last viewport has the CSS dimensions of a 1280 × 720 screen at 200% zoom.
-    const sizes = [[1280, 720], [1024, 768], [768, 1024], [320, 568], [568, 320], [896, 320], [640, 360]]
+    const sizes = [[1280, 720], [1024, 768], [768, 1024], [320, 568], [568, 320], [896, 320], [640, 360]] as const
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height })
       await expect(canvas).toBeInViewport({ ratio: 1 })
@@ -46,7 +46,7 @@ test('the full picnic, instructions and next action fit the screen even without 
   await button('Nghe lại').press('Enter')
   expect(await plays()).toBe(hasTouch ? 0 : before + 1)
   const rect = (await canvas.boundingBox())!
-  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]]) {
+  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
     await canvas.click({ position: { x: x * rect.width / 1200, y: y * rect.height / 720 } })
   }
   await expect(prompt).toHaveText('Cảm ơn con! Mời các bạn cùng ăn nào!')
@@ -61,7 +61,7 @@ test('the full picnic, instructions and next action fit the screen even without 
 test('home keeps Chơi ngay first, Hộp đồ chơi second and no camera control at phone and desktop sizes', async ({ page }) => {
   await page.goto('./')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  for (const [width, height] of [[320, 568], [360, 640], [480, 800], [568, 320], [600, 900], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [360, 640], [480, 800], [568, 320], [600, 900], [1280, 720]] as const) {
     await page.setViewportSize({ width, height })
     await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
     for (const name of ['Phụ huynh', 'Tắt âm thanh', 'Chơi ngay', 'Hộp đồ chơi']) {
