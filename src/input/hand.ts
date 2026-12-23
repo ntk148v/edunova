@@ -34,7 +34,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   // A stalled decoder may never deliver another sample to the dwell tracker.
   function watch() {
     clearTimeout(timeout)
-    timeout = window.setTimeout(() => port.error(), 3000)
+    timeout = window.setTimeout(() => port.error(first ? { stage: 'frame' } : undefined), 3000)
   }
 
   function frame(palms: Palm[]) {

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { classify } from '../src/app/CameraControls'
 import { createCamera, MODEL_MS, StartupTimeout, type Palm } from '../src/vision/camera'
 
 afterEach(() => { vi.useRealTimers() })
@@ -100,7 +101,7 @@ it('bounds a stalled model download, then closes the late detector on arrival', 
   const pending = camera.start(onFrame, undefined, onStage)
   const outcome = pending.then(() => 'resolved', (error: unknown) => error)
   await vi.advanceTimersByTimeAsync(MODEL_MS - 1)
-  expect(onStage.mock.calls).toEqual([['model']])
+  expect(onStage.mock.calls).toEqual([['video'], ['model']])
   expect(track.stop).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(1)
   const error = await outcome
@@ -113,7 +114,20 @@ it('bounds a stalled model download, then closes the late detector on arrival', 
   expect(detector.close).toHaveBeenCalledTimes(1)
   expect(video.requestVideoFrameCallback).not.toHaveBeenCalled()
   expect(onFrame).not.toHaveBeenCalled()
-  expect(onStage).toHaveBeenCalledTimes(1)
+  expect(onStage).toHaveBeenCalledTimes(2)
+})
+
+it.each([
+  ['NotAllowedError', 'denied'], ['SecurityError', 'denied'], ['NotReadableError', 'busy'],
+  ['AbortError', 'busy'], ['NotFoundError', 'missing'], ['TypeError', 'other'],
+])('classifies a %s camera error as %s', (name, failure) => {
+  expect(classify(new DOMException('', name))).toBe(failure)
+})
+
+it('classifies each startup timeout by its step', () => {
+  for (const stage of ['permission', 'video', 'model', 'frame']) expect(classify({ stage })).toBe(stage)
+  expect(classify(new StartupTimeout())).toBe('model')
+  expect(classify(new Error('Detector failed'))).toBe('other')
 })
 
 it('cancel during a slow model load stays silent and a retry starts cleanly', async () => {
@@ -127,7 +141,7 @@ it('cancel during a slow model load stays silent and a retry starts cleanly', as
   expect(track.stop).toHaveBeenCalledTimes(1)
   const onStage = vi.fn()
   await camera.start(onFrame, onError, onStage)
-  expect(onStage.mock.calls).toEqual([['model'], ['frame']])
+  expect(onStage.mock.calls).toEqual([['video'], ['model'], ['frame']])
   // The cancelled timer and the late detector must not touch the new session.
   await vi.advanceTimersByTimeAsync(MODEL_MS)
   late.resolve({ ...detector, close: vi.fn() })

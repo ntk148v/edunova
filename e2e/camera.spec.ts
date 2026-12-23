@@ -87,14 +87,15 @@ test('turn-taking needs reacquisition and a hidden page stays off', async ({ pag
   await expect(button(page, 'Chơi bằng camera')).toBeVisible()
 })
 
-test('denied permission returns to ordinary play', async ({ page }) => {
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError') }
-  })
+test('denied or busy camera explains the cause and returns to ordinary play', async ({ page, hasTouch }) => {
+  const name = hasTouch ? 'NotReadableError' : 'NotAllowedError'
+  await page.addInitScript(name => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Camera', name) }
+  }, name)
   await page.goto('./')
   await button(page, 'Chơi bằng camera').click()
   await button(page, 'Bật camera').click()
-  await expect(page.getByRole('alert')).toContainText('camera')
+  await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Camera đang bận' : 'chưa cho dùng camera')
   await button(page, 'Chơi ngay').click()
   await expect(page.locator('canvas')).toBeVisible()
 })
@@ -185,7 +186,7 @@ test('a stalled or failed detector releases the camera', async ({ page, hasTouch
   }))
   await button(page, 'Chơi bằng camera').click()
   await button(page, 'Bật camera').click()
-  await expect(page.getByRole('alert')).toContainText('camera')
+  await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Chưa nhận được hình' : 'Không dùng được camera')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
 })
 
@@ -241,7 +242,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
     }))
     await page.clock.install()
     const html = page.locator('html')
-    const preparing = page.getByText(/chuẩn bị nhận diện tay… Lần đầu/i)
+    const preparing = page.getByText(/chuẩn bị nhận diện tay… Có thể mất đến 2 phút/i)
     const start = async () => {
       await button(page, 'Chơi bằng camera').click()
       await button(page, 'Bật camera').click()
@@ -258,7 +259,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
     await start()
     await page.clock.fastForward(120_000)
     const alert = page.getByRole('alert')
-    await expect(alert).toContainText('nhận diện tay quá lâu')
+    await expect(alert).toContainText('nhận diện tay quá 2 phút')
     await expect(alert).toBeInViewport({ ratio: 0.95 })
     await expect(html).toHaveAttribute('data-video', 'ended')
     await expectClickable(page, 'Chơi bằng camera', 'Chơi ngay', 'Thử lại', 'Đóng thông báo')
@@ -272,7 +273,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
   })
 }
 
-test('a stalled camera step times out and releases a late stream', async ({ page }) => {
+test('a pending permission waits two minutes and a stalled video only 30 seconds', async ({ page }) => {
   const requested: string[] = []
   page.on('request', request => requested.push(request.url()))
   await prepare(page)
@@ -284,13 +285,31 @@ test('a stalled camera step times out and releases a late stream', async ({ page
     })
   })
   await page.clock.install()
+  const alert = page.getByRole('alert')
   await button(page, 'Chơi bằng camera').click()
   await button(page, 'Bật camera').click()
-  await expect(page.getByText('Đang mở camera…')).toBeVisible()
+  await expect(page.getByText(/cho phép dùng camera/)).toBeVisible()
   await page.waitForFunction(() => 'grant' in window)
   await page.clock.fastForward(30_000)
-  await expect(page.getByRole('alert')).toContainText('Camera chưa gửi hình')
+  await expect(page.getByText(/cho phép dùng camera/)).toBeVisible()
+  await expect(alert).toHaveCount(0)
+  await page.clock.fastForward(90_000)
+  await expect(alert).toContainText('Camera chưa được mở')
   await page.evaluate(() => (window as unknown as { grant(): void }).grant())
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+
+  // A granted stream whose video never starts fails after 30 seconds without loading the model.
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window, 'grant')
+    HTMLMediaElement.prototype.play = () => new Promise(() => {})
+  })
+  await button(page, 'Thử lại').click()
+  await page.waitForFunction(() => 'grant' in window)
+  await page.evaluate(() => (window as unknown as { grant(): void }).grant())
+  await expect(page.getByText('Đang bật hình từ camera…')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'live')
+  await page.clock.fastForward(30_000)
+  await expect(alert).toContainText('Camera chưa gửi hình')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   expect(requested.some(url => url.includes('/vision/detector'))).toBe(false)
 })

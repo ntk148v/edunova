@@ -4,9 +4,9 @@ import type { FrameTiming } from './probe'
 export type { Palm }
 
 /** Startup steps an adult can see. No step reports fake progress. */
-export type Stage = 'model' | 'frame'
+export type Stage = 'video' | 'model' | 'frame'
 
-// The first model download can be slow on a weak network. The UI bounds the earlier camera step.
+// The first model download can be slow on a weak network. The UI bounds the permission and video steps.
 export const MODEL_MS = 120_000
 
 export class StartupTimeout extends Error {
@@ -124,6 +124,7 @@ export function createCamera(deps: CameraDeps = browser, onTiming?: (timing: Fra
       video.muted = true
       video.playsInline = true
       video.srcObject = stream
+      onStage?.('video')
       await video.play()
       if (active !== release) return
 

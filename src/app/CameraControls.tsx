@@ -11,31 +11,43 @@ type Phase = 'off' | 'asking' | 'starting' | 'seeking' | 'tracking' | 'paused' |
 
 // An adult opens the page with this query to measure frame timing. Nothing is stored or sent.
 const probing = () => new URLSearchParams(location.search).has('kiem-tra-camera')
-// Covers module loading, the permission prompt and video start. The model step has its own bound.
-const CAMERA_MS = 30_000
 const ms = (s: Stats | null) => s ? `${s.p50} / ${s.p95} / ${s.max} ms` : '—'
 
-const stages: Record<Stage | 'camera', string> = {
-  camera: 'Đang mở camera…',
-  model: 'Đang chuẩn bị nhận diện tay… Lần đầu có thể mất vài phút.',
+// 'permission' covers module loading and the browser prompt, which a parent may read slowly.
+type Step = 'permission' | Stage
+const stages: Record<Step, string> = {
+  permission: 'Đang mở camera… Nếu trình duyệt hỏi, hãy cho phép dùng camera.',
+  video: 'Đang bật hình từ camera…',
+  model: 'Đang chuẩn bị nhận diện tay… Có thể mất đến 2 phút.',
   frame: 'Đang chờ hình đầu tiên từ camera…',
 }
-type Failure = 'denied' | 'video' | 'model' | 'other'
-const failures: Record<Failure, string> = {
-  denied: 'Trình duyệt chưa cho dùng camera. Hãy cho phép camera rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
-  video: 'Camera chưa gửi hình. Hãy đóng ứng dụng khác đang dùng camera rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
-  model: 'Chuẩn bị nhận diện tay quá lâu. Hãy kiểm tra mạng rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
+// The model step has its own bound in the camera. The first frame has the hand watchdog.
+const limits: Partial<Record<Step, number>> = { permission: 120_000, video: 30_000 }
+const fallback = 'rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!'
+const failures = {
+  denied: `Trình duyệt chưa cho dùng camera. Hãy cho phép camera ${fallback}`,
+  permission: `Camera chưa được mở. Hãy trả lời câu hỏi của trình duyệt về camera ${fallback}`,
+  busy: `Camera đang bận. Hãy đóng ứng dụng khác đang dùng camera ${fallback}`,
+  missing: `Không tìm thấy camera. Hãy cắm camera ${fallback}`,
+  video: `Camera chưa gửi hình. Hãy kiểm tra camera ${fallback}`,
+  model: `Chuẩn bị nhận diện tay quá 2 phút. Hãy kiểm tra mạng ${fallback}`,
+  frame: `Chưa nhận được hình để nhận diện tay. Hãy kiểm tra camera ${fallback}`,
   other: 'Không dùng được camera. Hãy thử lại, hoặc cả nhà chơi bằng chuột hoặc chạm nhé!',
 }
+export type Failure = keyof typeof failures
 // The in-flow welcome notice can open below the fold on a portrait screen.
 const reveal = (element: HTMLElement | null) => {
   if (element?.closest('.welcome-actions')) element.scrollIntoView({ block: 'nearest' })
 }
-function classify(error: unknown): Failure {
-  if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) return 'denied'
-  if (typeof error === 'object' && error && 'stage' in error) {
-    if (error.stage === 'model') return 'model'
-    if (error.stage === 'video') return 'video'
+const errorNames: Record<string, Failure> = {
+  NotAllowedError: 'denied', SecurityError: 'denied',
+  NotReadableError: 'busy', AbortError: 'busy',
+  NotFoundError: 'missing',
+}
+export function classify(error: unknown): Failure {
+  if (error instanceof DOMException) return errorNames[error.name] ?? 'other'
+  if (typeof error === 'object' && error && 'stage' in error && typeof error.stage === 'string') {
+    if (error.stage in failures) return error.stage as Failure
   }
   return 'other'
 }
@@ -44,7 +56,7 @@ export function useCamera(introduction: string) {
   const intro = useRef(introduction)
   useEffect(() => { intro.current = introduction }, [introduction])
   const [phase, setPhase] = useState<Phase>('off')
-  const [stage, setStage] = useState<Stage | 'camera'>('camera')
+  const [stage, setStage] = useState<Step>('permission')
   const [failure, setFailure] = useState<Failure>('other')
   const controls = useRef<Controls | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
@@ -66,7 +78,7 @@ export function useCamera(introduction: string) {
   async function enable() {
     disconnect.current?.()
     setPhase('starting')
-    setStage('camera')
+    setStage('permission')
     controls.current?.dispatch({ kind: 'cancel' })
     let cancelled = false
     disconnect.current = () => { cancelled = true }
@@ -118,9 +130,10 @@ export function useCamera(introduction: string) {
   }
 
   useEffect(() => {
-    if (phase !== 'starting' || stage !== 'camera') return
+    const limit = phase === 'starting' ? limits[stage] : undefined
+    if (!limit) return
     // Late tracks after this timeout are released by the camera itself.
-    const timer = setTimeout(() => failStart.current?.({ stage: 'video' }), CAMERA_MS)
+    const timer = setTimeout(() => failStart.current?.({ stage }), limit)
     return () => clearTimeout(timer)
   }, [phase, stage])
 
