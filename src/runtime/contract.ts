@@ -42,6 +42,10 @@ export interface PlayState {
   hinted: boolean
   interrupted: boolean
   done: boolean
+  /** Challenge level 1..6, also while done. Omitted in free play and in games without levels. */
+  level?: number
+  /** Full cue key for the heading and Nghe lại in the current state, e.g. 'music.echo.3'. Also set on done when it differs. */
+  prompt?: string
 }
 
 export interface Controls {
@@ -54,7 +58,11 @@ export interface Controls {
   /** Webcam aim over a grabbable item, or null. Only a highlight: it never changes the board. */
   hover?(target: string | null): void
   preview(x: number, y: number): void
-  next(): void
+  /**
+   * Start a fresh challenge. Levelled games receive the 1-based level the child picked (default 1)
+   * and act only from free play or a finished round.
+   */
+  next(level?: number): void
 }
 
 /** SceneFactory tạo một Phaser.Scene mới từ cổng phiên. */
