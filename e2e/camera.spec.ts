@@ -75,7 +75,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   await expect(button(page, 'Chơi tiếp')).toBeVisible()
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
 test('turn-taking needs reacquisition and a hidden page stays off', async ({ page, hasTouch }) => {
@@ -159,7 +159,7 @@ test('leaving after a lost hand or during a paused hint skips assessment', async
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
 test('stopping camera tracking with empty hands skips assessment', async ({ page, hasTouch }) => {
@@ -179,7 +179,7 @@ test('stopping camera tracking with empty hands skips assessment', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
 test('losing a tracked hand before the first grab skips assessment', async ({ page }) => {
@@ -188,7 +188,7 @@ test('losing a tracked hand before the first grab skips assessment', async ({ pa
   await expect(page.getByText(/một tay vào giữa/i)).toBeVisible()
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
 test('intentional exit while still tracking records an unfinished round', async ({ page }) => {

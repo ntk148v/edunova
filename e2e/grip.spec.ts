@@ -112,8 +112,8 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
   await expect(status).not.toContainText('Đang cầm')
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  // The interrupted round is not scored. Three picnic tasks and two toys stay unplayed.
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  // The interrupted round is not scored. Three picnic tasks and four toys stay unplayed.
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
 test('a fist fits the circle into the house', async ({ page }) => {

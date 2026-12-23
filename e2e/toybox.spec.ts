@@ -37,7 +37,7 @@ test('home opens the toy box without a camera, ?pilot keeps the picnic alone, fr
     await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
     await button(page, 'Phụ huynh').click()
     await expect(page.getByRole('heading', { name: 'Hoạt động của bé' })).toBeVisible()
-    await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+    await expect(page.getByText('Chưa chơi')).toHaveCount(7)
     await button(page, 'Quay lại').click()
   }
   // The toy box offers the camera for hands-free choosing, and a way home.
@@ -50,7 +50,7 @@ test('home opens the toy box without a camera, ?pilot keeps the picnic alone, fr
     ['Ngôi nhà hình khối', 'Tìm hình tròn trong phòng'],
   ]) {
     await button(page, 'Hộp đồ chơi').click()
-    await expect(page.locator('.toy-chest button')).toHaveCount(2)
+    await expect(page.locator('.toy-chest button')).toHaveCount(4)
     await button(page, name!).click()
     await expect(button(page, 'Thử thách')).toBeVisible({ timeout: 12000 })
     await expect(page.locator('canvas')).toHaveAttribute('aria-label', name!)
@@ -158,7 +158,7 @@ test('move blocks freely, reject the same-colour square, then fit two sizes of c
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Tự làm', { exact: true })).toHaveCount(1)
-  await expect(page.getByText('Chưa chơi')).toHaveCount(4)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(6)
 })
 
 test('a single hand picks up with a fist, carries past targets and fits the circle', async ({ page, hasTouch }) => {
