@@ -151,19 +151,26 @@ describe('picnic carrot spots', () => {
       const gap = n < 3 ? 72 : n === 3 ? 62 : 50
       for (let i = 0; i < n; i++) {
         const rank = i - (n - 1) / 2
-        expect(spot(n, i)).toEqual({ dx: rank * gap, dy: Math.abs(rank) * 5, width: n > 2 ? 86 : 101, row: 0, rank })
+        expect(spot(n, i)).toEqual({ dx: rank * gap, dy: Math.abs(rank) * 5, width: n > 2 ? 86 : 101, rank })
       }
     }
   })
 
-  it('stacks five or six carrots in two rows that fit the smallest plate and the basket', () => {
+  it('fans five or six carrots in one distinct row, nearly upright', () => {
     for (const n of [5, 6]) {
       const all = Array.from({ length: n }, (_, i) => spot(n, i))
-      expect(new Set(all.map(s => s.row))).toEqual(new Set([0, 1]))
-      // Carrot edges stay within the 224 px plate of three friends and the 228 px basket.
-      for (const s of all) expect(Math.abs(s.dx) + s.width / 2).toBeLessThanOrEqual(112)
-      // No two carrots share a spot.
-      expect(new Set(all.map(s => `${s.dx},${s.dy}`)).size).toBe(n)
+      const xs = all.map(s => s.dx)
+      // One row, left to right, 36 apart: each carrot shows on its own.
+      for (let i = 1; i < n; i++) expect(xs[i]! - xs[i - 1]!).toBe(36)
+      expect(xs[0]).toBe(-xs[n - 1]!)
+      for (const s of all) {
+        expect(s.width).toBe(60)
+        expect(Math.abs(s.tilt!)).toBeLessThanOrEqual(12)
+        // The row stays within the basket (228 px) and the smallest plate (224 px), give or take a leaf.
+        expect(Math.abs(s.dx) + s.width / 2).toBeLessThanOrEqual(120)
+      }
+      expect(all[0]!.tilt).toBe(-12)
+      expect(all[n - 1]!.tilt).toBe(12)
     }
   })
 })

@@ -121,12 +121,12 @@ class Picnic extends Phaser.Scene implements Controls {
     this.board.positions.forEach((at, id, all) => {
       const origin = at === 0 ? basket : this.plates[at - 1]!
       const n = this.count(at)
-      // Up to four carrots keep the original single row; five or six sit in two rows.
-      const { dx, dy, width, row, rank } = spot(n, all.slice(0, id).filter(p => p === at).length)
+      // Up to four carrots keep the original row; five or six fan out in one row, nearly upright.
+      const { dx, dy, width, rank, tilt } = spot(n, all.slice(0, id).filter(p => p === at).length)
       const carrot = this.carrots[id]!
       this.tweens.killTweensOf(carrot)
       carrot.setPosition(origin.x + dx, origin.y - (at ? 4 : 60) + dy)
-        .setDepth(n > 4 ? 3 + row + id * 0.1 : 3 + id).setAngle(at ? 8 : -32 + rank * 14)
+        .setDepth(3 + id).setAngle(tilt ?? (at ? 8 : -32 + rank * 14))
         .setScale(width / carrot.width)
     })
   }

@@ -39,20 +39,16 @@ export function move(b: Board, carrot: number, to: number): Board {
 
 /**
  * Chỗ của củ thứ `index` trong `n` củ cùng nằm ở giỏ hoặc một đĩa, so với tâm chỗ đặt.
- * Tới bốn củ giữ đúng cách xếp cũ thành một hàng; năm, sáu củ xếp hai hàng gọn hơn.
+ * Tới bốn củ giữ đúng cách xếp cũ (`tilt` để trống: cảnh tự nghiêng như trước).
+ * Năm, sáu củ xếp một hàng hơi xòe, nhỏ hơn và gần thẳng đứng, nghiêng tới 12° ở hai đầu.
  */
-export function spot(n: number, index: number): { dx: number; dy: number; width: number; row: number; rank: number } {
+export function spot(n: number, index: number): { dx: number; dy: number; width: number; rank: number; tilt?: number } {
+  const rank = index - (n - 1) / 2
   if (n <= 4) {
-    const rank = index - (n - 1) / 2
     const gap = n < 3 ? 72 : n === 3 ? 62 : 50
-    return { dx: rank * gap, dy: Math.abs(rank) * 5, width: n > 2 ? 86 : 101, row: 0, rank }
+    return { dx: rank * gap, dy: Math.abs(rank) * 5, width: n > 2 ? 86 : 101, rank }
   }
-  const back = Math.ceil(n / 2)
-  const row = index < back ? 0 : 1
-  const cols = row ? n - back : back
-  const rank = (row ? index - back : index) - (cols - 1) / 2
-  // When both rows are full, the front row shifts a little so every carrot shows.
-  return { dx: rank * 50 + (row && cols === back ? 14 : 0), dy: row ? 14 : -16, width: 78, row, rank }
+  return { dx: rank * 36, dy: Math.abs(rank) * 4, width: 60, rank, tilt: rank / ((n - 1) / 2) * 12 }
 }
 
 /**
