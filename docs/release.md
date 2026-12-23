@@ -87,3 +87,11 @@ Lượt đầu có bốn ca Ngôi nhà thất bại ở mỗi cấu hình vì ki
 | Tĩnh tại `/edunova/` | 51 | 4 | 17 |
 
 Chrome chơi liên tục từ màn 1 đến 6 trong cả bốn trò, nhận đúng bốn sao. Một phép thử tay mô phỏng giữ trên quả sai trong 1,6 giây ở màn 4 rồi chọc đúng và rung chuông vẫn cho kết quả tự làm. Đã kiểm tra bảng chọn ở 320 × 568, 568 × 320 và 1280 × 800, đóng bằng Escape và chọn màn bằng tay mô phỏng. Hallmark ghi nhận nút **Chơi ngay** cao 96 px, giữ nguyên kích thước lớn cho trẻ. Chưa thử bằng tay thật hoặc nghe trên loa thiết bị.
+
+### Kiểm tra 30 màn
+
+Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, TypeScript và sáu checksum tệp nhận diện. Chrome chạy liên tục từ màn 1 tới 6 trong từng trò và nhận năm sao. Đã thử ngắt mẫu Nova bằng cách vào thử thách, chọn màn trong lúc cầm cà rốt, nhận gợi ý, thoát giữa lượt, chơi lại sau gián đoạn và vào `?pilot`.
+
+- Playwright trên máy chủ phát triển có 111 ca đạt ngay, 16 ca bỏ qua theo cấu hình và 3 ca cần kiểm tra lại. Hai ca thoát khi đang cầm cà rốt còn đòi lưu kết quả dở dang. Đã sửa kỳ vọng trong `0e4bc7b`. Một ca vào Ngôi nhà chờ quá 12 giây khi chạy song song. Chạy lại hai tình huống trên cả cấu hình chuột và chạm với một worker, cả bốn ca đạt, không tăng giới hạn chờ.
+- Bản tĩnh tại `/` và `/edunova/` chạy các bộ preview, release, loading, journey, levels và picnic. Mỗi bản đạt 38 ca, bỏ qua 6 ca theo cấu hình. Hallmark vẫn ghi nhận nút lớn ở trang chính, không báo lỗi.
+- Các ca điều khiển bằng tay dùng dữ liệu mô phỏng. Kiểm tra thiết bị thật và đánh giá độ khó theo độ tuổi vẫn cần gia đình và giáo viên.
