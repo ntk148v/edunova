@@ -2,10 +2,11 @@ import { bridge } from '../games/bridge'
 import { bubbles } from '../games/bubbles'
 import { house } from '../games/house'
 import { music } from '../games/music'
-import { picnic } from '../games/picnic'
+import { picnic, pilotPicnic } from '../games/picnic'
 
 export const firstGame = {
-  ...picnic, title: 'Bữa tiệc thỏ con',
+  // Like the toys: free play first, six levels, and leaving mid-round records nothing.
+  ...picnic, invitationOnly: true, title: 'Bữa tiệc thỏ con',
   // Any finished pair, spare or share round earns the picnic's one star.
   task: ['pair', 'spare', 'share'] as readonly string[],
   tip: {
@@ -13,6 +14,8 @@ export const firstGame = {
     text: 'Ba mẹ lấy ba bạn thú bông và bốn chiếc khăn. Mời bé phát cho mỗi bạn một chiếc, rồi hỏi “Con thấy bạn nào còn thiếu không?”',
   },
 }
+/** Same id and title as the picnic, with the original pilot scene and scoring. */
+export const pilotGame = { ...firstGame, invitationOnly: false, load: pilotPicnic.load }
 export const toys = [
   {
     ...bubbles, invitationOnly: true, title: 'Bong bóng sắc màu', task: 'count', detail: 'Đếm và chọc bóng theo mẫu',

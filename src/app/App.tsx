@@ -6,7 +6,7 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { firstGame, games } from './games'
+import { firstGame, games, pilotGame } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
@@ -121,7 +121,7 @@ export function App() {
     <>
       {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
       <Welcome
-        onPlay={expanded ? openMap : () => start(firstGame)}
+        onPlay={expanded ? openMap : () => start(pilotGame)}
         pilot={!expanded}
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}

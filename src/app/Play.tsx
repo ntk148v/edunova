@@ -78,7 +78,8 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   const step = state && levelled ? nextStep(state) : null
   const replay = step ? step.label === 'Chơi lại' : game.invitationOnly || state?.hinted || state?.task === 'share'
   // The picker opens only between challenges, so it never interrupts a scored round.
-  const choosing = levelled && !failed && (invite || state?.done === true)
+  // A finished round without a level (the pilot picnic) keeps the old buttons only.
+  const choosing = levelled && !failed && (invite || (state?.done === true && state.level !== undefined))
   const open = picking && choosing
 
   function start(level?: number) {

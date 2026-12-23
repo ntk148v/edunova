@@ -8,3 +8,9 @@ export const picnic: Game = {
   inputs: ['pointer', 'touch', 'hand'],
   load: async () => (await import('./scene')).createPicnic,
 }
+
+/** The ?pilot family trial: the original forced demo and three guided rounds, without levels. */
+export const pilotPicnic: Game = {
+  ...picnic,
+  load: async () => (await import('./scene')).createPilotPicnic,
+}

@@ -5,10 +5,17 @@ import type { Outcome } from '../runtime/contract'
 import { asset } from '../runtime/registry'
 import './parents.css'
 
-const activities = [
+const pilotActivities = [
   { task: 'pair', title: 'Mỗi bạn một củ', detail: 'Hai bạn, hai củ cà rốt' },
   { task: 'spare', title: 'Để lại một củ trong giỏ', detail: 'Ba bạn, bốn củ cà rốt' },
   { task: 'share', title: 'Chia đều cho hai bạn', detail: 'Mỗi bạn nhận hai củ cà rốt' },
+]
+
+// The six picnic levels share these three tasks.
+const activities = [
+  { task: 'pair', title: 'Mỗi bạn một củ', detail: 'Hai hoặc ba bạn, vừa đủ cà rốt' },
+  { task: 'spare', title: 'Để lại một củ trong giỏ', detail: 'Ba bạn, bốn củ, thừa một củ' },
+  { task: 'share', title: 'Mỗi bạn hai củ', detail: 'Hai hoặc ba bạn, có màn thừa một củ' },
 ]
 
 const outcomes: Record<Outcome, string> = {
@@ -80,7 +87,7 @@ export function Parents({ expanded, progress, settings, configure, reset, back }
                 ? 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Khi bé dừng giữa lượt chơi lại, kết quả đã hoàn thành trước đó vẫn được giữ. Cả nhà dùng chung một tiến trình trong trình duyệt.'
                 : 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Cả nhà dùng chung một tiến trình trong trình duyệt.'}</p>
               <dl>
-                {[...activities.map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : [])].map(({ id, task, title, detail }) => {
+                {[...(expanded ? activities : pilotActivities).map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : [])].map(({ id, task, title, detail }) => {
                   const result = progress.latest(id, task)
                   return (
                     <div key={task}>
