@@ -21,7 +21,10 @@ export interface SessionPort {
   report(result: Result): void
   exit(): void
   effect?(id: 'pop' | 'bell'): void
-  cue?(id: string): void
+  /** A soft drum note: 0 low, 1 middle, 2 high. Silent when muted. */
+  note?(index: 0 | 1 | 2): void
+  /** Speak a cue. `ended` runs once when it ends on its own, or at once if it cannot play. */
+  cue?(id: string, ended?: () => void): void
   onState?(state: PlayState): void
   onReady?(controls: Controls | null): void
   onError?(): void

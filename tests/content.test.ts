@@ -221,3 +221,87 @@ describe('audio playback', () => {
     expect(() => stopCue()).not.toThrow()
   })
 })
+
+describe('cue ended callback', () => {
+  const other: Cue = { text: 'Khác', audio: '/audio/vi/common/hand.wav', visualHint: 'Khác' }
+
+  beforeEach(() => {
+    vitest.stubGlobal('Audio', FakeAudio)
+    FakeAudio.instances = []
+    setVolume(1)
+  })
+
+  afterEach(() => {
+    stopCue()
+    vitest.unstubAllGlobals()
+  })
+
+  it('runs once when the voice ends on its own', async () => {
+    const ended = vitest.fn()
+    const done = playCue(cue, ended)
+    expect(ended).not.toHaveBeenCalled()
+    FakeAudio.instances[0]!.end()
+    FakeAudio.instances[0]!.end()
+    await done
+    expect(ended).toHaveBeenCalledTimes(1)
+  })
+
+  it('runs at once when muted, missing or blocked', async () => {
+    const muted = vitest.fn()
+    setVolume(0)
+    await playCue(cue, muted)
+    expect(muted).toHaveBeenCalledTimes(1)
+    expect(FakeAudio.instances).toHaveLength(0)
+    setVolume(1)
+
+    const missing = vitest.fn()
+    await playCue({ ...cue, audio: '' }, missing)
+    expect(missing).toHaveBeenCalledTimes(1)
+
+    const broken = vitest.fn()
+    const failed = playCue(cue, broken)
+    FakeAudio.instances.at(-1)!.emit('error')
+    await failed
+    expect(broken).toHaveBeenCalledTimes(1)
+
+    const blocked = vitest.spyOn(FakeAudio.prototype, 'play').mockRejectedValueOnce(new Error('NotAllowedError'))
+    const refused = vitest.fn()
+    await playCue(cue, refused)
+    expect(refused).toHaveBeenCalledTimes(1)
+    blocked.mockRestore()
+  })
+
+  it('runs once when the family mutes during the voice', () => {
+    const ended = vitest.fn()
+    void playCue(cue, ended)
+    setVolume(0)
+    expect(ended).toHaveBeenCalledTimes(1)
+    FakeAudio.instances[0]!.end()
+    expect(ended).toHaveBeenCalledTimes(1)
+  })
+
+  it('never runs when exit, stopCue or a different cue cancels the voice', () => {
+    const stopped = vitest.fn()
+    void playCue(cue, stopped)
+    stopCue()
+    FakeAudio.instances[0]!.end()
+    expect(stopped).not.toHaveBeenCalled()
+
+    const replaced = vitest.fn()
+    void playCue(cue, replaced)
+    void playCue(other)
+    FakeAudio.instances[1]!.end()
+    FakeAudio.instances[2]!.end()
+    expect(replaced).not.toHaveBeenCalled()
+  })
+
+  it('waits through a replay of the same voice and runs once when the replay ends', () => {
+    const ended = vitest.fn()
+    void playCue(cue, ended)
+    void playCue(cue)
+    FakeAudio.instances[0]!.end()
+    expect(ended).not.toHaveBeenCalled()
+    FakeAudio.instances[1]!.end()
+    expect(ended).toHaveBeenCalledTimes(1)
+  })
+})

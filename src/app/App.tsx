@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { resolveCue } from '../content/catalog'
+import { journey } from '../learning/journey'
 import { openProgress, type Settings } from '../learning/store'
-import { playCue, playEffect, setVolume, stopCue } from './audio'
+import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game } from '../runtime/contract'
@@ -12,16 +13,28 @@ import { Welcome } from './Welcome'
 
 type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
+/** Free-play headings while the camera is on, for toys played with the index fingertip. */
+const cameraTips: Record<string, string> = {
+  bubbles: 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!',
+  music: 'Con chỉ ngón trỏ vào từng chiếc trống để gõ nhé!',
+}
+
 export function App() {
   const [screen, setScreen] = useState<Screen>('welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
   const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro')
-  // ?pilot keeps the earlier picnic-only family trial. Everyone else sees all three games.
+  // ?pilot keeps the earlier picnic-only family trial. Everyone else sees all five games.
   const expanded = !new URLSearchParams(location.search).has('pilot')
   const [game, setGame] = useState<Game>(firstGame)
+  // Stars before this round, to greet a newly earned one when the child comes back.
+  const starsBefore = useRef<string[]>([])
+  const [fresh, setFresh] = useState<string | null>(null)
+  const stars = () => journey(progress.all(), toys).stars
   function start(selected: Game) {
+    starsBefore.current = stars()
+    setFresh(null)
     setGame(selected)
     navigate('play')
   }
@@ -50,8 +63,14 @@ export function App() {
     setSettings(progress.settings)
   }
 
+  function finish() {
+    setFresh(stars().find(id => !starsBefore.current.includes(id)) ?? null)
+    navigate('finished')
+  }
+
   function reset() {
     const cleared = progress.clear()
+    setFresh(null)
     setSettings(progress.settings)
     return cleared
   }
@@ -63,7 +82,7 @@ export function App() {
 
   if (screen === 'toys') {
     return <>
-      <Toybox play={start} back={() => navigate('welcome')}>{camera.buttons}</Toybox>
+      <Toybox play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
       {camera.overlay}
       {camera.notice}
     </>
@@ -72,10 +91,10 @@ export function App() {
   if (screen === 'play') {
     return (
       <main data-family={settings.family}>
-        <Play game={game} exit={() => navigate('finished')} report={progress.put}
-          tip={camera.active && game.id === 'bubbles' ? 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!' : undefined}
+        <Play game={game} exit={finish} report={progress.put}
+          tip={camera.active ? cameraTips[game.id] : undefined}
           onReady={camera.onReady} onError={camera.stop}
-          effect={playEffect} cue={id => void playCue(resolveCue(id))}>
+          effect={playEffect} note={playNote} cue={(id, ended) => void playCue(resolveCue(id), ended)}>
           {camera.buttons}
         </Play>
         {camera.overlay}
@@ -86,7 +105,8 @@ export function App() {
 
   return (
     <>
-      {screen === 'finished' && <FamilyTip tip={toys.find(toy => toy.id === game.id)?.tip} dismiss={() => navigate('welcome')} />}
+      {screen === 'finished' && <FamilyTip tip={toys.find(toy => toy.id === game.id)?.tip} dismiss={() => navigate('welcome')}
+        earned={fresh === game.id ? game.title : undefined} />}
       <Welcome
         onPlay={() => start(firstGame)}
         onToys={expanded ? () => {

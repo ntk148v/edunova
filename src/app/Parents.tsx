@@ -22,12 +22,25 @@ const picnicTip = {
   text: 'Ba mẹ lấy ba bạn thú bông và bốn chiếc khăn. Mời bé phát cho mỗi bạn một chiếc, rồi hỏi “Con thấy bạn nào còn thiếu không?”',
 }
 
-export function FamilyTip({ dismiss, tip = picnicTip }: { dismiss?: () => void; tip?: typeof picnicTip }) {
+interface TipProps {
+  dismiss?: () => void
+  tip?: typeof picnicTip
+  /** The toy that just earned its first star, greeted once on the way home. */
+  earned?: string
+}
+
+export function FamilyTip({ dismiss, tip = picnicTip, earned }: TipProps) {
   return (
     <aside className="family-tip" aria-label="Chơi cùng con ngoài màn hình">
       <span className="nova-sprite" aria-hidden="true"
         style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
       <div>
+        {earned && (
+          <p className="family-star" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8Z" /></svg>
+            Bé vừa nhận một ngôi sao ở {earned}!
+          </p>
+        )}
         <h2>{tip.title}</h2>
         <p>{tip.text}</p>
       </div>

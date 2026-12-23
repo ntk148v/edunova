@@ -7,7 +7,7 @@ import './play.css'
 
 type Props = SessionPort & { game: Game; tip?: string; children?: ReactNode }
 
-export function Play({ game, tip, exit, report, cue, effect, onReady, onState, onError, children }: Props) {
+export function Play({ game, tip, exit, report, cue, effect, note, onReady, onState, onError, children }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
@@ -27,7 +27,8 @@ export function Play({ game, tip, exit, report, cue, effect, onReady, onState, o
 
   const quit = useEffectEvent(leave)
   const record = useEffectEvent(report)
-  const narrate = useEffectEvent((id: string) => cue?.(id))
+  const narrate = useEffectEvent((id: string, ended?: () => void) => cue?.(id, ended))
+  const sound = useEffectEvent((index: 0 | 1 | 2) => note?.(index))
   const ready = useEffectEvent((input: Controls | null) => onReady?.(input))
   const publish = useEffectEvent((value: PlayState) => {
     if (value.done && !state?.done) recordRound(value, 'done')
@@ -49,6 +50,7 @@ export function Play({ game, tip, exit, report, cue, effect, onReady, onState, o
       report: record,
       cue: narrate,
       effect,
+      note: sound,
       onReady(input) {
         controls.current = input
         ready(input)

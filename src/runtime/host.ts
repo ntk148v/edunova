@@ -20,7 +20,8 @@ export function mount(el: HTMLElement, game: Game, port: SessionPort): () => voi
       },
       onState: state => { if (!disposed) port.onState?.(state) },
       effect: id => { if (!disposed) port.effect?.(id) },
-      cue: id => { if (!disposed) port.cue?.(id) },
+      note: index => { if (!disposed) port.note?.(index) },
+      cue: (id, ended) => { if (!disposed) port.cue?.(id, ended && (() => { if (!disposed) ended() })) },
       onError: () => { if (!disposed) port.onError?.() },
     })
     instance = new Phaser.Game({
