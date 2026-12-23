@@ -15,6 +15,8 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   const [failed, setFailed] = useState(false)
   const [picking, setPicking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
+  // Set when the picker closes without a choice, so focus goes back to "Chọn màn".
+  const refocus = useRef(false)
 
   function recordRound(round: PlayState, end: 'done' | 'stop') {
     const { task, skill, hinted, interrupted } = round
@@ -91,8 +93,8 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   }
 
   function closePicker() {
+    refocus.current = true
     setPicking(false)
-    opener.current?.focus()
   }
 
   // Escape closes the picker even when focus has left it, for example after a tap on the backdrop.
@@ -101,9 +103,15 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   })
   useEffect(() => {
     if (!open) return
+    const button = opener.current
     const listen = (event: KeyboardEvent) => escape(event)
     window.addEventListener('keydown', listen)
-    return () => window.removeEventListener('keydown', listen)
+    return () => {
+      window.removeEventListener('keydown', listen)
+      // Cleanup runs after the header has stopped being inert, so the opener can take focus again.
+      if (refocus.current) button?.focus()
+      refocus.current = false
+    }
   }, [open])
 
   return (
