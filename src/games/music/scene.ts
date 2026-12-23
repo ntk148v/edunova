@@ -281,7 +281,8 @@ class Music extends Phaser.Scene implements Controls {
     const echo = this.task === 'echo'
     const turn = echo && this.phase === 'turn' && !this.done
     const helping = turn && this.hinted
-    this.board.setVisible(echo)
+    // The finished board hides, so the top-right Chơi lại never covers it.
+    this.board.setVisible(echo && !this.done)
     this.replay.setVisible(echo).setAlpha(this.phase === 'demo' && !this.waiting && !this.done ? 0.55 : 1)
     this.turnIcon.setTexture(echo && this.phase !== 'turn' ? 'icon-look' : 'icon-hand')
     this.beads.removeAll(true)
