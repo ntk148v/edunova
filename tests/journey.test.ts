@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { journey, type Stop } from '../src/learning/journey'
+import { journey, shouldRecord, type Stop } from '../src/learning/journey'
 import { openProgress } from '../src/learning/store'
 import type { Result } from '../src/runtime/contract'
 
 const stops: Stop[] = [
+  { id: 'picnic', task: ['pair', 'spare', 'share'] },
   { id: 'bubbles', task: 'count' },
   { id: 'house', task: 'circle' },
   { id: 'bridge', task: 'pattern' },
@@ -35,11 +36,20 @@ describe('journey', () => {
     expect(earned).toEqual({ stars: ['bubbles', 'music'], bonus: true })
   })
 
-  it('never counts free play, unfinished rounds, the picnic or unknown games', () => {
+  it('gives the picnic one star for any finished pair, spare or share round', () => {
+    for (const task of ['pair', 'spare', 'share']) {
+      expect(journey([result('picnic', task, 'helped')], stops).stars).toEqual(['picnic'])
+    }
+    const all = journey([result('picnic', 'share'), result('picnic', 'pair'), result('bridge', 'pattern'), result('picnic', 'spare')], stops)
+    expect(all).toEqual({ stars: ['picnic', 'bridge'], bonus: true })
+  })
+
+  it('never counts free play, unfinished rounds, the picnic demo or unknown games', () => {
     const earned = journey([
       result('bubbles', 'free'),
       result('house', 'circle', 'incomplete'),
-      result('picnic', 'pair'),
+      result('picnic', 'demo'),
+      result('picnic', 'pair', 'incomplete'),
       result('kite', 'fly'),
       result('bridge', 'echo'),
     ], stops)
@@ -62,5 +72,20 @@ describe('journey', () => {
     expect(reopened.clear()).toBe(true)
     expect(journey(reopened.all(), stops)).toEqual({ stars: [], bonus: false })
     expect(journey(openProgress(() => storage).all(), stops).bonus).toBe(false)
+  })
+
+  it('keeps a finished result and its star when a replay is abandoned', () => {
+    const progress = openProgress(memoryStorage)
+    const put = (next: Result) => {
+      if (shouldRecord(progress.latest(next.game, next.task), next)) progress.put(next)
+    }
+    put(result('picnic', 'pair', 'incomplete'))
+    expect(progress.latest('picnic', 'pair')?.outcome).toBe('incomplete')
+    put(result('picnic', 'pair', 'helped'))
+    put(result('picnic', 'pair', 'incomplete'))
+    expect(progress.latest('picnic', 'pair')?.outcome).toBe('helped')
+    expect(journey(progress.all(), stops).stars).toEqual(['picnic'])
+    put(result('picnic', 'pair'))
+    expect(progress.latest('picnic', 'pair')?.outcome).toBe('independent')
   })
 })

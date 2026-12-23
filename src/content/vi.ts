@@ -60,7 +60,7 @@ export const cues: Record<string, CueSource> = {
   'common.toys': {
     text: 'Con chọn một trò trên bản đồ nhé!',
     file: 'audio/vi/common/toys.wav',
-    visualHint: 'Bốn món đồ chơi nằm dọc con đường trên bản đồ.',
+    visualHint: 'Năm trò chơi nằm dọc con đường trên bản đồ, bắt đầu từ bữa tiệc của Bông.',
   },
   'bubbles.free': {
     text: 'Con chạm vào bong bóng xem nào!',

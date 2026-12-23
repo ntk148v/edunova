@@ -149,17 +149,4 @@
   .family-tip .nova-sprite { display: none; }
 }
 
-.family-tip .family-star {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin: 0 0 0.3em;
-  color: var(--color-toffee);
-  font-weight: 900;
-}
-.family-tip .family-star svg {
-  flex: none;
-  fill: var(--color-gold);
-  stroke: var(--color-toffee);
-  stroke-width: 1.5;
-}
+.family-tip section + section { margin-top: 1rem; }

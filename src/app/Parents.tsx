@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { toys } from './games'
+import { firstGame, games, toys } from './games'
 import type { Progress, Settings } from '../learning/store'
 import type { Outcome } from '../runtime/contract'
 import { asset } from '../runtime/registry'
@@ -17,32 +17,26 @@ const outcomes: Record<Outcome, string> = {
   incomplete: 'Chưa hoàn thành',
 }
 
-const picnicTip = {
-  title: 'Phát khăn cho thú bông',
-  text: 'Ba mẹ lấy ba bạn thú bông và bốn chiếc khăn. Mời bé phát cho mỗi bạn một chiếc, rồi hỏi “Con thấy bạn nào còn thiếu không?”',
-}
+type Tip = typeof firstGame.tip
 
 interface TipProps {
   dismiss?: () => void
-  tip?: typeof picnicTip
-  /** The toy that just earned its first star, greeted once on the way home. */
-  earned?: string
+  /** One activity per game, played together away from the screen. */
+  tips?: readonly Tip[]
 }
 
-export function FamilyTip({ dismiss, tip = picnicTip, earned }: TipProps) {
+export function FamilyTip({ dismiss, tips = [firstGame.tip] }: TipProps) {
   return (
     <aside className="family-tip" aria-label="Chơi cùng con ngoài màn hình">
       <span className="nova-sprite" aria-hidden="true"
         style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
       <div>
-        {earned && (
-          <p className="family-star" role="status">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8Z" /></svg>
-            Bé vừa nhận một ngôi sao ở {earned}!
-          </p>
-        )}
-        <h2>{tip.title}</h2>
-        <p>{tip.text}</p>
+        {tips.map(tip => (
+          <section key={tip.title}>
+            <h2>{tip.title}</h2>
+            <p>{tip.text}</p>
+          </section>
+        ))}
       </div>
       {dismiss && (
         <button type="button" aria-label="Đóng gợi ý" onClick={dismiss}>
@@ -115,7 +109,7 @@ export function Parents({ expanded, progress, settings, configure, reset, back }
               {!progress.persistent && <p role="alert">Trình duyệt không lưu được thay đổi. Cả nhà vẫn có thể chơi trong phiên này.</p>}
             </section>
           </div>
-          <FamilyTip />
+          <FamilyTip tips={expanded ? games.map(game => game.tip) : undefined} />
         </div>
       </div>
       <dialog ref={confirmation} aria-labelledby="reset-title" aria-describedby="reset-detail">

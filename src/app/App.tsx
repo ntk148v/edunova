@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { resolveCue } from '../content/catalog'
-import { journey } from '../learning/journey'
+import { journey, shouldRecord } from '../learning/journey'
 import { openProgress, type Settings } from '../learning/store'
 import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
-import type { Game } from '../runtime/contract'
-import { firstGame, toys } from './games'
+import type { Game, Result } from '../runtime/contract'
+import { firstGame, games } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
@@ -25,16 +25,15 @@ export function App() {
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
   const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro')
-  // ?pilot keeps the earlier picnic-only family trial. Everyone else sees all five games.
+  // ?pilot keeps the earlier picnic-only family trial. Everyone else plays all five games from the map.
   const expanded = !new URLSearchParams(location.search).has('pilot')
   const [game, setGame] = useState<Game>(firstGame)
-  // Stars before this round, to greet a newly earned one when the child comes back.
+  // Stars before this round, to greet a newly earned one on the map.
   const starsBefore = useRef<string[]>([])
   const [fresh, setFresh] = useState<string | null>(null)
-  const stars = () => journey(progress.all(), toys).stars
+  const stars = () => journey(progress.all(), games).stars
   function start(selected: Game) {
     starsBefore.current = stars()
-    setFresh(null)
     setGame(selected)
     navigate('play')
   }
@@ -54,6 +53,8 @@ export function App() {
 
   function navigate(next: Screen) {
     if (next !== 'play' && next !== 'toys') camera.stop()
+    // The new-star greeting lasts only while the map stays open.
+    if (next !== 'toys') setFresh(null)
     stopCue()
     setScreen(next)
   }
@@ -63,9 +64,22 @@ export function App() {
     setSettings(progress.settings)
   }
 
+  // On the map an abandoned replay keeps the earlier finished result. The pilot records every round.
+  function record(result: Result) {
+    if (!expanded || shouldRecord(progress.latest(result.game, result.task), result)) progress.put(result)
+  }
+
+  function openMap() {
+    navigate('toys')
+    void playCue(resolveCue('common.toys'))
+  }
+
+  /** Thoát goes straight back to the map. The pilot still ends on the family tip. */
   function finish() {
+    if (!expanded) return navigate('finished')
+    camera.stop()
+    navigate('toys')
     setFresh(stars().find(id => !starsBefore.current.includes(id)) ?? null)
-    navigate('finished')
   }
 
   function reset() {
@@ -91,7 +105,7 @@ export function App() {
   if (screen === 'play') {
     return (
       <main data-family={settings.family}>
-        <Play game={game} exit={finish} report={progress.put}
+        <Play game={game} exit={finish} report={record}
           tip={camera.active ? cameraTips[game.id] : undefined}
           onReady={camera.onReady} onError={camera.stop}
           effect={playEffect} note={playNote} cue={(id, ended) => void playCue(resolveCue(id), ended)}>
@@ -105,14 +119,10 @@ export function App() {
 
   return (
     <>
-      {screen === 'finished' && <FamilyTip tip={toys.find(toy => toy.id === game.id)?.tip} dismiss={() => navigate('welcome')}
-        earned={fresh === game.id ? game.title : undefined} />}
+      {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
       <Welcome
-        onPlay={() => start(firstGame)}
-        onToys={expanded ? () => {
-          navigate('toys')
-          void playCue(resolveCue('common.toys'))
-        } : undefined}
+        onPlay={expanded ? openMap : () => start(firstGame)}
+        pilot={!expanded}
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}
         muted={settings.volume === 0}

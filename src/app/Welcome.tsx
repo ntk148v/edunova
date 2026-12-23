@@ -3,7 +3,8 @@ import './theme.css'
 
 interface WelcomeProps {
   onPlay: () => void
-  onToys?: () => void
+  /** The picnic-only trial keeps its original heading. */
+  pilot?: boolean
   onParents: () => void
   onSound: () => void
   onHint: () => void
@@ -29,7 +30,7 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onToys, onPlay, onParents, onSound, onHint, muted }: WelcomeProps) {
+export function Welcome({ onPlay, pilot, onParents, onSound, onHint, muted }: WelcomeProps) {
   return (
     <main
       className="welcome"
@@ -62,8 +63,8 @@ export function Welcome({ onToys, onPlay, onParents, onSound, onHint, muted }: W
         </header>
 
         <h1 className="welcome-title">
-          <span>Bữa tiệc</span>{' '}
-          <span>thỏ con</span>
+          <span>{pilot ? 'Bữa tiệc' : 'Chơi cùng'}</span>{' '}
+          <span>{pilot ? 'thỏ con' : 'Bông'}</span>
           <Sparkles />
           <Sparkles />
         </h1>
@@ -76,12 +77,6 @@ export function Welcome({ onToys, onPlay, onParents, onSound, onHint, muted }: W
             </svg>
             Chơi ngay
           </button>
-          {onToys && <button type="button" data-hand="toys" onClick={onToys}>
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M3 14h26v6H3zM5 20v9h22v-9M16 14v15M16 14C2 14 4 1 10 4q4 1 6 10c14 0 12-13 6-10q-4 1-6 10Z" />
-            </svg>
-            Hộp đồ chơi
-          </button>}
         </div>
 
         <div className="welcome-friends">
