@@ -50,7 +50,7 @@ class Bridge extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('bridge') }
 
   preload() {
-    preloadArt(this, { backdrop: 'art/bridge/stream.png' })
+    preloadArt(this, { backdrop: 'art/bridge/stream.webp' })
   }
 
   create() {

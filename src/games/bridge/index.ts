@@ -6,7 +6,7 @@ export const bridge: Game = {
   invitationOnly: true,
   skills: ['patterns'],
   locales: ['vi'],
-  assets: artAssets('art/bridge/stream.png'),
+  assets: artAssets('art/bridge/stream.webp'),
   inputs: ['pointer', 'touch', 'hand'],
   load: async () => (await import('./scene')).createBridge,
 }

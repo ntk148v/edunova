@@ -5,7 +5,7 @@ type Region = [x: number, y: number, width: number, height: number]
 
 const valley = 'art/common/valley.png'
 const sheet = 'art/picnic/sheet.png'
-const playthings = 'art/common/playthings.png'
+const playthings = 'art/common/playthings.webp'
 
 /** Every picture a shared picture-book scene may need, with an optional backdrop instead of the valley. */
 export function artAssets(backdrop = valley) {
