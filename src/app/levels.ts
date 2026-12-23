@@ -7,7 +7,7 @@ export const LEVELS = 6
  * Only games listed here have levels.
  */
 export const levelLabels: Record<string, readonly string[]> = {
-  picnic: ['2 bạn, 2 củ', '3 bạn, 3 củ', 'Thừa 1 củ', 'Mỗi bạn 2 củ', '2 củ, thừa 1', '3 bạn, 6 củ'],
+  picnic: ['2 bạn, 2 củ', '3 bạn, 3 củ', '3 bạn, 4 củ', '2 bạn, 4 củ', '2 bạn, 5 củ', '3 bạn, 6 củ'],
   bubbles: ['Đếm 2 quả', 'Đếm 3 quả', 'Đếm 4 quả', 'Chọc 2 hình', 'Chọc 3 hình', 'Chọc 4 hình'],
   house: ['Hình tròn', 'Hình vuông', 'Hình tam giác', 'Ghép 2 khối', 'Ghép 3 khối', 'Ghép 4 khối'],
   bridge: ['Lát 1 ô', 'Lát 2 ô', 'Hai hình giống nhau', 'Ba hình khác nhau', 'Sửa giữa cầu', 'Soi gương'],

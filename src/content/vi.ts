@@ -17,6 +17,11 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/common/pause.wav',
     visualHint: 'Bàn tay mở dần ở giữa màn hình, chờ con giữ yên để nghỉ.',
   },
+  'picnic.free': {
+    text: 'Con mời Bông ăn cà rốt nhé!',
+    file: 'audio/vi/picnic/free.wav',
+    visualHint: 'Bông ngồi trước chiếc đĩa, bên cạnh là giỏ cà rốt và chuông.',
+  },
   'picnic.demo': {
     text: 'Con mang cà rốt đến đĩa của Bông nhé.',
     file: 'audio/vi/picnic/demo.wav',
@@ -32,6 +37,11 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/picnic/pair.wav',
     visualHint: 'Hai đĩa sáng lần lượt, mỗi đĩa nhận đúng một củ cà rốt.',
   },
+  'picnic.trio': {
+    text: 'Ba bạn, mỗi bạn một củ nhé!',
+    file: 'audio/vi/picnic/trio.wav',
+    visualHint: 'Ba bạn thỏ ngồi quanh ba chiếc đĩa.',
+  },
   'picnic.spare': {
     text: 'Mỗi bạn một củ. Con rung chuông khi chia xong nhé!',
     file: 'audio/vi/picnic/spare.wav',
@@ -41,6 +51,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Chia hết bốn củ để hai bạn có phần bằng nhau nhé.',
     file: 'audio/vi/picnic/share.wav',
     visualHint: 'Bốn củ chia đều vào hai đĩa, mỗi đĩa sáng lên với hai củ.',
+  },
+  'picnic.extra': {
+    text: 'Mỗi bạn hai củ. Con rung chuông khi chia xong nhé!',
+    file: 'audio/vi/picnic/extra.wav',
+    visualHint: 'Hai bạn thỏ chờ bên hai đĩa, giỏ có năm củ.',
+  },
+  'picnic.six': {
+    text: 'Con chia đều sáu củ cho ba bạn nhé!',
+    file: 'audio/vi/picnic/six.wav',
+    visualHint: 'Ba bạn thỏ chờ bên ba đĩa, giỏ có sáu củ.',
   },
   'picnic.retry': {
     text: 'Con thử nhìn lại các đĩa nhé!',

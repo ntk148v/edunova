@@ -8,8 +8,8 @@ const toybox = (id) => id === 'common.toys' || /^(bubbles|house|bridge|music)\./
 const ids = Object.keys(cues)
 const main = ids.filter((id) => !toybox(id))
 const toys = ids.filter(toybox)
-if (main.length !== 11 || toys.length !== 30) {
-  throw new Error(`Cần 11 câu chính và 30 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
+if (main.length !== 15 || toys.length !== 30) {
+  throw new Error(`Cần 15 câu chung và cà rốt và 30 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
 }
 
 const escape = (s) =>
@@ -88,7 +88,7 @@ ${css}
 <p class="lead">Nghe từng câu trên loa sẽ dùng khi chơi. Đánh dấu kết quả trên bản giấy.</p>
 <section aria-labelledby="main-title">
 <h2 id="main-title">Bữa tiệc thỏ con</h2>
-<p class="note">${main.length} câu trong trò chính.</p>
+<p class="note">${main.length} câu dùng chung và trong Bữa tiệc thỏ con.</p>
 <ol>
 ${main.map(item).join('\n')}
 </ol>

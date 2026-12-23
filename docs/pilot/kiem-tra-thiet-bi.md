@@ -67,7 +67,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 11 câu của trò chính và 30 câu của Hộp đồ chơi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 30 câu cho bản đồ và bốn trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -78,11 +78,15 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [common.intro](../../public/audio/vi/common/intro.wav) | Mình là Nova. Con chọn bạn Bông để cùng chơi nhé! |
 | ☐ | [common.hand](../../public/audio/vi/common/hand.wav) | Con đưa một tay lên, rồi giữ yên một chút nhé! |
 | ☐ | [common.pause](../../public/audio/vi/common/pause.wav) | Con đưa một tay vào giữa màn hình nhé! |
+| ☐ | [picnic.free](../../public/audio/vi/picnic/free.wav) | Con mời Bông ăn cà rốt nhé! |
 | ☐ | [picnic.demo](../../public/audio/vi/picnic/demo.wav) | Con mang cà rốt đến đĩa của Bông nhé. |
 | ☐ | [picnic.bell](../../public/audio/vi/picnic/bell.wav) | Con rung chuông để mời các bạn ăn nhé! |
 | ☐ | [picnic.pair](../../public/audio/vi/picnic/pair.wav) | Mỗi bạn một củ nhé! |
+| ☐ | [picnic.trio](../../public/audio/vi/picnic/trio.wav) | Ba bạn, mỗi bạn một củ nhé! |
 | ☐ | [picnic.spare](../../public/audio/vi/picnic/spare.wav) | Mỗi bạn một củ. Con rung chuông khi chia xong nhé! |
 | ☐ | [picnic.share](../../public/audio/vi/picnic/share.wav) | Chia hết bốn củ để hai bạn có phần bằng nhau nhé. |
+| ☐ | [picnic.extra](../../public/audio/vi/picnic/extra.wav) | Mỗi bạn hai củ. Con rung chuông khi chia xong nhé! |
+| ☐ | [picnic.six](../../public/audio/vi/picnic/six.wav) | Con chia đều sáu củ cho ba bạn nhé! |
 | ☐ | [picnic.retry](../../public/audio/vi/picnic/retry.wav) | Con thử nhìn lại các đĩa nhé! |
 | ☐ | [picnic.success](../../public/audio/vi/picnic/success.wav) | Cảm ơn con! Mời các bạn cùng ăn nào! |
 | ☐ | [picnic.hint](../../public/audio/vi/picnic/hint.wav) | Con cùng xem Nova làm nhé! |
