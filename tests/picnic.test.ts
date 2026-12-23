@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { move, ring, start } from '../src/games/picnic/rules'
+import { move, ring, spot, start } from '../src/games/picnic/rules'
 import type { Board } from '../src/games/picnic/rules'
-import { roundConfig, rounds } from '../src/games/picnic/rounds'
+import { levels, roundConfig, rounds } from '../src/games/picnic/rounds'
 import type { Round } from '../src/games/picnic/rounds'
 
 const allRounds: Round[] = ['demo', 'pair', 'spare', 'share']
@@ -111,5 +111,59 @@ describe('picnic rounds', () => {
   it('never rings done when a carrot is missing from the board', () => {
     expect(ring({ round: 'spare', positions: [3, 1, 2] })).toBe('retry')
     expect(ring(start('share'))).toBe('retry')
+  })
+})
+
+describe('picnic levels', () => {
+  const shape = (round: keyof typeof rounds) => [rounds[round].plates, rounds[round].carrots, rounds[round].perPlate]
+
+  it('runs six levels: one each for 2 then 3 friends, one left over, then two each', () => {
+    expect(levels.map(l => l.round)).toEqual(['pair', 'trio', 'spare', 'share', 'extra', 'six'])
+    expect(levels.map(l => l.task)).toEqual(['pair', 'pair', 'spare', 'share', 'share', 'share'])
+    expect(levels.map(l => l.prompt)).toEqual(['picnic.pair', 'picnic.trio', 'picnic.spare',
+      'picnic.share', 'picnic.extra', 'picnic.six'])
+    expect(levels.map(l => shape(l.round))).toEqual([[2, 2, 1], [3, 3, 1], [3, 4, 1], [2, 4, 2], [2, 5, 2], [3, 6, 2]])
+  })
+
+  it('reuses the exact seats of the original rounds', () => {
+    expect(rounds.trio.seats).toEqual(rounds.spare.seats)
+    expect(rounds.six.seats).toEqual(rounds.spare.seats)
+    expect(rounds.extra.seats).toEqual(rounds.share.seats)
+    expect(rounds.spare.seats).toEqual([{ x: 0.2, y: 0.64 }, { x: 0.5, y: 0.8 }, { x: 0.8, y: 0.64 }])
+    expect(rounds.share.seats).toEqual([{ x: 0.32, y: 0.76 }, { x: 0.68, y: 0.76 }])
+  })
+
+  it('rings done only for the right share on the new levels', () => {
+    expect(ring({ round: 'trio', positions: [1, 2, 3] })).toBe('done')
+    expect(ring({ round: 'trio', positions: [1, 1, 3] })).toBe('retry')
+    expect(ring({ round: 'extra', positions: [1, 2, 0, 2, 1] })).toBe('done')
+    expect(ring({ round: 'extra', positions: [1, 2, 1, 2, 1] })).toBe('retry')
+    expect(ring({ round: 'six', positions: [1, 2, 3, 3, 2, 1] })).toBe('done')
+    expect(ring({ round: 'six', positions: [1, 2, 3, 3, 2, 0] })).toBe('retry')
+    expect(move(start('six'), 5, 3).positions).toEqual([0, 0, 0, 0, 0, 3])
+    expect(move(start('extra'), 0, 3)).toEqual(start('extra'))
+  })
+})
+
+describe('picnic carrot spots', () => {
+  it('keeps the original single row for up to four carrots', () => {
+    for (const n of [1, 2, 3, 4]) {
+      const gap = n < 3 ? 72 : n === 3 ? 62 : 50
+      for (let i = 0; i < n; i++) {
+        const rank = i - (n - 1) / 2
+        expect(spot(n, i)).toEqual({ dx: rank * gap, dy: Math.abs(rank) * 5, width: n > 2 ? 86 : 101, row: 0, rank })
+      }
+    }
+  })
+
+  it('stacks five or six carrots in two rows that fit the smallest plate and the basket', () => {
+    for (const n of [5, 6]) {
+      const all = Array.from({ length: n }, (_, i) => spot(n, i))
+      expect(new Set(all.map(s => s.row))).toEqual(new Set([0, 1]))
+      // Carrot edges stay within the 224 px plate of three friends and the 228 px basket.
+      for (const s of all) expect(Math.abs(s.dx) + s.width / 2).toBeLessThanOrEqual(112)
+      // No two carrots share a spot.
+      expect(new Set(all.map(s => `${s.dx},${s.dy}`)).size).toBe(n)
+    }
   })
 })

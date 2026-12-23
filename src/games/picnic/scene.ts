@@ -1,8 +1,8 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { preloadArt, prepareArt } from '../art'
-import { rounds, type Round } from './rounds'
-import { move, ring, start } from './rules'
+import { levels, rounds, type Round } from './rounds'
+import { move, ring, spot, start } from './rules'
 
 type Point = { x: number; y: number }
 type Picture = Phaser.GameObjects.Image
@@ -12,6 +12,9 @@ const nova = { x: 190, y: 165 }
 
 class Picnic extends Phaser.Scene implements Controls {
   private board = start('demo')
+  /** Standard play opens in free play, then levels 1–6. The pilot is never free. */
+  private free: boolean
+  private level = 1
   private held: number | null = null
   private done = false
   private showing = false
@@ -29,7 +32,10 @@ class Picnic extends Phaser.Scene implements Controls {
   private effects!: Phaser.GameObjects.Container
   private floating?: Phaser.Tweens.Tween
 
-  constructor(private port: SessionPort) { super('picnic') }
+  constructor(private port: SessionPort, private readonly pilot = false) {
+    super('picnic')
+    this.free = !pilot
+  }
 
   preload() {
     preloadArt(this, { playthings: false })
@@ -55,7 +61,10 @@ class Picnic extends Phaser.Scene implements Controls {
       .setStrokeStyle(7, 0xffffff).setDepth(2).setVisible(false)
     this.layout()
     this.port.onReady?.(this)
-    this.demonstrate()
+    if (this.pilot) return this.demonstrate()
+    // Standard play opens in free play: one friend, one carrot, Nova only when asked.
+    this.port.cue?.('picnic.free')
+    this.publish()
   }
 
   private art(name: string, point: Point, width: number) {
@@ -112,13 +121,13 @@ class Picnic extends Phaser.Scene implements Controls {
     this.board.positions.forEach((at, id, all) => {
       const origin = at === 0 ? basket : this.plates[at - 1]!
       const n = this.count(at)
-      const rank = all.slice(0, id).filter(p => p === at).length - (n - 1) / 2
-      const gap = n < 3 ? 72 : n === 3 ? 62 : 50
+      // Up to four carrots keep the original single row; five or six sit in two rows.
+      const { dx, dy, width, row, rank } = spot(n, all.slice(0, id).filter(p => p === at).length)
       const carrot = this.carrots[id]!
       this.tweens.killTweensOf(carrot)
-      carrot.setPosition(origin.x + rank * gap, origin.y - (at ? 4 : 60) + Math.abs(rank) * 5)
-        .setDepth(3 + id).setAngle(at ? 8 : -32 + rank * 14)
-        .setScale((n > 2 ? 86 : 101) / carrot.width)
+      carrot.setPosition(origin.x + dx, origin.y - (at ? 4 : 60) + dy)
+        .setDepth(n > 4 ? 3 + row + id * 0.1 : 3 + id).setAngle(at ? 8 : -32 + rank * 14)
+        .setScale(width / carrot.width)
     })
   }
 
@@ -127,10 +136,18 @@ class Picnic extends Phaser.Scene implements Controls {
     const counts = this.plates.map((_, i) => `Đĩa ${i + 1} có ${this.count(i + 1)} củ`)
     const status = this.showing ? 'Nova đang làm mẫu…' :
       [...counts, `Giỏ còn ${this.count(0)} củ`, this.isHolding() ? 'Đang cầm cà rốt' : ''].filter(Boolean).join('. ')
-    this.port.onState?.({
-      task: round, skill: round === 'share' ? 'equal-sharing' : 'one-to-one',
-      status, hinted: this.hinted, interrupted: this.interrupted, done: this.done,
-    })
+    if (this.pilot) {
+      return this.port.onState?.({
+        task: round, skill: round === 'share' ? 'equal-sharing' : 'one-to-one',
+        status, hinted: this.hinted, interrupted: this.interrupted, done: this.done,
+      })
+    }
+    const { task, prompt } = levels[this.level - 1]!
+    this.port.onState?.(this.free
+      ? { task: 'free', skill: 'one-to-one', status, hinted: false, interrupted: this.interrupted, done: false,
+        prompt: 'picnic.free' }
+      : { task, skill: task === 'share' ? 'equal-sharing' : 'one-to-one', status, hinted: this.hinted,
+        interrupted: this.interrupted, done: this.done, level: this.level, prompt: this.done ? 'picnic.success' : prompt })
   }
 
   isGrabbable(target: string) { return target.startsWith('carrot-') }
@@ -204,7 +221,8 @@ class Picnic extends Phaser.Scene implements Controls {
       this.board = move(this.board, this.held, at)
       this.place()
       const { perPlate, plates, carrots } = rounds[this.board.round]
-      if (this.board.round !== 'spare' && this.count(0) === carrots - perPlate * plates) {
+      // Rounds with a carrot left over do not nudge the bell: the child decides when they are done.
+      if (carrots === perPlate * plates && this.count(0) === 0) {
         this.pulse(bell, 184)
         this.port.cue?.('picnic.bell')
       }
@@ -233,8 +251,10 @@ class Picnic extends Phaser.Scene implements Controls {
 
   private invite() {
     this.ringBell()
-    this.done = ring(this.board) === 'done'
-    if (!this.done) {
+    const right = ring(this.board) === 'done'
+    // Free play celebrates a right table but stays free: nothing is scored and play goes on.
+    this.done = right && !this.free
+    if (!right) {
       this.port.cue?.('picnic.retry')
       const plate = this.plates.find((_, i) => this.count(i + 1) !== rounds[this.board.round].perPlate)!
       this.pulse(plate, plate.displayWidth)
@@ -303,15 +323,35 @@ class Picnic extends Phaser.Scene implements Controls {
     })
   }
 
-  next() {
-    if (!this.done) return
-    const sequence: Record<Round, Round> = { demo: 'pair', pair: 'spare', spare: 'share', share: 'share' }
-    this.board = start(this.hinted ? this.board.round : sequence[this.board.round])
+  next(level = 1) {
+    if (this.pilot) {
+      if (!this.done) return
+      const sequence: Record<Round, Round> = { demo: 'pair', pair: 'spare', spare: 'share', share: 'share' }
+      this.board = start(this.hinted ? this.board.round : sequence[this.board.round as Round])
+      this.done = this.hinted = this.interrupted = false
+      this.layout()
+      this.port.cue?.('picnic.' + this.board.round)
+      return this.publish()
+    }
+    if (!this.free && !this.done) return
+    this.level = Number.isInteger(level) && level >= 1 && level <= levels.length ? level : 1
+    // A level may start while Nova is still showing in free play: stop every timer and tween first.
+    this.time.removeAllEvents()
+    this.tweens.killAll()
+    this.showing = false
+    this.hoverRing.setVisible(false)
+    this.star.setAngle(0)
+    this.free = false
+    const { round, prompt } = levels[this.level - 1]!
+    this.board = start(round)
     this.done = this.hinted = this.interrupted = false
     this.layout()
-    this.port.cue?.('picnic.' + this.board.round)
+    this.port.cue?.(prompt)
     this.publish()
   }
 }
 
+/** Standard play: free play, then six levels chosen by the page. */
 export const createPicnic = (port: SessionPort) => new Picnic(port)
+/** The original pilot: forced demo, four rounds in order, a helped round repeats. */
+export const createPilotPicnic = (port: SessionPort) => new Picnic(port, true)
