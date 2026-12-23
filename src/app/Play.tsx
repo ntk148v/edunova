@@ -77,7 +77,7 @@ export function Play({ game, tip, exit, report, cue, effect, onReady, onState, o
           </svg>
           <span>Thoát</span>
         </button>
-        {prompt && <h1 aria-live="polite">{resolveCue(prompt).text}</h1>}
+        {prompt && <h1 aria-live="polite">{tip && state?.task === 'free' ? tip : resolveCue(prompt).text}</h1>}
         <p role="status" className={prompt ? 'play-summary' : undefined}>
           {failed ? 'Không tải được trò chơi.' : state?.status ?? 'Đang mở trò chơi…'}
         </p>
@@ -94,7 +94,6 @@ export function Play({ game, tip, exit, report, cue, effect, onReady, onState, o
       <div className="play-board">
         <div className="play-frame">
           <div className="stage" ref={host} />
-          {tip && prompt && <p className="play-tip">{tip}</p>}
           {!prompt && (
             <div className="game-loading">
               {failed ? (

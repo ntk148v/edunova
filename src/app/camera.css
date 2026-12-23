@@ -1,9 +1,3 @@
-.camera-actions {
-  display: flex;
-  gap: 0.8rem;
-}
-
-.camera-actions button[aria-label="Tạm dừng"] { padding-inline: 0.6em; }
 .camera-on svg { color: var(--color-toffee); }
 .camera-permission, .camera-guide p, .camera-notice {
   color: var(--color-ink);

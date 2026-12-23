@@ -196,7 +196,8 @@ test('an interrupted challenge can finish without changing previous results', as
   await enableHere(page)
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()
-  await expect(page.getByText(bubbleTip)).toBeVisible()
+  // The challenge keeps its own prompt. The camera dialog already taught the gesture.
+  await expect(page.getByText(bubbleTip)).toHaveCount(0)
   await aim(page, 'canvas', 270 / 1200, 320 / 720, { x: 330 / 1200, y: 520 / 720 })
   await expect(page.getByRole('status')).toContainText('Còn 2 quả')
   await click('Tắt camera')

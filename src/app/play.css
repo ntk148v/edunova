@@ -133,24 +133,6 @@ main[data-family="true"] .play::before { opacity: 0.55; }
 }
 
 .play [data-hand="next"] svg { color: var(--color-gold); }
-
-/* Camera hint for bubbles. Hand hit tests pass through it. */
-.play-tip {
-  position: absolute;
-  top: max(0.75rem, 5%);
-  left: max(0.75rem, 3%);
-  max-width: min(45%, 22em);
-  margin: 0;
-  padding: 0.45em 0.9em;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  background: var(--color-paper);
-  box-shadow: 0 0.18em var(--color-crust), var(--shadow-card);
-  font-size: clamp(0.875rem, 2cqw, 1.25rem);
-  font-weight: 800;
-  text-wrap: balance;
-  pointer-events: none;
-}
 .play button:disabled { cursor: not-allowed; opacity: 0.55; }
 .play button:focus-visible { box-shadow: 0 0 0 9px var(--color-light); }
 
