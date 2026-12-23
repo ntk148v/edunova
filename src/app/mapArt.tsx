@@ -118,6 +118,26 @@ const scenes: Record<string, ReactNode> = {
       <path d="M44 115v13M74 115v13M104 115v13M134 115v13M164 115v13" stroke="#a4683c" strokeWidth="2" />
     </Paper>
   </>,
+  scale: <>
+    <Ground />
+    <Paper>
+      <path d="M100 33v101M70 136h60M22 48h156" stroke="var(--wood-dark)" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="100" cy="48" r="11" fill="var(--color-gold)" />
+      {[43, 157].map(x => <g key={x}>
+        <path d={`M${x - 32} 103L${x} 48l32 55`} fill="none" stroke="var(--wood-dark)" strokeWidth="3" />
+        <Cut atlas="toys" frame="basket" x={x} bottom={137} width={78} />
+        <Cut atlas="toys" frame="carrot" x={x} bottom={116} width={39} turn={12} />
+      </g>)}
+    </Paper>
+  </>,
+  frog: <>
+    <Ground />
+    <Paper>
+      <image href={asset('art/frog/leaf.webp')} x="4" y="79" width="164" height="73" preserveAspectRatio="none" />
+      <image href={asset('art/frog/frog.webp')} x="14" y="0" width="135" height="135" />
+      <image href={asset('art/frog/lotus.webp')} x="120" y="51" width="80" height="80" />
+    </Paper>
+  </>,
   silk: <>
     <Ground />
     <Paper>

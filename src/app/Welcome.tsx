@@ -66,8 +66,8 @@ export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, o
         </header>
 
         <h1 className="welcome-title">
-          <span>{pilot ? 'Bữa tiệc' : older ? 'Biệt đội' : 'Chơi cùng'}</span>{' '}
-          <span>{pilot ? 'thỏ con' : older ? 'Tơ' : 'Bông'}</span>
+          <span>{pilot ? 'Bữa tiệc' : older ? 'Khám phá' : 'Chơi cùng'}</span>{' '}
+          <span>{pilot ? 'thỏ con' : older ? 'cùng Tơ' : 'Bông'}</span>
           <Sparkles />
           <Sparkles />
         </h1>

@@ -6,7 +6,7 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { adventure, adventures, firstGame, games, pilotGame } from './games'
+import { adventures, firstGame, games, pilotGame, silkGame } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
@@ -15,7 +15,9 @@ type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
 /** Free-play headings while the camera is on, for games with special gestures. */
 const cameraTips: Record<string, string> = {
-  silk: 'Xòe tay ngắm đèn, rồi gập hai ngón để bắn!',
+  scale: 'Giữ tay trên giỏ để chọn nhé!',
+  frog: 'Giữ tay trên mũi tên để ếch nhảy nhé!',
+  silk: 'Xòe tay ngắm, gập ngón giữa và áp út để bắn!',
   bubbles: 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!',
   music: 'Con chỉ ngón trỏ vào từng chiếc trống để gõ nhé!',
 }
@@ -31,8 +33,9 @@ export function App() {
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
-  const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro', older)
-  const [game, setGame] = useState<Game>(shortcut ? adventure : firstGame)
+  const [game, setGame] = useState<Game>(shortcut ? silkGame : firstGame)
+  const gesture = !older ? 'picnic' : screen === 'play' && game.id === 'silk' ? 'silk' : 'hold'
+  const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro', gesture)
   // Stars before this round, to greet a newly earned one on the map.
   const starsBefore = useRef(journey(progress.all(), stops).stars)
   const [fresh, setFresh] = useState<string | null>(null)

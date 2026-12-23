@@ -59,6 +59,13 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Thử gập chậm, đổi đích, che tay rồi đưa về khi đang gập. Kiểm tra vòng vàng mất ngay khi mất dấu và không bắn trước khi xòe tay ngắm lại.
 - [ ] Thử kéo giỏ, đu qua sông, đi vòng ở màn 6 rồi hoàn tác. Thử giảm chuyển động. Kiểm tra tắt camera khi thoát, sao riêng và đổi lại nhóm 3–5 tuổi.
 
+## Cân bằng cà rốt và Ếch con tìm đường
+
+- [ ] Thử từng trò bằng chạm và camera. Giữ tay trên một giỏ hoặc mũi tên chỉ chọn một lần. Rời khỏi rồi quay lại để chọn lần nữa.
+- [ ] Màn 5 của cân cần một giỏ mỗi bên. Ở màn 6 thử lại hai giỏ theo thứ tự ngược, kiểm tra bé cần tìm cặp khác.
+- [ ] Thử màn 6 của ếch. Giữ tay trên Đi khi ếch rơi xuống nước. Kiểm tra bước 6 được đánh dấu, chương trình không tự chạy lại. Bớt một lệnh, thêm lên và phải rồi chạy lại.
+- [ ] Thoát mỗi trò và kiểm tra đèn camera tắt. Đổi nhóm tuổi, kiểm tra bản đồ năm trò cũ và sao của từng nhóm.
+
 ## Lời hướng dẫn
 
 Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng.
@@ -73,7 +80,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 39 câu cho bản đồ và năm trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 55 câu cho bản đồ và bảy trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -135,5 +142,21 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [silk.5](../../public/audio/vi/silk/5.wav) | Cứu cả hai bạn gà con nhé! |
 | ☐ | [silk.6](../../public/audio/vi/silk/6.wav) | Cứu hai bạn chỉ với năm sợi tơ! |
 | ☐ | [silk.success](../../public/audio/vi/silk/success.wav) | Tuyệt lắm! Con làm được rồi! |
+| ☐ | [scale.free](../../public/audio/vi/scale/free.wav) | Chọn giỏ để đặt lên cân hoặc lấy ra. |
+| ☐ | [scale.1](../../public/audio/vi/scale/1.wav) | Chọn một giỏ cho cân bằng rồi rung chuông! |
+| ☐ | [scale.2](../../public/audio/vi/scale/2.wav) | Chọn hai giỏ cho cân bằng rồi rung chuông! |
+| ☐ | [scale.3](../../public/audio/vi/scale/3.wav) | Ghép hai giỏ bằng tổng bên trái rồi rung chuông! |
+| ☐ | [scale.4](../../public/audio/vi/scale/4.wav) | Thêm giỏ còn thiếu rồi rung chuông! |
+| ☐ | [scale.5](../../public/audio/vi/scale/5.wav) | Thêm mỗi bên một giỏ rồi rung chuông! |
+| ☐ | [scale.6](../../public/audio/vi/scale/6.wav) | Tìm hai cách cân bằng. Rung chuông sau mỗi cặp! |
+| ☐ | [scale.success](../../public/audio/vi/scale/success.wav) | Giỏi quá! Hai bên bằng nhau rồi! |
+| ☐ | [frog.free](../../public/audio/vi/frog/free.wav) | Chọn mũi tên để ếch nhảy nhé! |
+| ☐ | [frog.1](../../public/audio/vi/frog/1.wav) | Xếp hai mũi tên đến hoa sen rồi chọn Đi! |
+| ☐ | [frog.2](../../public/audio/vi/frog/2.wav) | Xếp đường rẽ tới hoa sen rồi chọn Đi! |
+| ☐ | [frog.3](../../public/audio/vi/frog/3.wav) | Tránh chỗ trống rồi về hoa sen nhé! |
+| ☐ | [frog.4](../../public/audio/vi/frog/4.wav) | Gom đom đóm rồi tới hoa sen! |
+| ☐ | [frog.5](../../public/audio/vi/frog/5.wav) | Gom cả hai đom đóm rồi tới hoa sen! |
+| ☐ | [frog.6](../../public/audio/vi/frog/6.wav) | Sửa đường đi để gom hai đom đóm rồi về hoa sen! |
+| ☐ | [frog.success](../../public/audio/vi/frog/success.wav) | Giỏi quá! Ếch con về nhà rồi! |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

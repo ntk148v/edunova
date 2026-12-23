@@ -1,6 +1,6 @@
 # Kiểm tra bản web EduNova
 
-Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ Biệt đội Tơ hoặc dùng `?ban-to` để vào thẳng trò chơi. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
+Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ ba trò hoặc dùng `?ban-to` để vào thẳng Biệt đội Tơ. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
 
 ## Kiểm tra trước khi triển khai
 
@@ -16,7 +16,7 @@ npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable -
 npm run test:e2e
 for base in /edunova/ /; do
   npm run build -- --base="$base"
-  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts
+  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts
 done
 ```
 
@@ -104,3 +104,9 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 - Bản tĩnh ở /tap-to/ và /edunova/ đạt 67 ca, bỏ qua 23 ca mỗi lần. Sau lượt /tap-to/ đã chuyển vị trí gà được cứu về bờ và dọn phần vẽ của riêng Biệt đội Tơ. Bản /tap-to/ cập nhật đạt cả bốn ca tĩnh trong silk.spec.ts, bốn ca dùng tay mô phỏng chỉ chạy ở dev. Chrome Linux đã kiểm tra thêm trên HTTPS riêng. Lần dựng sạch kế tiếp chỉ khác chú thích Hallmark trong CSS và tên tệp có mã băm.
 - Lượt đầu ở / bị gián đoạn do cài lại phụ thuộc qua thư mục có liên kết tới workspace. Đã khôi phục theo package-lock.json và chạy lại với node_modules riêng. Hai máy chủ đã có trước vẫn giữ PID. Không đổi cấu hình Serve.
 - Kết quả chạy lại toàn bộ dev trên cổng 5194 đạt 120, bỏ qua 18. Cổng 5186 kiểm tra riêng bản cuối silk.spec.ts đạt 7, bỏ qua 3, bao gồm ca bổ sung điều khiển toàn bộ màn 6 bằng tay mô phỏng. Bản tĩnh ở / chạy lại bằng ba worker đạt 67, bỏ qua 25. Hai lượt bỏ qua thêm so với hai base trước là ca mới yêu cầu detector mô phỏng trên dev. Không còn ca thất bại sau chạy lại.
+
+### Hai trò mới trên bản thử riêng ngày 23/12/2026
+
+- Dev chạy toàn bộ trên bản sao với ba worker đạt 125 ca, bỏ qua 20. Một ca chuột của `?pilot` hết 30 giây lúc bấm Thoát. Chạy lại với hai worker trên mã cuối cùng cho ca này, Biệt đội Tơ và hai trò mới, gồm cả ca giữ tay trên giỏ vừa thêm, đạt 15, bỏ qua 5. Ca chuột hoàn tất trong 18,6 giây.
+- Bản tĩnh `/tap-to/` chạy các bộ adventures, silk, journey, preview và release với chuột và cảm ứng mô phỏng đạt 28 ca, bỏ qua 10. Cả hai trò mới đã đi hết sáu màn. Hai base `/` và `/edunova/` chỉ kiểm tra build trong đợt này. Khi thư mục tạm hết hạn mức trong lúc sao chép WASM, đã chuyển đầu ra build sang bộ nhớ đệm trên đĩa và dựng lại thành công. Vite còn cảnh báo kích thước gói Phaser.
+- Chrome trên HTTPS riêng mở màn 6 của năm trò gốc trước khi đổi nhóm tuổi và không tải tài nguyên riêng của ba trò mới. Đã mở màn 6 và phát lại lời của hai trò mới, thử đu, kéo và kiểm tra sao của Tơ. Video mô phỏng, mô hình thật. Dừng luồng khi thoát. Không gặp lỗi tải hay yêu cầu ngoài nguồn trang. Chưa thử camera hay cảm ứng trên thiết bị thật.

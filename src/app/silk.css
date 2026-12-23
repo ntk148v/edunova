@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: playful · theme: EduNova · signature: Tơ and the painted star lantern */
-/* Keep the map centre clear for camera alignment, with one large picture to its left. */
+/* Keep the map centre clear for camera alignment, with three stops around the river. */
 /* Hallmark · waive 39b · No forms on the title or play screens · Keep the large picnic controls for touch and camera play. */
 .hand-cursor[data-look='silk'] .hand-silk { display: block; }
 
@@ -20,12 +20,25 @@
 }
 .age-choice button:focus-visible { z-index: 1; }
 
-.journey[data-adventure] .toy-chest button[data-toy='silk'] {
-  --x: 26%;
-  --y: 50%;
-  --size: min(43cqw, 78cqh, 23rem);
+/* The lower stop sits below the central hand calibration area. */
+[data-adventure] .toy-chest button[data-toy] {
+  --size: min(25cqw, 45cqh, 16rem);
+  translate: -50% -50%;
+}
+[data-adventure] .toy-chest [data-toy='silk'] { --x: 16%; --y: 50%; }
+[data-adventure] .toy-chest [data-toy='scale'] { --x: 50%; --y: 77%; }
+[data-adventure] .toy-chest [data-toy='frog'] { --x: 84%; --y: 47%; }
+
+@media (max-aspect-ratio: 11/10), (max-width: 31rem) {
+  [data-adventure] .toy-chest button[data-toy] { --size: min(41cqw, 28cqh, 16rem); }
+  [data-adventure] .toy-chest [data-toy='silk'] { --x: 26%; --y: 19%; }
+  [data-adventure] .toy-chest [data-toy='scale'] { --x: 74%; --y: 50%; }
+  [data-adventure] .toy-chest [data-toy='frog'] { --x: 26%; --y: 81%; }
 }
 @media (max-height: 32rem) and (min-aspect-ratio: 11/10) {
+  [data-adventure] .toy-chest [data-toy='silk'] { --x: 13%; --y: 43%; }
+  [data-adventure] .toy-chest [data-toy='scale'] { --x: 37%; --y: 65%; }
+  [data-adventure] .toy-chest [data-toy='frog'] { --x: 79%; --y: 48%; }
   .welcome-stage:has(.age-choice) .welcome-title {
     font-size: min(10cqw, 14dvh);
     margin-top: 18dvh;

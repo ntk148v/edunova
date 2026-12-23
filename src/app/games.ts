@@ -1,3 +1,5 @@
+import { scale } from '../games/scale'
+import { frog } from '../games/frog'
 import { silk } from '../games/silk'
 import { bridge } from '../games/bridge'
 import { bubbles } from '../games/bubbles'
@@ -39,11 +41,27 @@ export const toys = [
 ]
 export const games = [firstGame, ...toys]
 
-export const adventure = {
+export const silkGame = {
   ...silk, title: 'Biệt đội Tơ', task: 'rescue', detail: 'Chọn đường đu dây và kéo giỏ cứu bạn',
   tip: {
     title: 'Tìm đường cứu bạn',
     text: 'Đặt vài chiếc gối làm đảo và hai bạn thú bông làm khách chờ đón. Con thử tìm đường đi qua ít đảo nhất để đón cả hai nhé!',
   },
 }
-export const adventures = [adventure]
+export const adventures = [
+  silkGame,
+  {
+    ...scale, title: 'Cân bằng cà rốt', task: 'balance', detail: 'Ghép các nhóm cà rốt có tổng bằng nhau',
+    tip: {
+      title: 'Chia hạt thành hai nhóm',
+      text: 'Lấy tám hạt đậu. Mời con chia vào hai chiếc bát, đếm từng bát rồi tìm một cách chia khác vẫn được tám hạt.',
+    },
+  },
+  {
+    ...frog, title: 'Ếch con tìm đường', task: 'code', detail: 'Xếp lệnh, thử đường đi và sửa từng bước',
+    tip: {
+      title: 'Dẫn đường cho ếch',
+      text: 'Xếp vài tờ giấy làm lá sen. Ba mẹ làm ếch, con đọc từng lệnh đi lên, xuống, trái hoặc phải. Cả nhà đổi vai và thử sửa một lệnh đi lạc.',
+    },
+  },
+]

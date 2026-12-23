@@ -47,7 +47,7 @@ Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp 
 
 ## Giọng hướng dẫn thử nghiệm
 
-54 câu tiếng Việt (15 câu dùng chung và trong Bữa tiệc thỏ con, 30 câu cho bản đồ và bốn trò cũ, 9 câu của Biệt đội Tơ) được tổng hợp ngoại tuyến bằng Piper 1.9.2, giọng [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), tham số length_scale 1.23. Tên Nova được đọc là “Nô Va”. Kịch bản nằm ở `src/content/vi.ts`. Ứng dụng chỉ tải WAV mono 22.050 Hz theo từng câu. Hai tệp picnic/success và picnic/retry có thêm tiếng chuông tổng hợp từ ba âm sin giảm dần.
+70 câu tiếng Việt (15 câu dùng chung và trong Bữa tiệc thỏ con, 30 câu cho bản đồ và bốn trò cũ, 9 câu của Biệt đội Tơ và 8 câu cho mỗi trò Cân bằng cà rốt, Ếch con tìm đường) được tổng hợp ngoại tuyến bằng Piper 1.9.2, giọng [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), tham số length_scale 1.23. Tên Nova được đọc là “Nô Va”. Kịch bản nằm ở `src/content/vi.ts`. Ứng dụng chỉ tải WAV mono 22.050 Hz theo từng câu. Hai tệp picnic/success và picnic/retry có thêm tiếng chuông tổng hợp từ ba âm sin giảm dần.
 
 [Thẻ model](https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD) ghi bộ dữ liệu [VAIS-1000 Vietnamese Speech Synthesis Corpus](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đây là giọng thử nghiệm. Trước phát hành cần rà soát quyền sử dụng, lời đọc, dấu tiếng Việt, nhịp, độ lớn và khả năng nghe trên thiết bị thật. Có thể thay từng tệp bằng bản thu đã duyệt mà không đổi luật chơi.
 
@@ -58,3 +58,7 @@ Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp 
 ### Biệt đội Tơ
 
 Ba tranh trong `public/art/silk/` tạo bằng công cụ tạo ảnh của OpenAI ngày 23/12/2026 theo ảnh chụp EduNova. Thỏ áo choàng sao vàng và đèn lồng dùng ảnh Bữa tiệc thỏ con làm mẫu. Nền sông dùng ảnh thử của Biệt đội Tơ làm mẫu. Hai hình trong suốt mã hóa WebP 512 × 512. Gà con và giỏ lấy từ hai bộ tranh sẵn có. Rà soát quyền sử dụng trước khi phát hành công khai.
+
+### Cân bằng cà rốt và Ếch con tìm đường
+
+Cân bằng cà rốt dùng lại tranh thỏ, giỏ, cà rốt, chuông và thung lũng. Phaser vẽ cân, dây treo và nhãn số. Bốn tranh gốc trong `public/art/frog/` được tạo bằng công cụ tạo ảnh của OpenAI ngày 23/12/2026, theo phong cách tranh EduNova. Nền ao và ba hình ếch, lá, hoa sen được mã hóa WebP. Ba hình có nền trong suốt dùng chung trên bản đồ và trong trò chơi.

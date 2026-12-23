@@ -272,4 +272,84 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/silk/success.wav',
     visualHint: 'Tơ ăn mừng và nút chơi tiếp hiện ra.',
   },
+  'scale.free': {
+    text: 'Chọn giỏ để đặt lên cân hoặc lấy ra.',
+    file: 'audio/vi/scale/free.wav',
+    visualHint: 'Mũi tên trên từng giỏ chỉ đĩa cân tương ứng.',
+  },
+  'scale.1': {
+    text: 'Chọn một giỏ cho cân bằng rồi rung chuông!',
+    file: 'audio/vi/scale/1.wav',
+    visualHint: 'Ghép một giỏ cùng số với giỏ bên phải.',
+  },
+  'scale.2': {
+    text: 'Chọn hai giỏ cho cân bằng rồi rung chuông!',
+    file: 'audio/vi/scale/2.wav',
+    visualHint: 'Hai giỏ bên trái cần bằng một giỏ bên phải.',
+  },
+  'scale.3': {
+    text: 'Ghép hai giỏ bằng tổng bên trái rồi rung chuông!',
+    file: 'audio/vi/scale/3.wav',
+    visualHint: 'Ghép hai giỏ mới bên phải.',
+  },
+  'scale.4': {
+    text: 'Thêm giỏ còn thiếu rồi rung chuông!',
+    file: 'audio/vi/scale/4.wav',
+    visualHint: 'Bên phải đã có sẵn một giỏ.',
+  },
+  'scale.5': {
+    text: 'Thêm mỗi bên một giỏ rồi rung chuông!',
+    file: 'audio/vi/scale/5.wav',
+    visualHint: 'Xem mũi tên để chọn một giỏ cho mỗi bên.',
+  },
+  'scale.6': {
+    text: 'Tìm hai cách cân bằng. Rung chuông sau mỗi cặp!',
+    file: 'audio/vi/scale/6.wav',
+    visualHint: 'Cặp giỏ đầu tiên hiện trên cân để bé tìm cặp khác.',
+  },
+  'scale.success': {
+    text: 'Giỏi quá! Hai bên bằng nhau rồi!',
+    file: 'audio/vi/scale/success.wav',
+    visualHint: 'Hai đĩa ngang nhau, thỏ con vui mừng.',
+  },
+  'frog.free': {
+    text: 'Chọn mũi tên để ếch nhảy nhé!',
+    file: 'audio/vi/frog/free.wav',
+    visualHint: 'Ếch nhảy ngay theo hướng mũi tên.',
+  },
+  'frog.1': {
+    text: 'Xếp hai mũi tên đến hoa sen rồi chọn Đi!',
+    file: 'audio/vi/frog/1.wav',
+    visualHint: 'Ếch và hoa sen ở cùng một hàng.',
+  },
+  'frog.2': {
+    text: 'Xếp đường rẽ tới hoa sen rồi chọn Đi!',
+    file: 'audio/vi/frog/2.wav',
+    visualHint: 'Đi ngang rồi lên trên.',
+  },
+  'frog.3': {
+    text: 'Tránh chỗ trống rồi về hoa sen nhé!',
+    file: 'audio/vi/frog/3.wav',
+    visualHint: 'Chỉ nhảy vào nơi có lá sen.',
+  },
+  'frog.4': {
+    text: 'Gom đom đóm rồi tới hoa sen!',
+    file: 'audio/vi/frog/4.wav',
+    visualHint: 'Đom đóm vàng ở phía trên đường đi.',
+  },
+  'frog.5': {
+    text: 'Gom cả hai đom đóm rồi tới hoa sen!',
+    file: 'audio/vi/frog/5.wav',
+    visualHint: 'Đom đóm nằm phía trên và dưới đường đi.',
+  },
+  'frog.6': {
+    text: 'Sửa đường đi để gom hai đom đóm rồi về hoa sen!',
+    file: 'audio/vi/frog/6.wav',
+    visualHint: 'Thử hàng mũi tên có sẵn và sửa bước bị sai.',
+  },
+  'frog.success': {
+    text: 'Giỏi quá! Ếch con về nhà rồi!',
+    file: 'audio/vi/frog/success.wav',
+    visualHint: 'Ngôi sao sáng quanh hoa sen.',
+  },
 }

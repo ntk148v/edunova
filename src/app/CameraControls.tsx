@@ -122,7 +122,18 @@ function SilkDemo() {
   </div>
 }
 
-export function useCamera(introduction: string, silk = false) {
+function HoldDemo() {
+  return <div className="gesture-demo" aria-hidden="true">
+    <svg viewBox="0 0 96 88">
+      <circle cx="48" cy="44" r="39" fill="var(--color-paper)" stroke="var(--color-gold)" strokeWidth="6" />
+      <Hand x={18} y={10} />
+    </svg>
+  </div>
+}
+
+export function useCamera(introduction: string, gesture: 'picnic' | 'silk' | 'hold') {
+  const silk = gesture === 'silk'
+  const demo = silk ? <SilkDemo /> : gesture === 'hold' ? <HoldDemo /> : <GestureDemo />
   const intro = useRef(introduction)
   useEffect(() => { intro.current = introduction }, [introduction])
   const [phase, setPhase] = useState<Phase>('off')
@@ -281,9 +292,10 @@ export function useCamera(introduction: string, silk = false) {
           ref={element => { element?.showModal() }} onCancel={stop}>
           {nova}
           <h2 id="camera-title">Chơi bằng một tay</h2>
-          {silk ? <SilkDemo /> : <GestureDemo />}
+          {demo}
           <p>Đưa một tay vào giữa màn hình để bắt đầu.</p>
-          {silk ? <p>Xòe tay ngắm đèn hoặc giỏ. Khi vòng vàng hiện ra, gập ngón giữa và ngón áp út.
+          {gesture === 'hold' ? <p>Xòe tay, giữ yên trên hình đến khi vòng tròn đầy. Di chuyển tay ra ngoài hình trước khi chọn lại.</p>
+            : silk ? <p>Xòe tay ngắm đèn hoặc giỏ. Khi vòng vàng hiện ra, gập ngón giữa và ngón áp út.
             Giữ ngón trỏ và ngón út duỗi để bắn tơ. Xòe tay lại để bắn tiếp. Giữ yên trên nút để chọn.</p> : <ul>
             <li><strong>Cầm và thả:</strong> xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</li>
             <li><strong>Bong bóng và trống:</strong> chỉ ngón trỏ để chọc bong bóng hoặc gõ trống.</li>
@@ -303,8 +315,8 @@ export function useCamera(introduction: string, silk = false) {
             <path d={openHand} />
           </svg>
           {nova}
-          {silk ? <SilkDemo /> : <GestureDemo />}
-          <p>Đưa một tay vào giữa và giữ yên nhé!<br />{silk ? 'Rồi xòe tay ngắm đèn nhé!' : 'Rồi nắm tay để cầm, xòe tay để thả.'}</p>
+          {demo}
+          <p>Đưa một tay vào giữa và giữ yên nhé!<br />{gesture === 'hold' ? 'Giữ yên trên hình để chọn nhé!' : silk ? 'Rồi xòe tay ngắm đèn nhé!' : 'Rồi nắm tay để cầm, xòe tay để thả.'}</p>
         </div>
       )}
       {summary && (
