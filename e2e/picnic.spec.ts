@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('same board across pointer modes', async ({ page, hasTouch }) => {
   await page.goto('./')
-  const play = page.getByRole('button', { name: 'Chơi ngay' })
+  const picnic = page.getByRole('button', { name: 'Bữa tiệc thỏ con' })
   const status = page.getByRole('status')
   const canvas = page.locator('canvas')
   const point = async (x: number, y: number) => {
@@ -34,7 +34,8 @@ test('same board across pointer modes', async ({ page, hasTouch }) => {
     else await page.mouse.up()
   }
 
-  await play.click()
+  await page.getByRole('button', { name: 'Chơi ngay' }).click()
+  await picnic.click()
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await drag(132, 565, 600, 533)
   await expect(status).toContainText('Đĩa 1 có 1 củ')
@@ -63,9 +64,10 @@ test('same board across pointer modes', async ({ page, hasTouch }) => {
   await bell()
   await expect(page.getByRole('button', { name: 'Chơi lại' })).toBeVisible()
 
+  // Thoát returns to the map, where the picnic starts again from the demo.
   await page.getByRole('button', { name: 'Thoát' }).click()
   await expect(canvas).toHaveCount(0)
-  await play.click()
+  await picnic.click()
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await expect(canvas).toHaveCount(1)
   await drag(132, 565, 600, 533)
@@ -84,6 +86,7 @@ test('a cancelled drag leaves the board intact through spare and equal sharing',
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await page.getByRole('button', { name: 'Chơi ngay' }).click()
+  await page.getByRole('button', { name: 'Bữa tiệc thỏ con' }).click()
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   const canvas = page.locator('canvas')

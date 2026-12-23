@@ -5,6 +5,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 async function startPair(page: Page) {
   await page.goto('./')
   await button(page, 'Chơi ngay').click()
+  await button(page, 'Bữa tiệc thỏ con').click()
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   const canvas = page.locator('canvas')
@@ -31,13 +32,14 @@ test('one hint counts as assistance through exit, reload and cancelled reset', a
   }
   await pick(1068, 610)
   await expect(button(page, 'Chơi lại')).toBeVisible()
+  // A helped round still earns the picnic star. The tip waits in the parent corner, not on the map.
   await button(page, 'Thoát').click()
   await expect(page.locator('canvas')).toHaveCount(0)
-  await expect(page.getByText(/bốn chiếc khăn/)).toBeVisible()
-  await button(page, 'Đóng gợi ý').click()
-  await expect(page.getByText(/bốn chiếc khăn/)).toBeHidden()
+  await expect(page.getByText('Ngôi sao mới!')).toBeVisible()
+  await expect(page.getByText(/bốn chiếc khăn/)).toHaveCount(0)
   await page.reload()
   await button(page, 'Phụ huynh').click()
+  await expect(page.getByText(/bốn chiếc khăn/)).toBeVisible()
   await expect(page.getByText('Làm sau gợi ý')).toHaveCount(1)
   await expect(page.getByText('Tự làm')).toHaveCount(0)
   await page.evaluate(() => localStorage.setItem('other', 'keep'))
@@ -62,6 +64,7 @@ test('stopping a guided task keeps earlier results and excludes the demo', async
   await button(page, 'Chơi tiếp').click()
   await expect(page.getByRole('status')).toContainText('Giỏ còn 4 củ')
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Tự làm')).toHaveCount(1)
   await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
@@ -88,6 +91,7 @@ test('family layout and volume persist independently of camera choice', async ({
   await expect(page.getByRole('checkbox', { name: 'Chế độ gia đình' })).toBeChecked()
   await button(page, 'Quay lại').click()
   await button(page, 'Chơi ngay').click()
+  await button(page, 'Bữa tiệc thỏ con').click()
   await expect(page.locator('[data-family="true"] canvas')).toBeVisible()
 })
 
@@ -105,14 +109,16 @@ test('storage failures leave settings usable and warn when a previous save may r
   await expect(page.getByText(/Không thể xác nhận/)).toBeVisible()
   await button(page, 'Quay lại').click()
   await button(page, 'Chơi ngay').click()
+  await button(page, 'Bữa tiệc thỏ con').click()
   await expect(page.locator('canvas')).toBeVisible()
 })
 
-test('the offline tip keeps Nova and the parent button separately reachable', async ({ page }) => {
+test('the ?pilot offline tip keeps Nova and the parent button separately reachable', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('./')
+  await page.goto('./?pilot')
   await button(page, 'Chơi ngay').click()
   await button(page, 'Thoát').click()
+  await expect(page.getByText(/bốn chiếc khăn/)).toBeVisible()
   await button(page, 'Nghe Nova hướng dẫn').click({ timeout: 3000 })
   await button(page, 'Phụ huynh').click()
   await expect(page.getByRole('heading', { name: 'Góc phụ huynh' })).toBeVisible()

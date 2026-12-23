@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { aim, button, enable, point, prepare } from './hand-fixture'
+import { aim, button, choose, enable, point, prepare } from './hand-fixture'
 
 const saved = (page: Page) => page.evaluate(() =>
   JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])
@@ -35,8 +35,7 @@ async function turn(page: Page, length: number) {
 }
 
 const open = async (page: Page) => {
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Dàn nhạc tí hon').click()
+  await choose(page, 'Dàn nhạc tí hon')
   await expect(page.getByRole('status')).toContainText('Chơi tự do', { timeout: 12000 })
 }
 

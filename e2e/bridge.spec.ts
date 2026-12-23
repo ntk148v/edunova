@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, enableHere, point, prepare } from './hand-fixture'
+import { button, choose, enableHere, point, prepare } from './hand-fixture'
 
 // Board map (1200 x 720 scene units):
 // - Bridge slots 0–5 sit at y 330, x 285, 411, 537, 663, 789, 915.
@@ -23,8 +23,7 @@ function playAt(page: Page, touch: boolean) {
 }
 
 async function open(page: Page) {
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Cây cầu sắc màu').click()
+  await choose(page, 'Cây cầu sắc màu')
   await expect(page.getByRole('status')).toContainText('Chơi tự do. Cầu còn trống', { timeout: 12000 })
 }
 

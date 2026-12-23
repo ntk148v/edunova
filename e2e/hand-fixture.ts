@@ -41,17 +41,23 @@ export async function consent(page: Page) {
   return dialog.getByRole('button', { name: 'Bật camera' })
 }
 
-/** Start the camera from the current screen header: the toy box or a game. */
+/** Start the camera from the current screen header: the map or a game. */
 export async function enableHere(page: Page) {
   await (await consent(page)).click()
   await expect(button(page, 'Tắt camera')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'live')
 }
 
-/** The home screen has no camera. Open the toy box and start the camera there. */
+/** Chơi ngay opens the map of five games. Choose one there. */
+export async function choose(page: Page, title: string) {
+  await button(page, 'Chơi ngay').click()
+  await button(page, title).click()
+}
+
+/** The home screen has no camera. Open the map and start the camera there. */
 export async function enable(page: Page) {
   await expect(button(page, 'Bật camera')).toHaveCount(0)
-  await button(page, 'Hộp đồ chơi').click()
+  await button(page, 'Chơi ngay').click()
   await enableHere(page)
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, enableHere, point, prepare } from './hand-fixture'
+import { button, choose, enableHere, point, prepare } from './hand-fixture'
 
 type Pose = 'open' | 'closed'
 
@@ -28,7 +28,7 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
   const guide = page.getByText(/một tay vào giữa/i)
   const cursor = page.locator('.hand-cursor')
   // Choose the game first, then turn on the camera inside it.
-  await button(page, 'Chơi ngay').click()
+  await choose(page, 'Bữa tiệc thỏ con')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await enableHere(page)
   await expect(guide).toContainText('nắm tay để cầm')
@@ -111,6 +111,7 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
   await expect(guide).toBeVisible({ timeout: 300 })
   await expect(status).not.toContainText('Đang cầm')
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   // The interrupted round is not scored. Three picnic tasks and four toys stay unplayed.
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
@@ -118,8 +119,7 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
 
 test('a fist fits the circle into the house', async ({ page }) => {
   await prepare(page)
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Ngôi nhà hình khối').click()
+  await choose(page, 'Ngôi nhà hình khối')
   await button(page, 'Thử thách').click()
   await enableHere(page)
   const hand = board(page)

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { aim, button, enable, enableHere, point, prepare } from './hand-fixture'
+import { aim, button, choose, enable, enableHere, point, prepare } from './hand-fixture'
 
 const saved = (page: Page) => page.evaluate(() =>
   JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])
@@ -22,51 +22,59 @@ function playAt(page: Page, touch: boolean) {
 
 const bubbleTip = 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!'
 
-test('home opens the toy box without a camera, ?pilot keeps the picnic alone, free play never scores', async ({ page }) => {
+test('home opens the map without a camera, ?pilot keeps the picnic alone, free play never scores', async ({ page }) => {
   await page.goto('./?pilot')
+  await expect(page.getByRole('heading', { level: 1, name: 'Bữa tiệc thỏ con' })).toBeVisible()
   await expect(button(page, 'Chơi ngay')).toBeVisible()
   await expect(button(page, 'Hộp đồ chơi')).toHaveCount(0)
   await button(page, 'Phụ huynh').click()
   await expect(page.getByRole('heading', { name: 'Bữa tiệc thỏ con' })).toBeVisible()
   await expect(page.getByText('Chưa chơi')).toHaveCount(3)
-  // The old ?toybox link still shows everything, like the plain home page.
+  // The old ?toybox link shows the same home as the plain page: one way in, no separate toy box button.
   for (const path of ['./?toybox', './']) {
     await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: 'Chơi cùng Bông' })).toBeVisible()
     await expect(button(page, 'Chơi ngay')).toBeVisible()
-    await expect(button(page, 'Hộp đồ chơi')).toHaveCount(1)
+    await expect(button(page, 'Chơi cùng Bông')).toBeVisible()
+    await expect(button(page, 'Hộp đồ chơi')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
     await button(page, 'Phụ huynh').click()
     await expect(page.getByRole('heading', { name: 'Hoạt động của bé' })).toBeVisible()
     await expect(page.getByText('Chưa chơi')).toHaveCount(7)
     await button(page, 'Quay lại').click()
   }
-  // The toy box offers the camera for hands-free choosing, and a way home.
-  await button(page, 'Hộp đồ chơi').click()
-  await expect(button(page, 'Bật camera')).toBeVisible()
-  await button(page, 'Quay lại').click()
-  await expect(button(page, 'Chơi ngay')).toBeVisible()
-  for (const [name, tip] of [
-    ['Bong bóng sắc màu', 'Vỗ tay cùng con'],
-    ['Ngôi nhà hình khối', 'Tìm hình tròn trong phòng'],
-  ]) {
-    await button(page, 'Hộp đồ chơi').click()
-    await expect(page.locator('.toy-chest button')).toHaveCount(4)
-    await button(page, name!).click()
+  // Chơi ngay and Bông both open the map. It offers the camera for hands-free choosing, and a way home.
+  for (const name of ['Chơi ngay', 'Chơi cùng Bông']) {
+    await button(page, name).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
+    await expect(page.locator('.toy-chest button')).toHaveCount(5)
+    await expect(button(page, 'Bật camera')).toBeVisible()
+    await button(page, 'Quay lại').click()
+    await expect(button(page, 'Chơi ngay')).toBeVisible()
+  }
+  // Thoát goes straight back to the map. The family tips wait in the parent corner instead.
+  const tips = [['Bong bóng sắc màu', 'Vỗ tay cùng con'], ['Ngôi nhà hình khối', 'Tìm hình tròn trong phòng']] as const
+  await button(page, 'Chơi ngay').click()
+  for (const [name, tip] of tips) {
+    await button(page, name).click()
     await expect(button(page, 'Thử thách')).toBeVisible({ timeout: 12000 })
-    await expect(page.locator('canvas')).toHaveAttribute('aria-label', name!)
+    await expect(page.locator('canvas')).toHaveAttribute('aria-label', name)
     await button(page, 'Thoát').click()
-    await expect(page.getByText(tip!)).toBeVisible()
-    await button(page, 'Đóng gợi ý').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
+    await expect(page.getByText(tip)).toHaveCount(0)
+    await expect(button(page, 'Đóng gợi ý')).toHaveCount(0)
     expect(await saved(page)).toEqual([])
   }
+  await button(page, 'Quay lại').click()
+  await button(page, 'Phụ huynh').click()
+  for (const [, tip] of tips) await expect(page.getByText(tip)).toBeVisible()
 })
 
 test('count two distinct bubbles and confirm, then try another layout', async ({ page, hasTouch }) => {
   await page.goto('./')
   const hit = playAt(page, hasTouch)
   const status = page.getByRole('status')
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Bong bóng sắc màu').click()
+  await choose(page, 'Bong bóng sắc màu')
   await expect(status).toContainText('Chơi tự do', {timeout: 12000})
   // The fingertip hint appears only while the camera is on.
   await expect(page.getByText(bubbleTip)).toHaveCount(0)
@@ -128,14 +136,15 @@ test('hand selects a toy, pops bubbles only with the fingertip and rings the bel
   expect(await saved(page)).toEqual([{game:'bubbles', task:'count', skill:'counting', outcome:'independent'}])
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
+  await expect(button(page, 'Bật camera')).toBeVisible()
 })
 
 test('move blocks freely, reject the same-colour square, then fit two sizes of circle', async ({ page, hasTouch }) => {
   await page.goto('./')
   const hit = playAt(page, hasTouch)
   const status = page.getByRole('status')
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Ngôi nhà hình khối').click()
+  await choose(page, 'Ngôi nhà hình khối')
   await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
   await hit(120, 470)
   await hit(350, 230)
@@ -156,6 +165,7 @@ test('move blocks freely, reject the same-colour square, then fit two sizes of c
   await expect(button(page, 'Chơi lại')).toBeVisible()
   expect(await saved(page)).toEqual([{game:'house', task:'circle', skill:'shape-matching', outcome:'independent'}])
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Tự làm', { exact: true })).toHaveCount(1)
   await expect(page.getByText('Chưa chơi')).toHaveCount(6)
@@ -164,8 +174,7 @@ test('move blocks freely, reject the same-colour square, then fit two sizes of c
 test('a single hand picks up with a fist, carries past targets and fits the circle', async ({ page, hasTouch }) => {
   test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
   await prepare(page)
-  await button(page, 'Hộp đồ chơi').click()
-  await button(page, 'Ngôi nhà hình khối').click()
+  await choose(page, 'Ngôi nhà hình khối')
   await button(page, 'Thử thách').click()
   await enableHere(page)
   await point(page, 'html')
@@ -190,8 +199,7 @@ test('an interrupted challenge can finish without changing previous results', as
   test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
   await prepare(page)
   const click = (name: string) => button(page, name).click()
-  await click('Hộp đồ chơi')
-  await click('Bong bóng sắc màu')
+  await choose(page, 'Bong bóng sắc màu')
   await click('Thử thách')
   await enableHere(page)
   await point(page, 'html')

@@ -17,6 +17,7 @@ test('the full picnic, instructions and next action fit the screen even without 
     await button('Tắt âm thanh').click()
   }
   await button('Chơi ngay').click()
+  await button('Bữa tiệc thỏ con').click()
   const canvas = page.locator('canvas')
   const prompt = page.getByRole('heading', { level: 1 })
   const next = button('Chơi tiếp')
@@ -58,20 +59,19 @@ test('the full picnic, instructions and next action fit the screen even without 
   await expect(canvas).toHaveCount(0)
 })
 
-test('home keeps Chơi ngay first, Hộp đồ chơi second and no camera control at phone and desktop sizes', async ({ page }) => {
+test('home offers one Chơi ngay, Bông and no camera control at phone and desktop sizes', async ({ page }) => {
   await page.goto('./')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   for (const [width, height] of [[320, 568], [360, 640], [480, 800], [568, 320], [600, 900], [1280, 720]] as const) {
     await page.setViewportSize({ width, height })
     await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
-    for (const name of ['Phụ huynh', 'Tắt âm thanh', 'Chơi ngay', 'Hộp đồ chơi']) {
+    await expect(page.getByRole('heading', { level: 1, name: 'Chơi cùng Bông' })).toBeVisible()
+    for (const name of ['Phụ huynh', 'Tắt âm thanh', 'Chơi ngay']) {
       await expect(button(name)).toBeInViewport({ ratio: 1 })
       expect((await button(name).boundingBox())!.height).toBeGreaterThanOrEqual(44)
     }
-    // The toy box keeps its visible label.
-    await expect(button('Hộp đồ chơi')).toContainText('Hộp đồ chơi')
-    const [play, toys] = [(await button('Chơi ngay').boundingBox())!, (await button('Hộp đồ chơi').boundingBox())!]
-    expect(toys.y).toBeGreaterThan(play.y)
+    await expect(button('Chơi cùng Bông')).toBeVisible()
+    await expect(button('Hộp đồ chơi')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })
@@ -114,6 +114,7 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
 
   // Picnic's own next button on desktop is the reference position.
   await button('Chơi ngay').click()
+  await button('Bữa tiệc thỏ con').click()
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   const board = (await canvas.boundingBox())!
   for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
@@ -125,7 +126,7 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
   for (const [title, targets] of toyTargets) {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('./')
-    await button('Hộp đồ chơi').click()
+    await button('Chơi ngay').click()
     await button(title).click()
     await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
     if (hasTouch) await expect(page.locator('main[data-family="true"]')).toHaveCount(1)

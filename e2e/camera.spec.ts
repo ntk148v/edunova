@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, consent, enable, enableHere, point, prepare, type Pose } from './hand-fixture'
+import { button, choose, consent, enable, enableHere, point, prepare, type Pose } from './hand-fixture'
 
 // Hold each hand shape over a board point long enough to count as stable.
 function board(page: Page) {
@@ -32,7 +32,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   const hand = board(page)
   const status = page.getByRole('status')
   const guide = page.getByText(/một tay vào giữa/i)
-  await button(page, 'Chơi ngay').click()
+  await choose(page, 'Bữa tiệc thỏ con')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await enableHere(page)
   await expect(guide).toBeVisible()
@@ -74,6 +74,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   }
   await expect(button(page, 'Chơi tiếp')).toBeVisible()
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
@@ -110,8 +111,8 @@ test('denied or busy camera explains the cause and returns to ordinary play', as
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Camera', name) }
   }, name)
   await page.goto('./')
-  // The camera starts only inside a game or the toy box, after the consent dialog.
-  await button(page, 'Chơi ngay').click()
+  // The camera starts only inside a game or on the map, after the consent dialog.
+  await choose(page, 'Bữa tiệc thỏ con')
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await (await consent(page)).click()
@@ -128,7 +129,7 @@ test('denied or busy camera explains the cause and returns to ordinary play', as
 
 async function startGuidedRound(page: Page) {
   await prepare(page)
-  await button(page, 'Chơi ngay').click()
+  await choose(page, 'Bữa tiệc thỏ con')
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
@@ -158,6 +159,10 @@ test('leaving after a lost hand or during a paused hint skips assessment', async
   }
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  // Thoát comes back to the map with the camera off; the parent corner is one step further.
+  await expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
+  await expect(button(page, 'Bật camera')).toBeVisible()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
@@ -178,6 +183,7 @@ test('stopping camera tracking with empty hands skips assessment', async ({ page
   }
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
@@ -187,6 +193,7 @@ test('losing a tracked hand before the first grab skips assessment', async ({ pa
   await point(page, 'html', 0.5, 0.5, 0)
   await expect(page.getByText(/một tay vào giữa/i)).toBeVisible()
   await button(page, 'Thoát').click()
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
@@ -197,6 +204,7 @@ test('intentional exit while still tracking records an unfinished round', async 
   await expect(status).toContainText('Đang cầm')
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
 })
@@ -209,7 +217,7 @@ test('a stalled or failed detector releases the camera', async ({ page, hasTouch
       ? 'export const createDetector = async () => ({ detect: () => new Promise(() => {}), close() {} })'
       : 'export const createDetector = async () => { throw new Error("Model missing") }',
   }))
-  await button(page, 'Hộp đồ chơi').click()
+  await button(page, 'Chơi ngay').click()
   await (await consent(page)).click()
   await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Chưa nhận được hình' : 'Không dùng được camera')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
@@ -265,8 +273,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
       body: 'export const createDetector = () => window.stall ? new Promise(() => {})'
         + ' : Promise.resolve({ detect: () => window.palms ?? [], close() {} })',
     }))
-    // The toy box lets a family turn the camera on before choosing a toy.
-    await button(page, 'Hộp đồ chơi').click()
+    // The map lets a family turn the camera on before choosing a game.
+    await button(page, 'Chơi ngay').click()
     await page.clock.install()
     const html = page.locator('html')
     const preparing = page.getByText(/chuẩn bị nhận diện tay… Có thể mất đến 2 phút/i)
@@ -310,7 +318,7 @@ test('a pending permission waits two minutes and a stalled video only 30 seconds
       Object.assign(window, { grant: () => grant(real.call(devices, constraints)) })
     })
   })
-  await button(page, 'Hộp đồ chơi').click()
+  await button(page, 'Chơi ngay').click()
   await page.clock.install()
   const alert = page.getByRole('alert')
   await (await consent(page)).click()

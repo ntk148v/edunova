@@ -10,12 +10,13 @@ test('cold boot and privacy across all five games', async ({ page, baseURL }) =>
   }
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const click = (name: string) => button(name).click()
+  const map = () => expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
   await page.goto('./?toybox')
   await click('Chơi ngay')
+  await click('Bữa tiệc thỏ con')
   await expect(page.getByRole('status')).toContainText('Giỏ còn 1 củ', { timeout: 15000 })
   await click('Thoát')
-  await click('Đóng gợi ý')
-  await click('Hộp đồ chơi')
+  await map()
   for (const [game, prompt] of [
     ['Cây cầu sắc màu', 'lát tiếp cây cầu'],
     ['Dàn nhạc tí hon', 'gõ lại theo thứ tự'],
@@ -24,8 +25,7 @@ test('cold boot and privacy across all five games', async ({ page, baseURL }) =>
     await click('Thử thách')
     await expect(page.getByRole('heading', { level: 1 })).toContainText(prompt)
     await click('Thoát')
-    await click('Đóng gợi ý')
-    await click('Hộp đồ chơi')
+    await map()
   }
   await click('Bong bóng sắc màu')
   await click('Thử thách')
@@ -42,8 +42,7 @@ test('cold boot and privacy across all five games', async ({ page, baseURL }) =>
   await start()
   await click('Thoát')
   await stopped()
-  await click('Đóng gợi ý')
-  await click('Hộp đồ chơi')
+  await map()
   await click('Ngôi nhà hình khối')
   await click('Thử thách')
   await expect(page.getByRole('status')).toContainText('hình tròn')
