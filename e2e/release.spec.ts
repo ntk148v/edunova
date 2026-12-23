@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { monitorBuild } from './static-fixture'
 
-test('cold boot and privacy across all three games', async ({ page, baseURL }) => {
+test('cold boot and privacy across all five games', async ({ page, baseURL }) => {
   test.skip(!process.env.PREVIEW_BASE, 'Requires a static build')
   test.setTimeout(85_000)
   const { failures, urls } = await monitorBuild(page, baseURL!)
@@ -16,6 +16,17 @@ test('cold boot and privacy across all three games', async ({ page, baseURL }) =
   await click('Thoát')
   await click('Đóng gợi ý')
   await click('Hộp đồ chơi')
+  for (const [game, prompt] of [
+    ['Cây cầu sắc màu', 'lát tiếp cây cầu'],
+    ['Dàn nhạc tí hon', 'gõ lại theo thứ tự'],
+  ] as const) {
+    await click(game)
+    await click('Thử thách')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(prompt)
+    await click('Thoát')
+    await click('Đóng gợi ý')
+    await click('Hộp đồ chơi')
+  }
   await click('Bong bóng sắc màu')
   await click('Thử thách')
   await expect(page.getByRole('status')).toContainText('Còn 3 quả')

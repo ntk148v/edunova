@@ -1,7 +1,7 @@
 /**
  * A pointing finger pops after this many frames and milliseconds on the same
  * target without interruption and within `STILL` of where the run began, so a
- * finger passing over a bubble leaves it whole, also when it passes slowly.
+ * sweep beyond that distance restarts the timer. Very slow passes can still fire.
  */
 export const POINT_SAMPLES = 2
 export const POINT_MS = 120
