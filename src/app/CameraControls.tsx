@@ -48,6 +48,60 @@ export function classify(error: unknown): Failure {
   return 'other'
 }
 
+const openHand = 'M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z'
+const fist = (
+  <>
+    <path d="M14 30q0-8 8-8h24q8 0 8 8v10c0 16-12 20-22 20S14 54 14 42Z" />
+    <path d="M23 22v12M32 22v12M41 22v12M14 36q-8-1-6-9 2-5 10-3" />
+  </>
+)
+const pointer = 'M18 6a4 4 0 0 1 8 0v12h8a5 5 0 0 1 5 5v6c0 5-4 9-9 9h-8c-6 0-10-4-10-10v-7a3 3 0 0 1 6 0v3Z'
+
+// Same shapes as the live hand cursor, so a child meets them again during play.
+function Hand({ closed, x = 0, y = 0 }: { closed?: boolean, x?: number, y?: number }) {
+  return (
+    <svg className={closed ? 'demo-fist' : 'demo-open'} x={10 + x} y={4 + y} width="40" height="40" viewBox="0 0 64 64">
+      {closed ? fist : <path d={openHand} />}
+    </svg>
+  )
+}
+function Carrot({ x = 0, y = 0 }: { x?: number, y?: number }) {
+  return (
+    <g className="demo-carrot" transform={`translate(${x} ${y})`}>
+      <path className="demo-leaf" d="M30 46q-8-4-8-10 6 1 8 6 2-5 8-6 0 6-8 10Z" />
+      <path d="M22 47q8-4 16 0l-7 26q-1 2-2 0Z" />
+    </g>
+  )
+}
+
+// A wordless picture of both hand moves. Motion runs only without a reduced-motion preference.
+function GestureDemo() {
+  return (
+    <div className="gesture-demo" aria-hidden="true">
+      <svg viewBox="0 -8 160 88">
+        <ellipse className="demo-plate" cx="130" cy="72" rx="26" ry="6" />
+        <g className="demo-move">
+          <g className="demo-carry"><Carrot /></g>
+          <g className="demo-carry"><g className="demo-hand"><Hand /><Hand closed /></g></g>
+        </g>
+        <g className="demo-still">
+          <Carrot /><Hand y={-10} />
+          <path className="demo-path" d="M44 16q34-16 68 0m-9-7 9 7-11 2" />
+          <Carrot x={50} /><Hand closed x={50} />
+          <Carrot x={100} y={-4} /><Hand x={100} y={-12} />
+        </g>
+      </svg>
+      <svg viewBox="0 0 80 80">
+        <circle className="demo-ripple" cx="40" cy="28" r="18" />
+        <circle className="demo-bubble" cx="40" cy="28" r="16" />
+        <g className="demo-tap">
+          <svg className="demo-point" x="23" y="28" width="34" height="31" viewBox="0 0 44 40"><path d={pointer} /></svg>
+        </g>
+      </svg>
+    </div>
+  )
+}
+
 export function useCamera(introduction: string) {
   const intro = useRef(introduction)
   useEffect(() => { intro.current = introduction }, [introduction])
@@ -207,6 +261,7 @@ export function useCamera(introduction: string) {
           ref={element => { element?.showModal() }} onCancel={stop}>
           {nova}
           <h2 id="camera-title">Chơi bằng một tay</h2>
+          <GestureDemo />
           <p>Đưa một tay vào giữa màn hình để bắt đầu.</p>
           <ul>
             <li><strong>Cầm và thả:</strong> xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</li>
@@ -224,9 +279,10 @@ export function useCamera(introduction: string) {
       {(phase === 'seeking' || phase === 'paused') && (
         <div className="camera-guide">
           <svg viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z" />
+            <path d={openHand} />
           </svg>
           {nova}
+          <GestureDemo />
           <p>Đưa một tay vào giữa và giữ yên nhé!<br />Rồi nắm tay để cầm, xòe tay để thả.</p>
         </div>
       )}
@@ -249,15 +305,12 @@ export function useCamera(introduction: string) {
       )}
       {active && <div ref={cursor} className="hand-cursor" hidden role="progressbar" aria-label="Giữ tay để chọn">
         <svg className="hand-open" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z" />
+          <path d={openHand} />
         </svg>
-        <svg className="hand-closed" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M14 30q0-8 8-8h24q8 0 8 8v10c0 16-12 20-22 20S14 54 14 42Z" />
-          <path d="M23 22v12M32 22v12M41 22v12M14 36q-8-1-6-9 2-5 10-3" />
-        </svg>
+        <svg className="hand-closed" viewBox="0 0 64 64" aria-hidden="true">{fist}</svg>
         {/* The fingertip touches the top center, where the aim dot sits. */}
         <svg className="hand-point" viewBox="0 0 44 40" aria-hidden="true">
-          <path d="M18 6a4 4 0 0 1 8 0v12h8a5 5 0 0 1 5 5v6c0 5-4 9-9 9h-8c-6 0-10-4-10-10v-7a3 3 0 0 1 6 0v3Z" />
+          <path d={pointer} />
         </svg>
       </div>}
     </>

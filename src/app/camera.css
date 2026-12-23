@@ -67,7 +67,7 @@
   box-shadow: 0 0 0 100vmax color-mix(in oklch, var(--color-ink) 36%, transparent);
 }
 
-.camera-guide svg {
+.camera-guide > svg {
   width: 62%;
   fill: var(--color-paper);
   stroke: var(--color-crust);
@@ -145,8 +145,78 @@
   font-weight: 600;
 }
 
+/* Wordless hand moves: grab and carry, then fingertip tap. Both show at once, so nobody waits. */
+.gesture-demo {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.gesture-demo > svg {
+  height: 4.6rem;
+  padding: 0.2rem;
+  background: var(--color-paper);
+  border: 0.2rem solid var(--color-crust);
+  border-radius: 1.2rem;
+  box-shadow: 0 0.2rem var(--color-crust);
+  overflow: hidden;
+}
+.gesture-demo svg svg { overflow: visible; }
+.gesture-demo .demo-open, .gesture-demo .demo-fist, .gesture-demo .demo-point {
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gesture-demo .demo-fist { fill: var(--color-carrot); }
+.gesture-demo .demo-carrot { fill: var(--color-toffee); stroke: var(--color-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.gesture-demo .demo-leaf { fill: var(--color-accent); }
+.demo-plate { fill: var(--color-crust); stroke: var(--color-toffee); stroke-width: 1.5; }
+.demo-path { fill: none; stroke: var(--color-ink); stroke-width: 2.5; stroke-dasharray: 3 5; stroke-linecap: round; stroke-linejoin: round; }
+.demo-bubble { fill: color-mix(in oklch, var(--color-accent) 22%, var(--color-light)); stroke: var(--color-accent); stroke-width: 2.5; }
+.demo-ripple { fill: none; stroke: var(--color-gold); stroke-width: 3; stroke-dasharray: 4 4; }
+.demo-bubble, .demo-ripple { transform-box: fill-box; transform-origin: center; }
+
+/* Reduced motion and the default: a still three-step picture and a finger already on the bubble. */
+.demo-move { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-still { display: none; }
+  .demo-move { display: inline; animation: demo-fade 4.8s infinite; }
+  .demo-carry { animation: demo-carry 4.8s ease-in-out infinite; }
+  .demo-hand { animation: demo-lift 4.8s ease-in-out infinite; }
+  .demo-hand .demo-open { animation: demo-open 4.8s step-end infinite; }
+  .demo-hand .demo-fist { animation: demo-grip 4.8s step-end infinite; }
+  .demo-tap { animation: demo-tap 3s ease-in-out infinite; }
+  .demo-bubble { animation: demo-pop 3s infinite; }
+  .demo-ripple { stroke-dasharray: none; animation: demo-ripple 3s ease-out infinite; }
+}
+@keyframes demo-fade { 0%, 100% { opacity: 0; } 6%, 90% { opacity: 1; } }
+@keyframes demo-carry { 0%, 30% { transform: none; } 62%, 100% { transform: translate(100px, -4px); } }
+@keyframes demo-lift { 0% { transform: translateY(-12px); } 18%, 70% { transform: none; } 88%, 100% { transform: translateY(-12px); } }
+/* The hand is open from 0% to 25%, a fist from 25% to 67%, then open again. */
+@keyframes demo-open { 0% { opacity: 1; } 25% { opacity: 0; } 67%, 100% { opacity: 1; } }
+@keyframes demo-grip { 0% { opacity: 0; } 25% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes demo-tap { 0%, 100% { transform: translateY(28px); opacity: 0; } 12% { opacity: 1; } 40%, 58% { transform: none; opacity: 1; } 82% { transform: translateY(28px); opacity: 0; } }
+@keyframes demo-pop { 0%, 40% { transform: none; opacity: 1; } 48% { transform: scale(1.2); opacity: 0; } 85% { transform: scale(0.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes demo-ripple { 0%, 40% { transform: scale(0.8); opacity: 0; } 44% { opacity: 1; } 72%, 100% { transform: scale(1.7); opacity: 0; } }
+
+.camera-permission .gesture-demo { margin: 0.2rem 0 0.6rem; gap: 0.5rem; }
+/* Above the center target, never over it. Short screens keep only the target and the words. */
+.camera-guide .gesture-demo {
+  position: absolute;
+  bottom: 112%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+}
+
+@media (max-height: 30rem) {
+  .camera-permission .gesture-demo > svg { height: 3.4rem; }
+}
 @media (max-height: 24rem) {
   .camera-guide p { top: auto; bottom: 108%; font-size: 0.875rem; }
+  .camera-guide .gesture-demo { display: none; }
 }
 
 /* Adult-only technical readout. Hand hit tests must pass through it. */
