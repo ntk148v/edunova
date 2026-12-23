@@ -93,9 +93,9 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Dãy hình mẫu chỉ thứ tự chọc bóng từ trái sang phải.',
   },
   'bubbles.again': {
-    text: 'Mình nhìn lại mẫu rồi thử nhé!',
+    text: 'Mình nhìn lại rồi thử nhé!',
     file: 'audio/vi/bubbles/again.wav',
-    visualHint: 'Mẫu vẫn hiện để bé thử lại.',
+    visualHint: 'Các dấu đếm hoặc hình mẫu vẫn hiện để bé thử lại.',
   },
   'bubbles.win': {
     text: 'Giỏi quá, con làm đúng rồi!',
@@ -128,14 +128,19 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Ô vuông trên ngôi nhà chỉ khối cần tìm.',
   },
   'house.triangle': {
-    text: 'Con tìm miếng hình tam giác cho ô cửa nhé!',
+    text: 'Con ghép miếng hình tam giác lên mái nhà nhé!',
     file: 'audio/vi/house/triangle.wav',
-    visualHint: 'Ô tam giác trên ngôi nhà chỉ khối cần tìm.',
+    visualHint: 'Ô tam giác sáng trên mái ngôi nhà.',
   },
   'house.order': {
     text: 'Con ghép từng khối theo thứ tự hình mẫu nhé!',
     file: 'audio/vi/house/order.wav',
     visualHint: 'Dãy hình mẫu cho biết khối nào đến lượt vào cửa.',
+  },
+  'house.again': {
+    text: 'Con nhìn lại hình đang sáng nhé!',
+    file: 'audio/vi/house/again.wav',
+    visualHint: 'Ô đang sáng giúp bé biết nơi đặt khối tiếp theo.',
   },
   'house.win': {
     text: 'Các khối vừa khít rồi!',
