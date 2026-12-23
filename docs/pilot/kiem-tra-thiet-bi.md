@@ -10,7 +10,7 @@ Người lớn chạy thử EduNova trên thiết bị dự kiến sử dụng. 
 
 ## Chuột và cảm ứng
 
-- [ ] Chọn **Chơi ngay**. Không có yêu cầu quyền camera. Thử kéo một củ vào đĩa, đưa về giỏ, rồi chạm củ và chạm đĩa để đặt lại.
+- [ ] Chọn **Chơi ngay**, sau đó chọn **Bữa tiệc thỏ con** trong hộp. Không có yêu cầu quyền camera. Thử kéo một củ vào đĩa, đưa về giỏ, rồi chạm củ và chạm đĩa để đặt lại.
 - [ ] Chọn Nova, xem mẫu khi tắt tiếng. Rung chuông khi còn thiếu, chỉnh lại rồi rung lần nữa. Trò chơi chờ người chơi chọn lượt kế tiếp.
 - [ ] Thử cả hai bố cục trong **Phụ huynh**. Xoay màn hình khi đang kéo. Kiểm tra củ đã đặt vẫn ở đúng đĩa và các nút đều bấm được.
 
@@ -19,7 +19,7 @@ Người lớn chạy thử EduNova trên thiết bị dự kiến sử dụng. 
 Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiểm tra cả khi ngồi gần và ngồi xa.
 
 - [ ] Từ chối quyền camera một lần. Kiểm tra vẫn chơi được bằng chuột. Cho phép lại từ cài đặt trình duyệt khi thử tiếp.
-- [ ] Chọn **Chơi ngay**, rồi **Bật camera** và xác nhận. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy.
+- [ ] Chọn **Chơi ngay**, vào **Bữa tiệc thỏ con** rồi **Bật camera** và xác nhận. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy.
 - [ ] Xòe tay trên củ cà rốt, nắm để cầm, giữ nắm và di chuyển đến đĩa rồi xòe để thả. Thử mở tay ngoài đĩa và giỏ. Củ phải trở về chỗ cũ. Giữ trên chuông rồi trên **Chơi tiếp** để sang lượt mới.
 - [ ] Che tay thoáng qua trên đường tới củ rồi đưa tay trở lại gần chỗ cũ. Thử lại khi đang cầm, vẫn giữ nắm. Kiểm tra không phải về giữa, không tự cầm hay thả củ. Nếu tay đã xòe khi xuất hiện lại, củ phải về chỗ cũ.
 - [ ] Xòe tay trên củ hơn một giây. Củ chỉ sáng lên. Nắm tay và giữ trên đĩa hơn một giây. Củ chỉ rơi xuống đĩa khi xòe tay.
@@ -35,7 +35,10 @@ Dùng localhost hoặc HTTPS. Đặt máy ở vị trí dự kiến chơi, kiể
 
 ## Hộp đồ chơi
 
-Chọn **Hộp đồ chơi** từ trang chính. Kiểm tra cả bốn trò mở được ngay. Dùng `?pilot` riêng cho buổi quan sát T9.
+Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan sát T9, nút này vào thẳng **Bữa tiệc thỏ con**.
+
+- [ ] Thử lần lượt cả năm trò. Mỗi lần nhấn **Thoát**, kiểm tra bản đồ hiện ngay và bé có thể chọn trò tiếp theo. Nhấn **Quay lại** trên bản đồ để về trang chính.
+- [ ] Bật camera ở bản đồ. Giữ tay ở giữa để bắt đầu, kiểm tra trò không tự mở. Chọn **Bữa tiệc thỏ con** bằng tay. Hoàn thành một lượt có hướng dẫn, thoát và kiểm tra đèn camera tắt và sao hiện ở trò vừa chơi.
 
 - [ ] Trong **Bong bóng sắc màu**, xòe tay trên một quả rồi chỉ ngón trỏ vào quả đó. Chỉ đầu ngón trỏ làm vỡ bóng. Giữ nguyên ngón tay khi bóng hiện lại, kiểm tra bóng không tự vỡ.
 - [ ] Chọn **Thử thách**. Thử rung chuông khi mới làm vỡ một quả, khi đủ hai quả và khi quá hai quả.
@@ -45,7 +48,7 @@ Chọn **Hộp đồ chơi** từ trang chính. Kiểm tra cả bốn trò mở 
 - [ ] Trong **Cây cầu sắc màu**, chọn miếng theo hình, thử cả kéo thả và nắm thả. Thử sai rồi sửa lại theo gợi ý. Thử lại khi tắt tiếng.
 - [ ] Trong **Dàn nhạc tí hon**, nghe ba tiếng trống rồi gõ lại mẫu. Thử chạm, chỉ ngón trỏ, xem mẫu lần nữa và tắt tiếng. Khi im lặng vẫn nhìn được thứ tự trống sáng.
 - [ ] Ở hai trò mới, tự hoàn thành thử thách rồi chọn **Chơi lại**. Mẫu khó hơn. Thử lại sau khi cần giúp đỡ, kiểm tra mẫu dễ hơn ở lượt kế nếu chưa ở mức đầu.
-- [ ] Hoàn thành một thử thách rồi thoát và mở bản đồ. Một ngôi sao mở **Bầu trời đêm**. Chạm từng đom đóm, chọn **Trời sáng**. Chơi lại cùng trò không nhân đôi sao.
+- [ ] Hoàn thành một thử thách rồi thoát về bản đồ. Một ngôi sao mở **Bầu trời đêm**. Chạm từng đom đóm, chọn **Trời sáng**. Chơi lại cùng trò không nhân đôi sao.
 - [ ] Kiểm tra sao sau khi tải lại trang. Lượt bị gián đoạn và chơi tự do không thêm sao. Thử xóa tiến trình trong một hồ sơ trình duyệt dành riêng cho người lớn.
 
 ## Lời hướng dẫn

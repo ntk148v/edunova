@@ -32,13 +32,13 @@ e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c  public/vision/
 
 Ảnh chụp bốn trò ở chế độ chơi tự do trên Chrome với khung trình duyệt 1280 × 800 và chế độ giảm chuyển động.
 
-Tranh ý tưởng [Nova Valley](concepts/edunova-valley-v01.png), ba tệp PNG và hai tranh WebP trong `public/art/` được tạo bằng ImageGen cho EduNova. Hai tranh mới lấy cảnh picnic và thung lũng làm mẫu, sau đó mã hóa WebP bằng cwebp ở chất lượng 92 để giảm dung lượng, giữ nguyên kích thước. Các biểu tượng trên bản đồ vẫn dùng bốn SVG trong `public/art/common/`.
+Tranh ý tưởng [Nova Valley](concepts/edunova-valley-v01.png), ba tệp PNG và hai tranh WebP trong `public/art/` được tạo bằng ImageGen cho EduNova. Hai tranh mới lấy cảnh picnic và thung lũng làm mẫu, sau đó mã hóa WebP bằng cwebp ở chất lượng 92 để giảm dung lượng, giữ nguyên kích thước. Bản đồ dùng lại các hình trong hai tệp `sheet.png` và `playthings.webp` để bé nhận ra đồ chơi trước khi vào trò.
 
 | Tệp trong `public/art/` | Phạm vi sử dụng |
 | --- | --- |
 | `common/valley.png` và `common/bong.png` | Nền thung lũng và Bông trên trang chính. Các trò ngoài Cây cầu sắc màu cũng dùng nền thung lũng trong khung chơi. |
 | `picnic/sheet.png` | Ba thỏ, Nova, cà rốt, chuông, đĩa, giỏ và khăn ca rô. Cả năm trò dùng lại khăn trong tranh gốc. |
-| `common/playthings.webp` | Sáu hình trên nền trong suốt 1536 × 1024. Hàng trên có trống Trâu, Ếch và Gà. Hàng dưới có nhà, vịt và lọ bong bóng. Chỉ các trò trong hộp tải tệp này. |
+| `common/playthings.webp` | Sáu hình trên nền trong suốt 1536 × 1024. Hàng trên có trống Trâu, Ếch và Gà. Hàng dưới có nhà, vịt và lọ bong bóng. Bản đồ và bốn trò ngoài Bữa tiệc thỏ con dùng tệp này. |
 | `bridge/stream.webp` | Nền 1619 × 971 cho trò cầu. Cảnh đặt tranh tại (0, −52), hiển thị 1200 × 784 để mặt cầu khớp với các ô lát ở y = 330. |
 
 Khi thay tranh, đối chiếu các vùng cắt trong `src/games/art.ts`. Hãy kiểm tra hình, bóng đổ và vùng chạm ở cả chế độ thường và gia đình. Phaser vẽ bong bóng, các khối hình, ô và miếng gỗ trên cầu, cùng hiệu ứng tương tác. Bông và lọ dung dịch bên chuông chỉ là minh họa.

@@ -1,31 +1,32 @@
 # EduNova
 
-**Bữa tiệc thỏ con** là trò chơi thử nghiệm tiếng Việt cho trẻ 3–5 tuổi và gia đình. Bé chia cà rốt cho từng bạn, đổi ý nếu cần và rung chuông mời ăn. Nova có thể làm mẫu. Phụ huynh có thể xem kết quả gần nhất và thử lại với đồ vật thật.
+EduNova có năm trò chơi tiếng Việt cho trẻ 3–5 tuổi và gia đình. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
 
-![Bông và Nova trong bản phác thảo màn hình mở đầu](docs/concepts/edunova-welcome.png)
+## Hộp đồ chơi
 
-## Năm trò chơi
+![Bản đồ năm trò trong Hộp đồ chơi](docs/concepts/edunova-journey.jpg)
 
-![Bản đồ bốn trò trong Hộp đồ chơi](docs/concepts/edunova-journey.jpg)
+[Xem bố cục trên điện thoại dọc](docs/concepts/edunova-journey-mobile.jpg)
 
-Từ trang chính, chọn **Chơi ngay** để vào **Bữa tiệc thỏ con**. Chọn **Hộp đồ chơi** để đến bản đồ. Cả bốn trò trên bản đồ đều mở ở chế độ chơi tự do. Chọn **Thử thách** để nhận nhiệm vụ.
+Chọn **Chơi ngay** hoặc chạm vào Bông để mở **Hộp đồ chơi**. Bé có thể chọn bất kỳ trò nào. Nhấn **Thoát** trong trò để chọn trò khác ngay trên bản đồ. Từ bản đồ, nhấn **Quay lại** để về trang chính.
 
 | Trò | Cách chơi | Hoạt động ngoài màn hình |
 |---|---|---|
+| Bữa tiệc thỏ con | Chia cà rốt vào đĩa rồi rung chuông. Chọn Nova để xem mẫu. | Phát khăn cho từng bạn thú bông |
 | Bong bóng sắc màu | Làm vỡ hai quả rồi rung chuông. Nếu làm vỡ quá hai, rung chuông để thử lại. | Vỗ tay hai lần rồi đổi lượt |
 | Ngôi nhà hình khối | Xếp các khối tùy ý. Trong thử thách, chọn khối tròn cho ô cửa, kể cả khi khối vuông có cùng màu. | Tìm một vật tròn trong phòng |
 | Cây cầu sắc màu | Quan sát thứ tự hình trên cầu, đưa miếng gỗ vào ô trống để nối tiếp mẫu. | Xếp thìa và cốc xen kẽ, đoán vật kế tiếp |
 | Dàn nhạc tí hon | Nghe và nhìn ba chiếc trống sáng lên, gõ lại theo đúng thứ tự. | Gõ nhịp lên bàn cho nhau bắt chước |
 
-Mỗi trò trong hộp tặng một ngôi sao khi bé hoàn thành thử thách, kể cả khi có gợi ý. Sao đầu tiên mở **Bầu trời đêm**. Chạm vào ba chú đom đóm để nghe ba âm khác nhau. Chọn **Trời sáng** để trở lại. Chơi lại cùng trò vẫn giữ một sao. Chơi tự do và lượt gián đoạn không ghi kết quả.
+Trong **Bữa tiệc thỏ con**, chọn **Chơi tiếp** sau lượt làm quen rồi hoàn thành một lượt chia cà rốt có hướng dẫn để nhận sao. Trong bốn trò còn lại, chọn **Thử thách** sau khi chơi tự do. Mỗi trò tặng tối đa một sao, kể cả khi bé dùng gợi ý. Sao đầu tiên mở **Bầu trời đêm**. Chạm vào ba chú đom đóm để nghe ba âm khác nhau. Chọn **Trời sáng** để trở lại. Chơi lại cùng trò vẫn giữ một sao. Chơi tự do và lượt gián đoạn không ghi kết quả.
 
-Ở hai trò mới, chọn **Chơi lại** sau khi tự hoàn thành để thử mẫu khó hơn. Nếu cần gợi ý, lượt sau có mẫu đơn giản hơn khi có thể. Độ khó thay đổi trong lần vào trò hiện tại.
+Trong **Cây cầu sắc màu** và **Dàn nhạc tí hon**, chọn **Chơi lại** sau khi tự hoàn thành để thử mẫu khó hơn. Nếu cần gợi ý, lượt sau có mẫu đơn giản hơn khi có thể. Độ khó thay đổi trong lần vào trò hiện tại.
 
-Dùng **Thoát** để quay về với Bông và xem gợi ý cho gia đình. Thêm `?pilot` vào đường dẫn để chỉ hiện trò của Bông trong buổi quan sát T9. Hai đường dẫn dùng chung cài đặt và tiến trình trên cùng trình duyệt.
+Riêng trong buổi quan sát T9, thêm `?pilot` vào đường dẫn. **Chơi ngay** sẽ mở thẳng **Bữa tiệc thỏ con** và **Thoát** sẽ về trang chính kèm gợi ý gia đình. Hai đường dẫn dùng chung cài đặt và tiến trình trên cùng trình duyệt.
 
 ## Chơi tại nhà
 
-1. Chọn **Chơi ngay** để dùng chuột hoặc cảm ứng. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
+1. Chọn **Chơi ngay**, sau đó chọn **Bữa tiệc thỏ con**. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
 2. Để dùng webcam trên laptop, vào trò rồi chọn **Bật camera**. Cũng có thể bật camera trong **Hộp đồ chơi** để chọn trò bằng tay. Người lớn đọc giải thích và xác nhận. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy.
 3. Xòe tay và đưa con trỏ lên củ cà rốt. Khi củ sáng lên, nắm tay để cầm, giữ nắm khi di chuyển tới đĩa rồi xòe tay để thả. Cầm khối gỗ và miếng lát cầu theo cách tương tự.
 4. Trong **Bong bóng sắc màu**, duỗi ngón trỏ, co các ngón còn lại và dừng đầu ngón tay trên quả muốn chọc. Gõ trống trong **Dàn nhạc tí hon** cũng dùng ngón trỏ. Xòe tay khi đi ngang qua quả muốn bỏ qua. Đưa ngón tay ra xa rồi quay lại để chọc quả mới ở cùng chỗ.
