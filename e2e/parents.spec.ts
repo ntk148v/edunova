@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
-async function startPair(page: Page) {
-  await page.goto('./')
+/** Reach the two-friend round: level 1 from free play, or after the forced demo in ?pilot. */
+async function startPair(page: Page, pilot = false) {
+  await page.goto(pilot ? './?pilot' : './')
   await button(page, 'Chơi ngay').click()
-  await button(page, 'Bữa tiệc thỏ con').click()
+  if (!pilot) await button(page, 'Bữa tiệc thỏ con').click()
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   const canvas = page.locator('canvas')
@@ -13,12 +14,25 @@ async function startPair(page: Page) {
     const rect = (await canvas.boundingBox())!
     await canvas.click({ position: { x: x * rect.width / 1200, y: y * rect.height / 720 } })
   }
-  await pick(132, 565)
-  await pick(600, 533)
-  await pick(1068, 610)
-  await button(page, 'Chơi tiếp').click()
+  if (pilot) {
+    await pick(132, 565)
+    await pick(600, 533)
+    await pick(1068, 610)
+    await button(page, 'Chơi tiếp').click()
+  } else {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Con mời Bông ăn cà rốt nhé!')
+    await button(page, 'Thử thách').click()
+  }
   await expect(status).toContainText('Giỏ còn 2 củ')
   return pick
+}
+
+async function servePair(pick: (x: number, y: number) => Promise<void>) {
+  for (const x of [360, 840]) {
+    await pick(132, 565)
+    await pick(x, 533)
+  }
+  await pick(1068, 610)
 }
 
 test('one hint counts as assistance through exit, reload and cancelled reset', async ({ page }) => {
@@ -26,12 +40,8 @@ test('one hint counts as assistance through exit, reload and cancelled reset', a
   await pick(190, 165)
   await expect(page.getByRole('status')).toContainText('Nova')
   await expect(page.getByRole('status')).toContainText('Giỏ còn 2 củ')
-  for (const x of [360, 840]) {
-    await pick(132, 565)
-    await pick(x, 533)
-  }
-  await pick(1068, 610)
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await servePair(pick)
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   // A helped round still earns the picnic star. The tip waits in the parent corner, not on the map.
   await button(page, 'Thoát').click()
   await expect(page.locator('canvas')).toHaveCount(0)
@@ -53,23 +63,37 @@ test('one hint counts as assistance through exit, reload and cancelled reset', a
   expect(await page.evaluate(() => localStorage.getItem('other'))).toBe('keep')
 })
 
-test('stopping a guided task keeps earlier results and excludes the demo', async ({ page }) => {
+test('leaving a level midway records nothing and keeps the finished level', async ({ page }) => {
   const pick = await startPair(page)
-  await button(page, 'Nghe lại').click()
-  for (const x of [360, 840]) {
-    await pick(132, 565)
-    await pick(x, 533)
-  }
-  await pick(1068, 610)
-  await button(page, 'Chơi tiếp').click()
-  await expect(page.getByRole('status')).toContainText('Giỏ còn 4 củ')
+  await servePair(pick)
+  await button(page, 'Màn tiếp').click()
+  await expect(page.getByRole('status')).toContainText('Giỏ còn 3 củ')
+  await pick(132, 565)
+  await pick(600, 576)
   await button(page, 'Thoát').click()
   await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
+  await expect(page.locator('.parents dl > div')).toHaveCount(7)
+  await expect(page.getByText('Tự làm')).toHaveCount(1)
+  await expect(page.getByText('Chưa hoàn thành')).toHaveCount(0)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(6)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1')!).results))
+    .toEqual([{ game: 'picnic', task: 'pair', skill: 'one-to-one', outcome: 'independent' }])
+})
+
+test('?pilot: stopping a guided task keeps earlier results and excludes the demo', async ({ page }) => {
+  const pick = await startPair(page, true)
+  await button(page, 'Nghe lại').click()
+  await servePair(pick)
+  await button(page, 'Chơi tiếp').click()
+  await expect(page.getByRole('status')).toContainText('Giỏ còn 4 củ')
+  await button(page, 'Thoát').click()
+  await button(page, 'Đóng gợi ý').click()
+  await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Tự làm')).toHaveCount(1)
   await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
-  // The third picnic task and all four toys are unplayed.
-  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
+  // The pilot lists only its three picnic tasks; share is unplayed.
+  await expect(page.getByText('Chưa chơi')).toHaveCount(1)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1')!).results))
     .toEqual([
       { game: 'picnic', task: 'spare', skill: 'one-to-one', outcome: 'incomplete' },

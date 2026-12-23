@@ -113,16 +113,16 @@ test('play opens the map, a picnic success earns a star there, and the next game
     if (hasTouch) await canvas.tap({ position })
     else await canvas.click({ position })
   }
-  // The demo, then the pair round: one carrot to each plate and the bell.
-  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) await tap(x, y)
-  await button(page, 'Chơi tiếp').click()
+  // Free play first, then level 1: one carrot to each of two plates and the bell.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Con mời Bông ăn cà rốt nhé!')
+  await button(page, 'Thử thách').click()
   await expect(status).toContainText('Giỏ còn 2 củ')
   for (const x of [360, 840]) {
     await tap(132, 565)
     await tap(x, 533)
   }
   await tap(1068, 610)
-  await expect(button(page, 'Chơi tiếp')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   expect(await saved(page)).toEqual([{ game: 'picnic', task: 'pair', skill: 'one-to-one', outcome: 'independent' }])
 
   // Thoát returns straight to the map, with no tip in the way, and greets the new star.
@@ -158,6 +158,9 @@ test('?pilot plays the picnic directly and exits home with the family tip', asyn
   await button(page, 'Chơi ngay').click()
   await expect(page.getByRole('status')).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await expect(map(page)).toHaveCount(0)
+  // The pilot keeps its forced demo: no free play and no level choice.
+  await expect(button(page, 'Thử thách')).toHaveCount(0)
+  await expect(button(page, 'Chọn màn')).toHaveCount(0)
   await button(page, 'Thoát').click()
   await expect(page.getByText(/bốn chiếc khăn/)).toBeVisible()
   await button(page, 'Đóng gợi ý').click()
