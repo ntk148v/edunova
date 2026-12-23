@@ -12,6 +12,7 @@ export CI=1
 npm ci
 npx playwright install chromium
 npm test
+npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable --moduleResolution bundler --types node --skipLibCheck --strict --noUncheckedIndexedAccess e2e/*.ts
 npm run test:e2e
 for base in /edunova/ /; do
   npm run build -- --base="$base"
@@ -56,3 +57,19 @@ Lệnh này phải thất bại ở bước chờ nút **Tắt camera**. Chạy 
 - **Chưa kiểm tra.** Mạng chậm thật qua Tailscale, thiết bị của người dùng, webcam thật, tablet, Safari, HTTPS trên Pages và Vercel, giọng đọc. Đồng hồ giả và mạng bị chặn không thay cho thiết bị thật.
 
 Trước khi phát hành, hoàn thành [phiếu thiết bị](pilot/kiem-tra-thiet-bi.md) và [quyết định sản phẩm](pilot/tong-hop.md). Với mỗi lượt xác minh kỹ thuật, ghi phiên bản commit, URL, trình duyệt, phương thức nhập, trạng thái camera sau thoát, lỗi, bản sửa và kết quả thử lại. Không ghi dữ liệu nhận diện trẻ.
+
+### Bản năm trò ngày 23/12/2026
+
+Đã kiểm tra mã ứng dụng `d712587` từ `git archive` với Node 24, `npm ci` và `CI=1`. Các tệp nhận diện khớp 6/6 checksum, 182/182 kiểm thử đơn vị đạt và TypeScript qua cả hai lần dựng. Vite cảnh báo kích thước gói Phaser khoảng 1,19 MB trước nén, 318 KB gzip. Kiểm tra kiểu riêng cho Playwright đạt sau khi `f854849` khai báo kiểu bộ đôi tọa độ ở sáu chỗ. Không thay đổi giá trị khi chạy.
+
+| Môi trường Chromium | Đạt | Bỏ qua |
+| --- | ---: | ---: |
+| Dev, toàn bộ Playwright | 84 | 14 |
+| Bản tĩnh ở `/`, chạy lại | 35 | 15 |
+| Bản tĩnh ở `/edunova/` | 35 | 15 |
+
+Lần đầu ở `/` có 34 ca đạt, 15 bỏ qua và một ca hết thời gian sau 5 giây khi đợi nút **Tắt camera** trong `e2e/loading.spec.ts`. Khi đó giao diện đang chờ khung hình đầu tiên. Ca này đạt ngay khi chạy riêng với cùng giới hạn. Chạy lại cả bộ tĩnh trên bản dựng khớp từng tệp cũng đạt. Chưa xác định nguyên nhân. Nếu lặp lại, ghi trạng thái từng bước mở camera và tải máy lúc chạy. Các ca bỏ qua phụ thuộc bản dựng, thiết bị đầu vào hoặc bộ nhận diện giả chỉ có trên máy chủ phát triển.
+
+Đã kiểm tra bản đồ ngày và đêm trong Chrome ở 320×568, 360×800, 568×320, 844×390, 768×1024, 1024×768 và 1280×800. Đã kiểm tra hình mẫu cử chỉ, chế độ giảm chuyển động, thử thách cầu và trống. Hallmark không báo lỗi khi đọc bản dựng. Bước dựng ảnh của công cụ thiếu puppeteer-core, đã xem ảnh và kiểm tra vùng bấm bằng Playwright.
+
+Trên HTTPS riêng trong Tailscale, Chrome Linux với nguồn video giả đã mở hai thử thách mới, nghe lại lời mẫu trống, nạp MediaPipe khi được phép, xử lý hơn 15 khung hình và dừng luồng khi thoát. Không có yêu cầu ra ngoài nguồn trang. `?pilot` vẫn ẩn Hộp đồ chơi. Chưa xác minh trên thiết bị thật hoặc dịch vụ công khai.

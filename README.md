@@ -29,8 +29,9 @@ Dùng **Thoát** để quay về với Bông và xem gợi ý cho gia đình. Th
 2. Để dùng webcam trên laptop, vào trò rồi chọn **Bật camera**. Cũng có thể bật camera trong **Hộp đồ chơi** để chọn trò bằng tay. Người lớn đọc giải thích và xác nhận. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy.
 3. Xòe tay và đưa con trỏ lên củ cà rốt. Khi củ sáng lên, nắm tay để cầm, giữ nắm khi di chuyển tới đĩa rồi xòe tay để thả. Cầm khối gỗ và miếng lát cầu theo cách tương tự.
 4. Trong **Bong bóng sắc màu**, duỗi ngón trỏ, co các ngón còn lại và dừng đầu ngón tay trên quả muốn chọc. Gõ trống trong **Dàn nhạc tí hon** cũng dùng ngón trỏ. Xòe tay khi đi ngang qua quả muốn bỏ qua. Đưa ngón tay ra xa rồi quay lại để chọc quả mới ở cùng chỗ.
-5. Xòe tay và giữ con trỏ trên nút, Nova hoặc chuông đến khi vòng tròn đầy (650 ms). Sau mỗi lượt, bé tự chọn chơi tiếp, chơi lại hoặc thoát.
-6. Trong **Phụ huynh**, bật bố cục gia đình khi ngồi xa, chỉnh âm lượng hoặc xóa tiến trình. Trẻ dùng chung trình duyệt sẽ thấy chung kết quả. Kết quả là quan sát trong trò chơi, chưa đủ để đánh giá năng lực của trẻ.
+5. Trong thử thách gõ trống, chọn loa trong cảnh để xem lại mẫu. Nếu mất tay khi nghe mẫu đầu, căn lại tay rồi chỉ vào loa để bắt đầu lượt mới. Nút **Nghe lại** ở đầu trang chỉ phát lời hướng dẫn.
+6. Xòe tay và giữ con trỏ trên nút, Nova hoặc chuông đến khi vòng tròn đầy (650 ms). Sau mỗi lượt, bé tự chọn chơi tiếp, chơi lại hoặc thoát.
+7. Trong **Phụ huynh**, bật bố cục gia đình khi ngồi xa, chỉnh âm lượng hoặc xóa tiến trình. Trẻ dùng chung trình duyệt sẽ thấy chung kết quả. Kết quả là quan sát trong trò chơi, chưa đủ để đánh giá năng lực của trẻ.
 
 Nếu con trỏ mờ đi thoáng chốc, giữ tay gần vị trí vừa chơi. Nếu chưa cầm được, xòe tay trên củ cho đến khi củ sáng lên rồi nắm lại. Khi đang mang đồ vật, tiếp tục nắm tay. Nếu vòng tròn giữa màn hình xuất hiện lại, đưa một tay vào đó và giữ yên để tiếp tục.
 
