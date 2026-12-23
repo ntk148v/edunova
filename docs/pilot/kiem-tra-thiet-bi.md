@@ -38,7 +38,16 @@ Mở `?toybox` riêng với người lớn. Giữ buổi quan sát T9 ở trang 
 
 ## Lời hướng dẫn
 
-Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng. Mời giáo viên góp ý về câu chữ trước khi thu chính thức. Trong trò chơi, bấm **Nghe lại** giữa câu và thử tắt tiếng.
+Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng.
+
+Để nghe trên máy khác hoặc không có mạng, tạo một trang nghe thử từ thư mục gốc của dự án:
+
+```sh
+mkdir -p docs/pilot/private
+node scripts/listen.mjs > docs/pilot/private/nghe.html
+```
+
+Mở `nghe.html` bằng trình duyệt, không cần server. Trang chứa sẵn 20 tệp âm thanh, chia thành 11 câu của trò chính và 9 câu của Hộp đồ chơi. Trang không tự phát, mỗi lần chỉ phát một câu và không lưu gì. Thư mục `docs/pilot/private/` không được đưa vào git. Đánh dấu kết quả trên bản giấy theo bảng dưới. Mời giáo viên góp ý về câu chữ trước khi thu chính thức. Trong trò chơi, bấm **Nghe lại** giữa câu và thử tắt tiếng.
 
 | Đã nghe | Tệp | Lời dự kiến |
 |---|---|---|
