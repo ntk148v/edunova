@@ -76,7 +76,9 @@ export function Parents({ expanded, progress, settings, configure, reset, back }
           <div className="parents-columns">
             <section>
               <h2>{expanded ? 'Hoạt động của bé' : 'Bữa tiệc thỏ con'}</h2>
-              <p>Kết quả gần nhất của từng hoạt động trên thiết bị này. Cả nhà dùng chung một tiến trình trong trình duyệt.</p>
+              <p>{expanded
+                ? 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Khi bé dừng giữa lượt chơi lại, kết quả đã hoàn thành trước đó vẫn được giữ. Cả nhà dùng chung một tiến trình trong trình duyệt.'
+                : 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Cả nhà dùng chung một tiến trình trong trình duyệt.'}</p>
               <dl>
                 {[...activities.map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : [])].map(({ id, task, title, detail }) => {
                   const result = progress.latest(id, task)
