@@ -265,7 +265,7 @@ export function useCamera(introduction: string) {
           <p>Đưa một tay vào giữa màn hình để bắt đầu.</p>
           <ul>
             <li><strong>Cầm và thả:</strong> xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</li>
-            <li><strong>Bong bóng:</strong> giơ một ngón trỏ, chạm vào bong bóng để làm vỡ.</li>
+            <li><strong>Bong bóng và trống:</strong> chỉ ngón trỏ để chọc bong bóng hoặc gõ trống.</li>
             <li><strong>Chuông và nút:</strong> xòe tay, giữ yên đến khi vòng tròn đầy.</li>
           </ul>
           <p>EduNova chỉ xử lý hình ảnh trên thiết bị này. Không dùng micro, không lưu hay gửi hình ảnh và vị trí tay.</p>
