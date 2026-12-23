@@ -49,10 +49,11 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
   await hand(600, 533, 'open')
   await expect(status).toContainText('Đĩa 1 có 1 củ')
   await expect(status).not.toContainText('Đang cầm')
-  // Buttons and the bell keep the dwell.
-  await hand(1068, 610, 'open')
-  await expect(button(page, 'Chơi tiếp')).toBeVisible()
-  await point(page, '[data-hand=next]', 0.5, 0.5, 1, 'open')
+  // A hand can choose the first challenge directly, without completing a demo.
+  await point(page, '[data-hand=levels]')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await point(page, '[data-hand=level-1]')
+  await expect(page.locator('h1')).toContainText('Màn 1/6')
   await expect(status).toContainText('Giỏ còn 2 củ')
 
   // A one-frame loss on the way to a carrot keeps the turn.

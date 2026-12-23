@@ -42,9 +42,11 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   await expect(status).toContainText('Đang cầm')
   await drop(page, 600, 533)
   await expect(status).toContainText('Đĩa 1 có 1 củ')
-  // The bell keeps the 650 ms hold.
+  // The free-play bell never starts a challenge. Move away to rearm the dwell.
   await hand(1068, 610)
-  await expect(button(page, 'Chơi tiếp')).toBeVisible()
+  await page.waitForTimeout(750)
+  await expect(button(page, 'Thử thách')).toBeVisible()
+  await hand(600, 260)
   await point(page, '[data-hand=next]')
   await expect(status).toContainText('Giỏ còn 2 củ')
   await grab(page, 96, 565)
@@ -72,7 +74,8 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
     if (hasTouch) await canvas.tap({ position })
     else await canvas.click({ position })
   }
-  await expect(button(page, 'Chơi tiếp')).toBeVisible()
+  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(page.locator('h1')).toContainText('Màn 1/6')
   await button(page, 'Thoát').click()
   await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
@@ -124,7 +127,9 @@ test('denied or busy camera explains the cause and returns to ordinary play', as
     if (hasTouch) await canvas.tap({ position })
     else await canvas.click({ position })
   }
-  await expect(button(page, 'Chơi tiếp')).toBeVisible()
+  await expect(status).toContainText('Đĩa 1 có 1 củ')
+  await button(page, 'Thử thách').click()
+  await expect(page.locator('h1')).toContainText('Màn 1/6')
 })
 
 async function startGuidedRound(page: Page) {
@@ -133,12 +138,8 @@ async function startGuidedRound(page: Page) {
   const status = page.getByRole('status')
   await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
   await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
-  const canvas = page.locator('canvas')
-  const box = (await canvas.boundingBox())!
-  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
-    await canvas.click({ position: { x: x * box.width / 1200, y: y * box.height / 720 } })
-  }
-  await button(page, 'Chơi tiếp').click()
+  await button(page, 'Thử thách').click()
+  await expect(status).toContainText('Giỏ còn 2 củ')
   await enableHere(page)
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()

@@ -13,12 +13,17 @@ test('cold load, replay and local camera inference', async ({ page, baseURL }) =
   await play.click()
   await page.getByRole('button', { name: 'Bữa tiệc thỏ con' }).click()
   await expect(page.getByRole('status')).toContainText('Giỏ còn 1 củ', { timeout: 15000 })
+  await expect.poll(() => urls.some(path => path.endsWith('/picnic/free.wav'))).toBe(true)
+  await page.getByRole('button', { name: 'Chọn màn', exact: true }).click()
+  await page.getByRole('button', { name: 'Màn 6', exact: true }).click()
+  await expect(page.locator('h1')).toContainText('Màn 6/6')
+  await expect.poll(() => urls.some(path => path.endsWith('/picnic/six.wav'))).toBe(true)
   // Thoát returns to the map, which offers the camera but never starts it alone.
   await page.getByRole('button', { name: 'Thoát' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Hộp đồ chơi' })).toBeVisible()
   await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
   expect(urls.some(path => path.includes('/vision/'))).toBe(false)
-  expect(urls.some(path => path.endsWith('/demo.wav'))).toBe(true)
+  expect(urls.some(path => path.endsWith('/picnic/demo.wav'))).toBe(false)
   expect(urls.some(path => path.endsWith('.woff2'))).toBe(true)
   expect(failures).toEqual([])
 
