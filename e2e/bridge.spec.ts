@@ -71,7 +71,8 @@ test('free planks swap and return, a helped pattern eases back, independent succ
   await hit(685, 555)
   await hit(915, 330)
   await expect(button(page, 'Chơi lại')).toBeVisible()
-  expect(await saved(page)).toEqual([result('helped'), result('independent')])
+  // The store keeps only the latest result per game and task.
+  expect(await saved(page)).toEqual([result('independent')])
 
   await button(page, 'Chơi lại').click()
   await expect(status).toContainText('Còn 2 ô trống')
