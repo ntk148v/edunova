@@ -74,10 +74,10 @@
   position: absolute;
   inset: 0;
   /* Each row gets half the map height. A stop is its picture (3:4 of --size) plus a label of
-   * up to two lines, so --size leaves room for the label and rows never meet, even when the
+   * up to two lines after the 0.45em gap from theme.css, so --size leaves room for the label and rows never meet, even when the
    * footer is tall at night. */
   --row: 50cqh;
-  --size: min(18cqw, (var(--row) - 2.3rem) * 4 / 3, var(--row) * 0.85);
+  --size: min(18cqw, (var(--row) - 2.7rem) * 4 / 3, var(--row) * 0.85);
 }
 .toy-chest button {
   position: absolute;
@@ -86,7 +86,6 @@
   translate: -50% -50%;
   width: var(--size);
   flex-direction: column;
-  gap: 0.1em;
   font: 800 clamp(0.8rem, calc(var(--size) * 0.1), 1.6rem)/1.05 var(--font-display);
 }
 /* No stop crosses the middle column, so the center of the screen stays empty at any height. */
@@ -333,7 +332,7 @@
   .journey-road[data-shape="tall"] { display: block; }
   /* The left column holds the first and last stops at its ends, with room above the first
    * for the hint arrow. Each stop may use 29% of the height without meeting its neighbour. */
-  .toy-chest { --row: 29cqh; --size: min(34cqw, (var(--row) - 2.3rem) * 4 / 3, var(--row) * 0.85); }
+  .toy-chest { --row: 29cqh; --size: min(34cqw, (var(--row) - 2.7rem) * 4 / 3, var(--row) * 0.85); }
   .toy-chest button:nth-child(1) { --x: 26%; --y: calc(var(--size) * 0.22); translate: -50% 0; }
   .toy-chest button:nth-child(2) { --x: 74%; --y: 25%; }
   .toy-chest button:nth-child(3) { --x: 26%; --y: 50%; }
