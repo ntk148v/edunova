@@ -24,6 +24,12 @@ const playthingFrames: Record<string, Region> = {
   cottage: [25, 549, 483, 431], duck: [582, 563, 363, 414], jar: [1127, 535, 261, 445],
 }
 
+/** The two atlases with their full size and frames, for pages that crop the same art without Phaser. */
+export const atlases = {
+  toys: { src: sheet, width: 1254, height: 1254, frames: toyFrames },
+  playthings: { src: playthings, width: 1536, height: 1024, frames: playthingFrames },
+}
+
 /**
  * Picnic only needs the valley and the toy sheet; it skips the playthings atlas.
  * A backdrop path replaces the valley picture but keeps the 'valley' key.

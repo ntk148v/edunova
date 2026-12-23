@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import type { Game } from '../runtime/contract'
 import { asset } from '../runtime/registry'
-import { toys } from './games'
+import { games } from './games'
+import { MapDefs, Vignette } from './mapArt'
 import './toybox.css'
 
 interface Props {
@@ -23,7 +24,7 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
   const [night, setNight] = useState(false)
   // Each tap restarts the firefly's glow, so the same light can shine again and again.
   const [glows, setGlows] = useState([0, 0, 0])
-  const next = toys.find(toy => !stars.includes(toy.id))?.id
+  const next = games.find(toy => !stars.includes(toy.id))?.id
   const bonus = stars.length > 0
 
   function sing(index: 0 | 1 | 2) {
@@ -44,17 +45,20 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
         </header>
         <h1>Hộp đồ chơi</h1>
         <div className="journey">
-          {/* The road winds through the middle; no stop sits there, so a hand fresh from the center selects nothing. */}
-          <svg className="journey-road" data-shape="wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M-2 78C4 72 7 66 11 66C21 66 22 34 32 34C47 34 53 66 68 66C78 66 79 34 89 34C94 34 97 28 102 22" />
-            <path d="M-2 78C4 72 7 66 11 66C21 66 22 34 32 34C47 34 53 66 68 66C78 66 79 34 89 34C94 34 97 28 102 22" />
-          </svg>
-          <svg className="journey-road" data-shape="tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M8 -2C14 8 16 16 24 16C52 16 76 20 76 39C76 56 24 44 24 61C24 78 76 68 76 84C76 92 84 98 92 102" />
-            <path d="M8 -2C14 8 16 16 24 16C52 16 76 20 76 39C76 56 24 44 24 61C24 78 76 68 76 84C76 92 84 98 92 102" />
-          </svg>
+          <MapDefs />
+          {/* The trail winds around the middle; no stop sits there, so a hand fresh from the center selects nothing. */}
+          {([
+            ['wide', 'M-3 87C2 83 5 75 9 75C17 75 17 25 25 25C33 25 31 75 39 75C51 75 52 25 64 25C77 25 80 75 90 75C95 75 98 67 103 61'],
+            ['tall', 'M14 -3C18 6 20 14 26 14C46 14 74 8 74 25C74 42 26 33 26 50C26 67 74 58 74 75C74 90 26 80 26 92'],
+          ] as const).map(([shape, d]) => (
+            <svg key={shape} className="journey-road" data-shape={shape} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d={d} />
+              <path d={d} />
+              <path d={d} />
+            </svg>
+          ))}
           <div className="toy-chest">
-            {toys.map(toy => {
+            {games.map(toy => {
               const earned = stars.includes(toy.id)
               return (
                 <button type="button" key={toy.id} data-hand={toy.id} data-toy={toy.id}
@@ -62,9 +66,7 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
                   data-next={toy.id === next || undefined}
                   aria-describedby={earned ? 'journey-earned' : undefined}
                   onClick={() => play(toy)}>
-                  <span className="stop-plot">
-                    <img src={asset('art/common/' + toy.id + '.svg')} alt="" draggable="false" />
-                  </span>
+                  <span className="stop-plot"><Vignette id={toy.id} /></span>
                   <span className="stop-name">{toy.title}</span>
                   <svg className="stop-star" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
                   {toy.id === next && (
@@ -77,8 +79,8 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
           <span id="journey-earned" hidden>Đã nhận ngôi sao</span>
         </div>
         <div className="journey-foot">
-          <p className="journey-stars" role="img" aria-label={`Bé có ${stars.length} trên ${toys.length} ngôi sao`}>
-            {toys.map(toy => (
+          <p className="journey-stars" role="img" aria-label={`Bé có ${stars.length} trên ${games.length} ngôi sao`}>
+            {games.map(toy => (
               <svg key={toy.id} viewBox="0 0 24 24" data-on={stars.includes(toy.id) || undefined} aria-hidden="true">
                 <path d={STAR} />
               </svg>
