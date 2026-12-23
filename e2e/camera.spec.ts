@@ -199,7 +199,7 @@ test('losing a tracked hand before the first grab skips assessment', async ({ pa
   await expect(page.getByText('Chưa chơi')).toHaveCount(7)
 })
 
-test('intentional exit while still tracking records an unfinished round', async ({ page }) => {
+test('leaving a level while holding a carrot stops tracking without recording a result', async ({ page }) => {
   const status = await startGuidedRound(page)
   await grab(page, 96, 565)
   await expect(status).toContainText('Đang cầm')
@@ -207,7 +207,9 @@ test('intentional exit while still tracking records an unfinished round', async 
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Quay lại').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
+  await expect(page.getByText('Chưa hoàn thành')).toHaveCount(0)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(7)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])).toEqual([])
 })
 
 test('a stalled or failed detector releases the camera', async ({ page, hasTouch }) => {
