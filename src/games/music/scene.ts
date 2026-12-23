@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
-import { asset } from '../../runtime/registry'
+import { prepareArt, preloadArt } from '../art'
 import { makePattern, MIN_LENGTH, nextLength, press, type Drum } from './rules'
 
 type Task = 'free' | 'echo'
@@ -9,6 +9,7 @@ type Phase = 'demo' | 'idle' | 'turn'
 
 interface Pad {
   name: string
+  frame: string
   color: number
   x: number
   y: number
@@ -17,6 +18,9 @@ interface Pad {
   rx: number
   ry: number
   scale: number
+  foot: number
+  /** Scale that fits the painted frame inside the drum's tap box. */
+  fit: number
   root: Phaser.GameObjects.Container
   body: Phaser.GameObjects.Image
   glow: Phaser.GameObjects.Ellipse
@@ -31,19 +35,18 @@ const BEAT_MS = 950
 const TAIL_MS = 650
 // Drums keep clear of the DOM button areas: top right (x > 940, y < 120) and bottom centre (y > 610).
 const specs = [
-  { name: 'Trâu', color: 0xf08a6c, x: 250, y: 410, w: 340, h: 320, scale: 0.8 },
-  { name: 'Ếch', color: 0x5cbfc4, x: 600, y: 410, w: 260, h: 380, scale: 0.8 },
-  { name: 'Gà', color: 0xf6c64a, x: 950, y: 410, w: 300, h: 380, scale: 0.8 },
+  { name: 'Trâu', frame: 'buffalo', color: 0xf08a6c, x: 250, y: 410, w: 340, h: 320, scale: 0.8, foot: 230 },
+  { name: 'Ếch', frame: 'frog', color: 0x5cbfc4, x: 600, y: 410, w: 260, h: 380, scale: 0.8, foot: 160 },
+  { name: 'Gà', frame: 'chick', color: 0xf6c64a, x: 950, y: 410, w: 300, h: 380, scale: 0.8, foot: 80 },
 ] as const
+// Bông sits on the mat in the gap between the frog's and the chick's tap areas.
+const listener = { x: 767, y: 566, w: 92 }
 const sign = { x: 130, y: 150, r: 90 }
 const badge = { x: 412, y: 114 }
 const beadAt = (i: number) => ({ x: 500 + i * 92, y: 114 })
 
 const oval = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rotation = 0) => {
   g.beginPath(); g.ellipse(x, y, rx, ry, rotation, 0, tau)
-}
-const round = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
-  g.beginPath(); g.roundRect(x, y, w, h, r)
 }
 const band = (g: CanvasRenderingContext2D, x0: number, x1: number, stops: string[]) => {
   const fill = g.createLinearGradient(x0, 0, x1, 0)
@@ -56,12 +59,6 @@ function eye(g: CanvasRenderingContext2D, x: number, y: number, r: number, white
   if (white) { g.fillStyle = '#fffdf2'; oval(g, x, y, r * 1.25, r * 1.4); g.fill() }
   g.fillStyle = '#2b2630'; oval(g, x + 1, y + 2, r * 0.75, r * 0.85); g.fill()
   g.fillStyle = '#ffffff'; oval(g, x + r * 0.3, y - r * 0.3, r * 0.3, r * 0.3); g.fill()
-}
-
-function cheeks(g: CanvasRenderingContext2D, x: number, y: number, gap: number, r: number) {
-  g.fillStyle = 'rgba(255,128,128,0.5)'
-  oval(g, x - gap, y, r, r * 0.7); g.fill()
-  oval(g, x + gap, y, r, r * 0.7); g.fill()
 }
 
 class Music extends Phaser.Scene implements Controls {
@@ -96,18 +93,15 @@ class Music extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('music') }
 
   preload() {
-    this.load.image('valley', asset('art/common/valley.png'))
+    preloadArt(this)
   }
 
   create() {
-    if (!this.textures.exists('valley')) {
+    if (!prepareArt(this)) {
       this.port.onError?.()
       return
     }
     this.events.once(Phaser.Scenes.Events.DESTROY, () => { this.gone = true })
-    this.paintBuffalo()
-    this.paintFrog()
-    this.paintChick()
     this.paintNote()
     this.paintIcons()
     this.paintSign()
@@ -122,136 +116,6 @@ class Music extends Phaser.Scene implements Controls {
   }
 
   // ---------- art ----------
-
-  /** Big wide drum in coral lacquer with a bronze-drum star on its head and a buffalo face. */
-  private paintBuffalo() {
-    const t = this.textures.createCanvas('drum-0', 340, 320)!
-    const g = t.getContext()
-    g.fillStyle = '#7a4326'
-    for (const x of [74, 170, 266]) { round(g, x - 13, 246, 26, 68, 11); g.fill() }
-    g.fillStyle = band(g, 26, 314, ['#a63a26', '#f08a6c', '#ffb898', '#f08a6c', '#a63a26'])
-    g.beginPath(); g.moveTo(30, 92); g.quadraticCurveTo(8, 180, 44, 262)
-    g.ellipse(170, 262, 126, 28, 0, Math.PI, 0, true)
-    g.quadraticCurveTo(332, 180, 310, 92); g.closePath(); g.fill()
-    g.strokeStyle = '#7a2e1e'; g.lineWidth = 8
-    g.beginPath(); g.ellipse(170, 258, 128, 28, 0, Math.PI * 0.95, Math.PI * 0.05, true); g.stroke()
-    for (const [cy, rx, ry] of [[104, 138, 32], [246, 126, 28]] as const) {
-      for (let k = 1; k < 14; k++) {
-        const a = k / 14 * Math.PI
-        const x = 170 + Math.cos(a) * rx * 0.97, y = cy + Math.sin(a) * ry
-        g.fillStyle = '#c98a1c'; oval(g, x, y, 6, 6); g.fill()
-        g.fillStyle = '#ffe9a0'; oval(g, x - 1.5, y - 1.5, 2.6, 2.6); g.fill()
-      }
-    }
-    const head = g.createRadialGradient(150, 82, 8, 170, 92, 140)
-    head.addColorStop(0, '#fffaea'); head.addColorStop(1, '#ecd09a')
-    g.fillStyle = head; oval(g, 170, 92, 140, 33); g.fill()
-    g.strokeStyle = '#7a2e1e'; g.lineWidth = 7; oval(g, 170, 92, 140, 33); g.stroke()
-    g.strokeStyle = 'rgba(201,138,28,0.6)'; g.lineWidth = 3
-    for (const s of [0.78, 0.55]) { oval(g, 170, 92, 140 * s, 33 * s); g.stroke() }
-    g.fillStyle = '#f6b73c'; g.beginPath()
-    for (let k = 0; k < 24; k++) {
-      const a = k / 24 * tau, r = k % 2 ? 0.3 : 1
-      g.lineTo(170 + Math.cos(a) * 46 * r, 92 + Math.sin(a) * 11 * r)
-    }
-    g.closePath(); g.fill()
-    // Buffalo face.
-    g.lineCap = 'round'
-    for (const side of [-1, 1]) {
-      g.strokeStyle = '#4c4038'; g.lineWidth = 17
-      g.beginPath(); g.moveTo(170 + side * 36, 146); g.quadraticCurveTo(170 + side * 96, 140, 170 + side * 84, 104); g.stroke()
-      g.strokeStyle = '#b8a894'; g.lineWidth = 6
-      g.beginPath(); g.moveTo(170 + side * 40, 142); g.quadraticCurveTo(170 + side * 90, 136, 170 + side * 82, 110); g.stroke()
-      g.fillStyle = '#5f6d79'; oval(g, 170 + side * 60, 166, 22, 11, side * 0.4); g.fill()
-      g.fillStyle = '#f2b7a6'; oval(g, 170 + side * 60, 166, 12, 5, side * 0.4); g.fill()
-    }
-    const face = g.createRadialGradient(160, 160, 6, 170, 178, 58)
-    face.addColorStop(0, '#9aa7b2'); face.addColorStop(1, '#5a6874')
-    g.fillStyle = face; oval(g, 170, 180, 50, 46); g.fill()
-    g.fillStyle = '#f4bcaa'; oval(g, 170, 206, 34, 21); g.fill()
-    g.fillStyle = '#8a4b4b'; oval(g, 158, 205, 4.5, 6.5); g.fill(); oval(g, 182, 205, 4.5, 6.5); g.fill()
-    eye(g, 151, 170, 9); eye(g, 189, 170, 9)
-    cheeks(g, 170, 190, 38, 9)
-    g.fillStyle = '#46525d'
-    for (const x of [160, 170, 180]) { oval(g, x, 136, 7, 6); g.fill() }
-    t.refresh()
-  }
-
-  /** Tall teal drum with cream lacing and a smiling frog face. */
-  private paintFrog() {
-    const t = this.textures.createCanvas('drum-1', 260, 380)!
-    const g = t.getContext()
-    g.fillStyle = '#7a4326'
-    for (const x of [80, 180]) { round(g, x - 16, 340, 32, 34, 12); g.fill() }
-    g.fillStyle = band(g, 30, 230, ['#17767e', '#5cbfc4', '#b2ece6', '#5cbfc4', '#126169'])
-    g.beginPath(); g.moveTo(34, 80); g.quadraticCurveTo(54, 215, 42, 348)
-    g.ellipse(130, 348, 88, 20, 0, Math.PI, 0, true)
-    g.quadraticCurveTo(206, 215, 226, 80); g.closePath(); g.fill()
-    g.strokeStyle = '#126169'; g.lineWidth = 10
-    g.beginPath(); g.ellipse(130, 252, 93, 20, 0, Math.PI * 0.97, Math.PI * 0.03, true); g.stroke()
-    g.beginPath(); g.ellipse(130, 344, 88, 20, 0, Math.PI * 0.97, Math.PI * 0.03, true); g.stroke()
-    g.strokeStyle = '#fff4d6'; g.lineWidth = 4; g.lineJoin = 'round'
-    g.beginPath()
-    for (let k = 0; k <= 8; k++) g.lineTo(52 + k * 19.5, (k % 2 ? 336 : 268) + Math.sin(k / 8 * Math.PI) * 8)
-    g.stroke()
-    const head = g.createRadialGradient(112, 72, 6, 130, 80, 96)
-    head.addColorStop(0, '#fffaea'); head.addColorStop(1, '#e8cf9c')
-    g.fillStyle = head; oval(g, 130, 80, 96, 24); g.fill()
-    g.strokeStyle = '#126169'; g.lineWidth = 7; oval(g, 130, 80, 96, 24); g.stroke()
-    g.fillStyle = '#f59bb0'
-    for (let k = 0; k < 5; k++) { oval(g, 130 + Math.cos(k / 5 * tau) * 12, 80 + Math.sin(k / 5 * tau) * 4, 9, 4, k / 5 * tau); g.fill() }
-    g.fillStyle = '#ffe27a'; oval(g, 130, 80, 5, 3); g.fill()
-    // Frog face.
-    const skin = g.createRadialGradient(120, 160, 8, 130, 178, 80)
-    skin.addColorStop(0, '#a6e08a'); skin.addColorStop(1, '#4f9e48')
-    for (const side of [-1, 1]) { g.fillStyle = skin; oval(g, 130 + side * 34, 130, 26, 24); g.fill() }
-    g.fillStyle = skin; oval(g, 130, 180, 72, 50); g.fill()
-    eye(g, 96, 128, 14); eye(g, 164, 128, 14)
-    g.strokeStyle = '#2f6b34'; g.lineWidth = 5; g.lineCap = 'round'
-    g.beginPath(); g.moveTo(92, 184); g.quadraticCurveTo(130, 220, 168, 184); g.stroke()
-    g.fillStyle = '#2f6b34'; oval(g, 120, 162, 3, 2); g.fill(); oval(g, 140, 162, 3, 2); g.fill()
-    cheeks(g, 130, 194, 48, 11)
-    t.refresh()
-  }
-
-  /** Round yellow rattle drum on a handle, beads on strings and a chick face. */
-  private paintChick() {
-    const t = this.textures.createCanvas('drum-2', 300, 380)!
-    const g = t.getContext()
-    g.fillStyle = band(g, 138, 162, ['#7a4326', '#c48650', '#7a4326'])
-    round(g, 138, 236, 24, 136, 12); g.fill()
-    g.lineCap = 'round'
-    for (const side of [-1, 1]) {
-      g.strokeStyle = '#7a4326'; g.lineWidth = 3
-      g.beginPath(); g.moveTo(150 + side * 104, 152); g.quadraticCurveTo(150 + side * 132, 170, 150 + side * 120, 214); g.stroke()
-      const bead = g.createRadialGradient(150 + side * 120 - 5, 214, 2, 150 + side * 120, 220, 17)
-      bead.addColorStop(0, '#ffc2ad'); bead.addColorStop(1, '#d9573d')
-      g.fillStyle = bead; oval(g, 150 + side * 120, 222, 16, 16); g.fill()
-    }
-    g.fillStyle = '#e8553f'
-    for (const [x, y, r] of [[128, 50, 16], [150, 40, 19], [172, 50, 16]] as const) { oval(g, x, y, r, r); g.fill() }
-    g.fillStyle = '#c4801a'; oval(g, 156, 158, 106, 106); g.fill()
-    const rim = g.createRadialGradient(126, 120, 10, 150, 150, 108)
-    rim.addColorStop(0, '#fff0a8'); rim.addColorStop(0.6, '#f6c64a'); rim.addColorStop(1, '#df9f24')
-    g.fillStyle = rim; oval(g, 150, 150, 106, 106); g.fill()
-    g.strokeStyle = '#b5761a'; g.lineWidth = 6; oval(g, 150, 150, 106, 106); g.stroke()
-    const skin = g.createRadialGradient(134, 128, 6, 150, 150, 84)
-    skin.addColorStop(0, '#fffdf0'); skin.addColorStop(1, '#ffe6a0')
-    g.fillStyle = skin; oval(g, 150, 150, 82, 82); g.fill()
-    g.strokeStyle = '#d9a33a'; g.lineWidth = 3; oval(g, 150, 150, 82, 82); g.stroke()
-    // Chick face.
-    g.strokeStyle = '#f2b33a'; g.lineWidth = 5
-    g.beginPath(); g.moveTo(146, 84); g.quadraticCurveTo(140, 70, 152, 66); g.stroke()
-    g.beginPath(); g.moveTo(156, 84); g.quadraticCurveTo(162, 72, 172, 74); g.stroke()
-    eye(g, 122, 140, 10, false); eye(g, 178, 140, 10, false)
-    g.fillStyle = '#f39a2b'; g.strokeStyle = '#d27417'; g.lineWidth = 3; g.lineJoin = 'round'
-    g.beginPath(); g.moveTo(134, 160); g.lineTo(166, 160); g.lineTo(150, 184); g.closePath(); g.fill(); g.stroke()
-    g.beginPath(); g.moveTo(136, 161); g.lineTo(164, 161); g.stroke()
-    cheeks(g, 150, 168, 46, 12)
-    g.fillStyle = '#f6c64a'
-    for (const side of [-1, 1]) { oval(g, 150 + side * 70, 196, 18, 11, side * -0.6); g.fill() }
-    t.refresh()
-  }
 
   /** White music note with a brown outline, so a tint gives each drum its own colour. */
   private paintNote() {
@@ -289,18 +153,18 @@ class Music extends Phaser.Scene implements Controls {
     hand.refresh()
   }
 
-  /** Round tree-slice sign on a post, with a speaker: tap it to hear the example again. */
+  /** Round paper card on a light wooden stake, with a speaker: tap it to hear the example again. */
   private paintSign() {
     const t = this.textures.createCanvas('sign', 180, 240)!
     const g = t.getContext()
-    g.fillStyle = band(g, 78, 102, ['#6b3a20', '#a8693a', '#6b3a20'])
-    round(g, 78, 120, 24, 116, 8); g.fill()
-    g.fillStyle = '#8a5a32'; oval(g, 90, 86, 80, 80); g.fill()
-    const wood = g.createRadialGradient(80, 76, 6, 90, 86, 72)
-    wood.addColorStop(0, '#f5d4a0'); wood.addColorStop(1, '#dca569')
-    g.fillStyle = wood; oval(g, 90, 84, 70, 70); g.fill()
-    g.strokeStyle = 'rgba(160,100,50,0.45)'; g.lineWidth = 2
-    for (const r of [58, 44, 30]) { oval(g, 90, 84, r, r * 0.96); g.stroke() }
+    g.fillStyle = band(g, 80, 100, ['#a8733f', '#d6a56c', '#a8733f'])
+    g.beginPath(); g.roundRect(80, 120, 20, 116, 8); g.fill()
+    g.fillStyle = 'rgba(94,59,37,0.16)'; oval(g, 92, 90, 74, 74); g.fill()
+    const paper = g.createRadialGradient(76, 70, 8, 90, 84, 74)
+    paper.addColorStop(0, '#fffdf6'); paper.addColorStop(1, '#fbeed4')
+    g.fillStyle = paper; oval(g, 90, 84, 72, 72); g.fill()
+    g.strokeStyle = '#e6cfa6'; g.lineWidth = 5; oval(g, 90, 84, 72, 72); g.stroke()
+    g.strokeStyle = 'rgba(230,207,166,0.7)'; g.lineWidth = 2; oval(g, 90, 84, 61, 61); g.stroke()
     g.fillStyle = '#1f6f73'; g.strokeStyle = '#1f6f73'; g.lineJoin = 'round'; g.lineCap = 'round'
     g.beginPath(); g.moveTo(48, 72); g.lineTo(64, 72); g.lineTo(86, 52); g.lineTo(86, 116); g.lineTo(64, 96); g.lineTo(48, 96)
     g.closePath(); g.fill()
@@ -309,40 +173,26 @@ class Music extends Phaser.Scene implements Controls {
     t.refresh()
   }
 
-  /** Valley backdrop, a woven mat stage and swaying festival bunting. */
+  /** The picnic valley and gingham mat, with Bông listening between the frog and the chick. */
   private scenery() {
     this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
-    const ground = this.add.graphics()
-    ground.fillStyle(0x5e3b25, 0.16).fillEllipse(600, 600, 1180, 210)
-    ground.fillStyle(0xd9a066, 1)
-    ground.fillPoints([{ x: 130, y: 500 }, { x: 1070, y: 500 }, { x: 1150, y: 640 }, { x: 50, y: 640 }], true)
-    for (let k = 0; k < 14; k++) {
-      const top = 130 + k * 72, bottom = 50 + k * 85.7
-      ground.lineStyle(k % 2 ? 6 : 10, k % 2 ? 0xf6c64a : 0xc0573f, 0.75)
-      ground.lineBetween(top + 36, 500, bottom + 43, 640)
-    }
-    ground.lineStyle(8, 0x9b5a34, 1).strokePoints([{ x: 130, y: 500 }, { x: 1070, y: 500 }, { x: 1150, y: 640 }, { x: 50, y: 640 }], true)
-    const rope = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(-20, 22), new Phaser.Math.Vector2(600, 96), new Phaser.Math.Vector2(1220, 22))
-    this.add.graphics().lineStyle(4, 0x7a4326, 1).strokePoints(rope.getPoints(40))
-    const flags = [0xf08a6c, 0xf6c64a, 0x5cbfc4, 0xb59be0]
-    for (let k = 1; k < 16; k++) {
-      const at = rope.getPoint(k / 16)
-      const flag = this.add.triangle(at.x, at.y, -20, 0, 20, 0, 0, 36, flags[k % 4]!)
-        .setOrigin(0.5, 0).setStrokeStyle(3, 0xfffdf2)
-      if (!this.still) this.tweens.add({ targets: flag, angle: k % 2 ? 6 : -6, duration: 1400 + 90 * (k % 5),
-        yoyo: true, repeat: -1, ease: 'Sine.inOut' })
-    }
+    this.add.image(600, 566, 'toys', 'mat').setDisplaySize(1140, 330)
+    const bong = this.add.image(listener.x, listener.y, 'toys', 'bong').setOrigin(0.5, 1).setFlipX(true)
+    bong.setScale(listener.w / bong.width).setDepth(3)
+    this.add.ellipse(listener.x, listener.y - 4, listener.w * 0.9, listener.w * 0.2, 0x67381e, 0.22).setDepth(2)
+    if (!this.still) this.tweens.add({ targets: bong, y: listener.y - 5, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
   }
 
   private makePad(spec: typeof specs[number], i: number): Pad {
     const height = spec.h * spec.scale
     const root = this.add.container(spec.x, spec.y).setDepth(5)
-    root.add(this.add.ellipse(0, height / 2 - 4, spec.w * spec.scale * 0.95, 34, 0x5e3b25, 0.25))
+    root.add(this.add.ellipse(0, height / 2 - 6, spec.foot, spec.foot * 0.2, 0x67381e, 0.24))
     const glow = this.add.ellipse(0, 0, spec.w * spec.scale + 70, height + 50, 0xffdf69, 0.5)
       .setStrokeStyle(8, 0xfff6c8).setVisible(false)
-    const body = this.add.image(0, height / 2, 'drum-' + i).setOrigin(0.5, 1).setScale(spec.scale)
-    root.add([glow, body])
-    const pad = { ...spec, rx: spec.w * spec.scale / 2 + 12, ry: height / 2 + 12, root, body, glow }
+    const body = this.add.image(0, height / 2, 'playthings', spec.frame).setOrigin(0.5, 1)
+    const fit = Math.min(spec.w * spec.scale / body.width, height / body.height)
+    root.add([glow, body.setScale(fit)])
+    const pad = { ...spec, fit, rx: spec.w * spec.scale / 2 + 12, ry: height / 2 + 12, root, body, glow }
     this.idle(pad, i)
     return pad
   }
@@ -351,14 +201,14 @@ class Music extends Phaser.Scene implements Controls {
   private makeBoard() {
     this.board = this.add.container().setDepth(6)
     const plank = this.add.graphics()
-    plank.fillStyle(0x5e3b25, 0.22).fillRoundedRect(362, 80, 480, 88, 34)
-    plank.fillStyle(0x8a5a32, 1).fillRoundedRect(356, 70, 480, 88, 34)
-    plank.fillStyle(0xb07a48, 0.6).fillRoundedRect(366, 76, 460, 36, 24)
-    plank.fillStyle(0xfffdf2, 1).fillCircle(badge.x, badge.y, 40)
-    plank.lineStyle(5, 0xf6c64a, 1).strokeCircle(badge.x, badge.y, 40)
+    plank.fillStyle(0x5e3b25, 0.14).fillRoundedRect(360, 78, 480, 88, 44)
+    plank.fillStyle(0xfffaf0, 0.96).fillRoundedRect(356, 70, 480, 88, 44)
+    plank.lineStyle(4, 0xe6cfa6, 1).strokeRoundedRect(356, 70, 480, 88, 44)
+    plank.fillStyle(0xfff1cf, 1).fillCircle(badge.x, badge.y, 40)
+    plank.lineStyle(5, 0xf2b33a, 1).strokeCircle(badge.x, badge.y, 40)
     this.turnIcon = this.add.image(badge.x, badge.y, 'icon-look').setScale(0.78)
     this.beads = this.add.container()
-    this.cursor = this.add.circle(0, 0, 38).setStrokeStyle(6, 0xf6c64a).setVisible(false)
+    this.cursor = this.add.circle(0, 0, 38).setStrokeStyle(6, 0xf2a93a).setVisible(false)
     this.board.add([plank, this.turnIcon, this.beads, this.cursor])
     // The container carries the position. Only the inner triangle bobs.
     const point = this.add.triangle(0, 0, -26, 0, 26, 0, 0, 34, 0xf6c64a).setStrokeStyle(5, 0xfffdf2)
@@ -379,7 +229,7 @@ class Music extends Phaser.Scene implements Controls {
   private idle(pad: Pad, i: number) {
     const height = pad.h * pad.scale
     this.tweens.killTweensOf(pad.body)
-    pad.body.setPosition(0, height / 2).setScale(pad.scale).setAngle(0)
+    pad.body.setPosition(0, height / 2).setScale(pad.fit).setAngle(0)
     if (this.still) return
     this.tweens.add({ targets: pad.body, y: height / 2 - 6, duration: 1300 + 160 * i, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
   }
@@ -396,7 +246,7 @@ class Music extends Phaser.Scene implements Controls {
       this.time.delayedCall(500, () => { ring.destroy(); notes.forEach(n => n.destroy()) })
       return
     }
-    this.tweens.add({ targets: pad.body, scaleY: pad.scale * 0.88, scaleX: pad.scale * 1.06, duration: 110,
+    this.tweens.add({ targets: pad.body, scaleY: pad.fit * 0.88, scaleX: pad.fit * 1.06, duration: 110,
       yoyo: true, ease: 'Quad.out' })
     this.tweens.add({ targets: ring, scale: 1.3, alpha: 0, duration: 520, ease: 'Quad.out', onComplete: () => ring.destroy() })
     notes.forEach((n, k) => this.tweens.add({ targets: n, y: n.y - 110, x: n.x + (k ? 26 : -26), alpha: 0,
@@ -439,11 +289,11 @@ class Music extends Phaser.Scene implements Controls {
     this.pattern.forEach((drum, i) => {
       const { x, y } = beadAt(i)
       const filled = i < shown
-      this.beads.add(this.add.circle(x, y, 32, 0xfffdf2).setStrokeStyle(5, filled ? this.pads[drum]!.color : 0xd9c9a8))
+      this.beads.add(this.add.circle(x, y, 32, 0xfff6e2).setStrokeStyle(5, filled ? this.pads[drum]!.color : 0xe0cba4))
       if (filled || helping) {
-        const icon = this.add.image(x, y + 2, 'drum-' + drum).setAlpha(filled ? 1 : 0.4)
+        const icon = this.add.image(x, y + 2, 'playthings', this.pads[drum]!.frame).setAlpha(filled ? 1 : 0.4)
         this.beads.add(icon.setScale(52 / Math.max(icon.width, icon.height)))
-      } else this.beads.add(this.add.circle(x, y, 8, 0xd9c9a8))
+      } else this.beads.add(this.add.circle(x, y, 8, 0xe0cba4))
     })
     this.cursor.setVisible(turn).setPosition(beadAt(this.step).x, beadAt(this.step).y)
     const target = helping ? this.pattern[this.step] : undefined
