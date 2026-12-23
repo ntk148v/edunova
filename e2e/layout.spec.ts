@@ -124,11 +124,9 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
     await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
     if (hasTouch) await expect(page.locator('main[data-family="true"]')).toHaveCount(1)
     const next = button('Thử thách')
-    if (title !== 'Bong bóng sắc màu') {
-      const here = await offsets('Thử thách')
-      expect(here.top).toBeCloseTo(picnic.top, 0)
-      expect(here.right).toBeCloseTo(picnic.right, 0)
-    }
+    const here = await offsets('Thử thách')
+    expect(here.top).toBeCloseTo(picnic.top, 0)
+    expect(here.right).toBeCloseTo(picnic.right, 0)
     for (const [width, height] of [[1280, 720], [568, 320], [390, 844]] as const) {
       await page.setViewportSize({ width, height })
       await expect(next).toBeInViewport({ ratio: 1 })
@@ -142,6 +140,15 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
         expect(b.x + b.width).toBeLessThanOrEqual(f.x + f.width)
         expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height)
       } else expect(b.y).toBeGreaterThanOrEqual(f.y + f.height)
+      if (title === 'Bong bóng sắc màu') {
+        // The floating bubble's centre moves within x 853..867, y 176..190; its tap radius is 1.08 × 78.
+        const scale = 1200 / rect.width
+        const [left, right] = [(b.x - rect.x) * scale, (b.x + b.width - rect.x) * scale]
+        const [top, bottom] = [(b.y - rect.y) * scale, (b.y + b.height - rect.y) * scale]
+        const dx = Math.max(0, left - 867, 853 - right)
+        const dy = Math.max(0, top - 190, 176 - bottom)
+        expect(Math.hypot(dx, dy), `bubble clearance at ${width}×${height}`).toBeGreaterThan(78 * 1.08)
+      }
       for (const [x, y] of targets) {
         const top = await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.tagName,
           [rect.x + x * rect.width / 1200, rect.y + y * rect.height / 720])

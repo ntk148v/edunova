@@ -173,13 +173,18 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   }
 }
 
-/* Free bubbles only: the top-right corner always reaches the bubble at (860, 190), so its button sits low. */
+/* Free bubbles only: a smaller label (2 % of the frame) keeps the top-right button clear of the
+ * floating bubble at (860, 190). Boards smaller than 880 × 528 have no room, so the button sits low. */
 @media (min-aspect-ratio: 4/5), (max-height: 35rem) {
-  .play .low-next[data-hand] {
-    inset: auto 0 2%;
-    margin-inline: auto;
-    width: max-content;
-    font-size: clamp(0.9rem, 2.1cqw, 1.65rem);
+  .play .low-next[data-hand] { font-size: min(1.85cqw, 3.083cqh, 1.65rem); }
+
+  @container (width < 880px) or (height < 528px) {
+    .play .low-next[data-hand] {
+      inset: auto 0 2%;
+      margin-inline: auto;
+      width: max-content;
+      font-size: clamp(0.9rem, 2.1cqw, 1.65rem);
+    }
   }
 }
 
