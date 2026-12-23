@@ -119,6 +119,58 @@
   background: conic-gradient(var(--color-carrot) var(--dwell), var(--color-paper) 0);
 }
 
+.hand-cursor svg { display: none; }
+
+/* Grip mode: a friendly hand shape around a precise aim dot. The dwell ring still fills on buttons. */
+.hand-cursor[data-look] {
+  mask: radial-gradient(closest-side, black 60%, transparent 62% 70%, black 72%);
+}
+.hand-cursor[data-look]::before { inset: 0; }
+.hand-cursor[data-look] svg {
+  position: absolute;
+  inset: 18%;
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.hand-cursor[data-look='open'] .hand-open,
+.hand-cursor[data-look='closed'] .hand-closed,
+.hand-cursor[data-look='lost'] .hand-open { display: block; }
+.hand-cursor[data-look='closed'] .hand-closed { fill: var(--color-carrot); }
+.hand-cursor[data-look='lost'] { opacity: 0.45; }
+.hand-cursor[data-look]::after {
+  content: '';
+  position: absolute;
+  inset: 46%;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
+.camera-permission fieldset {
+  border: 0;
+  margin: 0.8rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.camera-permission legend { margin-bottom: 0.4rem; }
+.camera-permission label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: start;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.2rem;
+  border: 0.2rem solid var(--color-light);
+  font-weight: 600;
+  cursor: pointer;
+}
+.camera-permission label:has(:checked) { border-color: var(--color-accent); }
+.camera-permission label strong { display: block; }
+.camera-permission input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--color-accent); }
+
 @media (max-height: 24rem) {
   .camera-guide p { top: auto; bottom: 108%; font-size: 0.875rem; }
 }

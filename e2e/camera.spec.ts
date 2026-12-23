@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, enable, point, prepare } from './hand-fixture'
+import { button, choose, enable, point, prepare } from './hand-fixture'
 
 test('resume with touch without scoring interruption', async ({ page, hasTouch }) => {
   test.setTimeout(45000)
@@ -9,7 +9,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
     await page.getByRole('checkbox', { name: 'Chế độ gia đình' }).check()
     await button(page, 'Quay lại').click()
   }
-  await enable(page)
+  await enable(page, 'dwell')
   const center = () => point(page, 'html')
   const board = (x: number, y: number, hands = 1) => point(page, 'canvas', x / 1200, y / 720, hands)
   const status = page.getByRole('status')
@@ -63,7 +63,7 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
 
 test('turn-taking needs reacquisition and a hidden page stays off', async ({ page, hasTouch }) => {
   await prepare(page)
-  await enable(page)
+  await enable(page, 'dwell')
   await point(page, 'html')
   const guide = page.getByText(/một tay vào giữa/i)
   await expect(guide).toBeHidden()
@@ -113,6 +113,7 @@ async function startGuidedRound(page: Page) {
   }
   await button(page, 'Chơi tiếp').click()
   await button(page, 'Bật camera').click()
+  await choose(page, 'dwell')
   await page.getByRole('dialog').getByRole('button', { name: 'Bật camera' }).click()
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()
@@ -194,7 +195,7 @@ test('frame timing readout appears only when an adult opens the probe', async ({
   const requested: string[] = []
   page.on('request', request => requested.push(request.url()))
   await prepare(page)
-  await enable(page)
+  await enable(page, 'dwell')
   await point(page, 'html')
   await expect(page.getByText(/một tay vào giữa/i)).toBeHidden()
   await page.waitForTimeout(1200)
@@ -202,7 +203,7 @@ test('frame timing readout appears only when an adult opens the probe', async ({
   expect(requested.some(url => url.includes('/vision/probe'))).toBe(false)
 
   await prepare(page, './?kiem-tra-camera')
-  await enable(page)
+  await enable(page, 'dwell')
   const readout = page.getByRole('complementary', { name: 'Đo kỹ thuật camera' })
   await expect(readout).toContainText('650 ms, tính riêng')
   await expect(readout).toContainText(/Trễ xử lý\d+ \/ \d+ \/ \d+ ms/)

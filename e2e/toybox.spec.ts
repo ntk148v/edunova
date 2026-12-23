@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, enable, point, prepare } from './hand-fixture'
+import { button, choose, enable, point, prepare } from './hand-fixture'
 
 const saved = (page: Page) => page.evaluate(() =>
   JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])
@@ -66,7 +66,7 @@ test('count two distinct bubbles and confirm, then try another layout', async ({
 test('hand selects a toy, accepts the challenge and rings the bell', async ({ page, hasTouch }) => {
   test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
   await prepare(page, './?toybox')
-  await enable(page)
+  await enable(page, 'dwell')
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()
   await point(page, '[data-hand=toys]')
@@ -125,6 +125,7 @@ test('a single hand picks up and fits the circle using the same controls', async
   await button(page, 'Ngôi nhà hình khối').click()
   await button(page, 'Thử thách').click()
   await button(page, 'Bật camera').click()
+  await choose(page, 'dwell')
   await page.getByRole('dialog').getByRole('button', {name:'Bật camera'}).click()
   await expect(button(page, 'Tắt camera')).toBeVisible()
   await point(page, 'html')
@@ -150,6 +151,7 @@ test('an interrupted challenge can finish without changing previous results', as
   await click('Bong bóng sắc màu')
   await click('Thử thách')
   await click('Bật camera')
+  await choose(page, 'dwell')
   await page.getByRole('dialog').getByRole('button', { name: 'Bật camera' }).click()
   await expect(button(page, 'Tắt camera')).toBeVisible()
   await point(page, 'html')

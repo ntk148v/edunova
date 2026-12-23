@@ -29,7 +29,7 @@ export interface SessionPort {
 
 export type Action =
   | { kind: 'select' | 'grab' | 'drop'; target: string }
-  | { kind: 'cancel' | 'pause' }
+  | { kind: 'cancel' | 'pause'; /** A deliberate hand release over nothing: return the item gently. */ gentle?: true }
 
 export interface PlayState {
   task: string
@@ -45,6 +45,8 @@ export interface Controls {
   dispatch(action: Action): void
   isGrabbable?(target: string): boolean
   isHolding(): boolean
+  /** Webcam aim over a grabbable item, or null. Only a highlight: it never changes the board. */
+  hover?(target: string | null): void
   preview(x: number, y: number): void
   next(): void
 }

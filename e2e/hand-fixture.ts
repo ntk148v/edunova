@@ -27,23 +27,37 @@ export async function prepare(page: Page, path = './') {
   await page.goto(path)
 }
 
-export async function enable(page: Page) {
+export type Grab = 'dwell' | 'grip'
+const modes = new WeakMap<Page, Grab>()
+
+/** Pick how items are grabbed in the open camera dialog. */
+export async function choose(page: Page, grab: Grab) {
+  await page.getByRole('radio', { name: grab === 'grip' ? /^Nắm tay để cầm/ : /^Giữ yên để cầm/ }).check()
+  modes.set(page, grab)
+}
+
+export async function enable(page: Page, grab: Grab) {
   await button(page, 'Chơi bằng camera').click()
   await expect(page.getByRole('dialog')).toContainText('micro')
   await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
+  await choose(page, grab)
   await button(page, 'Bật camera').click()
   await expect(button(page, 'Tắt camera')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'live')
 }
 
-export async function point(page: Page, selector: string, x = 0.5, y = 0.5, hands = 1) {
+/** Place the synthetic palm over a point of an element. Grip mode maps the inner camera frame to the screen. */
+export async function point(page: Page, selector: string, x = 0.5, y = 0.5, hands = 1, pose?: 'open' | 'closed' | 'uncertain') {
   const box = (await page.locator(selector).boundingBox())!
-  await page.evaluate(({ box, x, y, hands }) => {
+  const margin = modes.get(page) === 'grip' ? 0.1 : 0
+  await page.evaluate(({ box, x, y, hands, margin, pose }) => {
+    const camera = (v: number) => margin + v * (1 - 2 * margin)
     Object.assign(window, {
       palms: Array(hands).fill({
-        x: 1 - (box.x + box.width * x) / innerWidth,
-        y: (box.y + box.height * y) / innerHeight,
+        x: 1 - camera((box.x + box.width * x) / innerWidth),
+        y: camera((box.y + box.height * y) / innerHeight),
+        pose,
       }),
     })
-  }, { box, x, y, hands })
+  }, { box, x, y, hands, margin, pose })
 }

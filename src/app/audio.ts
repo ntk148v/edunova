@@ -31,9 +31,42 @@ export function playEffect(id: 'pop' | 'bell') {
   void effect.play().catch(() => {})
 }
 
+let tones: AudioContext | undefined
+
+/** A short soft tone for picking up (rising) or dropping (falling). Generated here, no file. */
+export function playTone(id: 'pick' | 'drop') {
+  // Feedback only: a missing or blocked audio device must never stop hand input.
+  try {
+    if (!volume || typeof AudioContext === 'undefined') return
+    tones ??= new AudioContext()
+    // A suspended context would queue tones and play them late. Drop this one instead.
+    if (tones.state !== 'running') return void tones.resume().catch(() => {})
+    const at = tones.currentTime
+    const oscillator = tones.createOscillator()
+    const gain = tones.createGain()
+    oscillator.frequency.setValueAtTime(id === 'pick' ? 520 : 660, at)
+    oscillator.frequency.exponentialRampToValueAtTime(id === 'pick' ? 780 : 440, at + 0.12)
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.exponentialRampToValueAtTime(0.25 * volume, at + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14)
+    oscillator.connect(gain).connect(tones.destination)
+    oscillator.onended = () => gain.disconnect()
+    oscillator.start(at)
+    oscillator.stop(at + 0.15)
+  } catch {
+    // Ignore: the child still sees the item move.
+  }
+}
+
+function stopTones() {
+  void tones?.close().catch(() => {})
+  tones = undefined
+}
+
 export function stopCue(): void {
   effect?.pause()
   effect = undefined
+  stopTones()
   stopSpeech()
 }
 

@@ -1,10 +1,13 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
+import { classifyPose, type Pose } from '../input/grip'
 import { asset } from '../runtime/registry'
 
 /** Normalized camera coordinates. Mirror once at the input layer. */
 export interface Palm {
   x: number
   y: number
+  /** Hand shape from the same frame. Only the input layer reads it; nothing stores it. */
+  pose?: Pose
 }
 
 export interface Detector {
@@ -15,7 +18,7 @@ export interface Detector {
 // Wrist and the four finger bases are less sensitive to finger movement than tips.
 const palmIndices = [0, 5, 9, 13, 17]
 
-function center(points: Palm[]): Palm {
+function center(points: { x: number; y: number }[]): Palm {
   let x = 0
   let y = 0
   for (const index of palmIndices) {
@@ -40,7 +43,13 @@ export async function createDetector(): Promise<Detector> {
     numHands: 2,
   })
   return {
-    detect: (video, ms) => model.detectForVideo(video, ms).landmarks.map(center),
+    detect(video, ms) {
+      const aspect = video.videoWidth / video.videoHeight || 4 / 3
+      return model.detectForVideo(video, ms).landmarks.map(points => ({
+        ...center(points),
+        pose: classifyPose(points, aspect),
+      }))
+    },
     close: () => model.close(),
   }
 }

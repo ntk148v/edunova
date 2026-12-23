@@ -29,9 +29,10 @@ class Picnic extends Phaser.Scene implements Controls {
   private star!: Picture
   private chime!: Picture
   private focusRing!: Phaser.GameObjects.Ellipse
+  private hoverRing!: Phaser.GameObjects.Ellipse
   private shadows!: Phaser.GameObjects.Container
   private effects!: Phaser.GameObjects.Container
-  private hover?: Phaser.Tweens.Tween
+  private floating?: Phaser.Tweens.Tween
 
   constructor(private port: SessionPort) { super('picnic') }
 
@@ -58,6 +59,8 @@ class Picnic extends Phaser.Scene implements Controls {
     this.effects = this.add.container().setDepth(9)
     this.focusRing = this.add.ellipse(0, 0, 140, 140, 0xfff8bd, 0.44)
       .setStrokeStyle(6, 0xfffef4).setDepth(7).setVisible(false)
+    this.hoverRing = this.add.ellipse(0, 0, 132, 156, 0xfff8bd, 0.6)
+      .setStrokeStyle(7, 0xffffff).setDepth(2).setVisible(false)
     this.layout()
     this.port.onReady?.(this)
     this.demonstrate()
@@ -79,11 +82,11 @@ class Picnic extends Phaser.Scene implements Controls {
     this.tweens.killTweensOf(this.chime)
     this.chime.setAngle(0)
     const { seats, plates } = rounds[this.board.round]
-    this.hover?.stop()
+    this.floating?.stop()
     const home = plates === 3 ? { x: 178, y: 108 } : nova
     this.star.setPosition(home.x, home.y).setScale((plates === 3 ? 138 : 168) / this.star.width)
     if (!this.still) {
-      this.hover = this.tweens.add({ targets: this.star, y: home.y - 12, angle: -7, duration: 1400,
+      this.floating = this.tweens.add({ targets: this.star, y: home.y - 12, angle: -7, duration: 1400,
         ease: 'Sine.inOut', yoyo: true, repeat: -1 })
     }
     const size = plates === 1 ? 316 : plates === 2 ? 242 : 224
@@ -120,6 +123,7 @@ class Picnic extends Phaser.Scene implements Controls {
       const rank = all.slice(0, id).filter(p => p === at).length - (n - 1) / 2
       const gap = n < 3 ? 72 : n === 3 ? 62 : 50
       const carrot = this.carrots[id]!
+      this.tweens.killTweensOf(carrot)
       carrot.setPosition(origin.x + rank * gap, origin.y - (at ? 4 : 60) + Math.abs(rank) * 5)
         .setDepth(3 + id).setAngle(at ? 8 : -32 + rank * 14)
         .setScale((n > 2 ? 86 : 101) / carrot.width)
@@ -164,6 +168,12 @@ class Picnic extends Phaser.Scene implements Controls {
 
   isHolding() { return this.held !== null }
 
+  hover(target: string | null) {
+    const carrot = target && !this.isHolding() ? this.carrots[Number(/^carrot-(\d+)$/.exec(target)?.[1])] : undefined
+    this.hoverRing.setVisible(!!carrot)
+    if (carrot) this.hoverRing.setPosition(carrot.x, carrot.y)
+  }
+
   preview(x: number, y: number) {
     if (this.held === null) return
     this.carrots[this.held]!.setPosition(x, y)
@@ -179,12 +189,21 @@ class Picnic extends Phaser.Scene implements Controls {
     }
     if (this.showing) return
     if (action.kind === 'cancel' || action.kind === 'pause') {
+      const carrot = this.held === null ? undefined : this.carrots[this.held]
+      const from = carrot && { x: carrot.x, y: carrot.y }
       this.place()
+      // An item put down outside a plate or the basket goes back home gently.
+      if (carrot && from && action.kind === 'cancel' && action.gentle && !this.still) {
+        this.tweens.add({ targets: carrot, x: carrot.x, y: carrot.y, duration: 320, ease: 'Sine.out' })
+        carrot.setPosition(from.x, from.y)
+      }
     } else if (action.kind === 'grab' && this.held === null) {
       const id = Number(/^carrot-(\d+)$/.exec(action.target)?.[1])
       const carrot = this.carrots[id]
       if (!carrot) return
       this.held = id
+      this.hoverRing.setVisible(false)
+      this.tweens.killTweensOf(carrot)
       carrot.setDepth(8).setScale(118 / carrot.width).setAngle(0)
       this.preview(carrot.x, carrot.y - 27)
       this.focusRing.setVisible(true)
@@ -261,7 +280,7 @@ class Picnic extends Phaser.Scene implements Controls {
     const example = (missing || excess) && carrot
     const destination = missing ?? basket
     const home = { x: this.star.x, y: this.star.y }
-    this.hover?.pause()
+    this.floating?.pause()
     const show = (sprite: Picture, to: Point, delay: number, duration: number) => {
       if (this.still) this.time.delayedCall(delay, () => sprite.setPosition(to.x, to.y))
       else this.tweens.add({ targets: sprite, x: to.x, y: to.y, delay, duration, ease: 'Sine.inOut' })
@@ -287,7 +306,7 @@ class Picnic extends Phaser.Scene implements Controls {
     this.time.delayedCall(finish + 500, () => {
       this.place()
       this.showing = false
-      this.hover?.resume()
+      this.floating?.resume()
       this.publish()
     })
   }

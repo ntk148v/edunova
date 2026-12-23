@@ -4,7 +4,8 @@ import type { Controls } from '../runtime/contract'
 import { asset } from '../runtime/registry'
 import type { Stage } from '../vision/camera'
 import type { Probe, ProbeSummary, Stats } from '../vision/probe'
-import { playCue, stopCue } from './audio'
+import type { GrabMode } from '../input/hand'
+import { playCue, playTone, stopCue } from './audio'
 import './camera.css'
 
 type Phase = 'off' | 'asking' | 'starting' | 'seeking' | 'tracking' | 'paused' | 'error'
@@ -58,6 +59,8 @@ export function useCamera(introduction: string) {
   const [phase, setPhase] = useState<Phase>('off')
   const [stage, setStage] = useState<Step>('permission')
   const [failure, setFailure] = useState<Failure>('other')
+  // Kept in memory only, so a parent chooses again after a reload.
+  const [grab, setGrab] = useState<GrabMode>('grip')
   const controls = useRef<Controls | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
   const disconnect = useRef<(() => void) | null>(null)
@@ -108,18 +111,21 @@ export function useCamera(introduction: string) {
           if (value === 'paused') void playCue(resolveCue('common.pause'))
           if (value === 'tracking' && !controls.current) void playCue(resolveCue(intro.current))
         },
-        drawProgress(point, progress) {
+        sound: playTone,
+        drawProgress(point, progress, look) {
           const ring = cursor.current
           if (!ring) return
           ring.hidden = !point
           if (!point) return
+          if (look) ring.dataset.look = look
+          else delete ring.dataset.look
           ring.style.left = point.x + 'px'
           ring.style.top = point.y + 'px'
           ring.style.setProperty('--dwell', progress + 'turn')
           ring.setAttribute('aria-valuenow', String(Math.round(progress * 100)))
         },
         error,
-      })
+      }, grab)
       disconnect.current = () => {
         cancelled = true
         close()
@@ -210,7 +216,18 @@ export function useCamera(introduction: string) {
           ref={element => { element?.showModal() }} onCancel={stop}>
           {nova}
           <h2 id="camera-title">Chơi bằng một tay</h2>
-          <p>Camera giúp bé chọn đồ vật bằng cách giữ tay yên cho đến khi vòng tròn đầy.</p>
+          <p>Đưa một tay vào giữa để bắt đầu. Với chuông và nút bấm, bé giữ tay yên cho đến khi vòng tròn đầy.</p>
+          <fieldset>
+            <legend>Cách cầm cà rốt và khối gỗ</legend>
+            <label>
+              <input type="radio" name="grab" checked={grab === 'grip'} onChange={() => setGrab('grip')} />
+              <span><strong>Nắm tay để cầm</strong> Xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</span>
+            </label>
+            <label>
+              <input type="radio" name="grab" checked={grab === 'dwell'} onChange={() => setGrab('dwell')} />
+              <span><strong>Giữ yên để cầm</strong> Giữ tay yên trên đồ vật để cầm, rồi giữ yên trên chỗ thả.</span>
+            </label>
+          </fieldset>
           <p>EduNova chỉ xử lý hình ảnh trên thiết bị này. Không dùng micro, không lưu hay gửi hình ảnh và vị trí tay.</p>
           <p>Tắt camera bất cứ lúc nào để chơi bằng chuột hoặc chạm.</p>
           <div>
@@ -225,7 +242,7 @@ export function useCamera(introduction: string) {
             <path d="M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z" />
           </svg>
           {nova}
-          <p>Đưa một tay vào giữa và giữ yên nhé!</p>
+          <p>Đưa một tay vào giữa và giữ yên nhé!{grab === 'grip' && <><br />Rồi nắm tay để cầm, xòe tay để thả.</>}</p>
         </div>
       )}
       {summary && (
@@ -245,7 +262,15 @@ export function useCamera(introduction: string) {
             : 'Trình duyệt không báo lúc ghi khung hình. Trễ xử lý tính từ lúc hiện khung hình, nên thấp hơn thực tế.'}</p>
         </aside>
       )}
-      {active && <div ref={cursor} className="hand-cursor" hidden role="progressbar" aria-label="Giữ tay để chọn" />}
+      {active && <div ref={cursor} className="hand-cursor" hidden role="progressbar" aria-label="Giữ tay để chọn">
+        <svg className="hand-open" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z" />
+        </svg>
+        <svg className="hand-closed" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 30q0-8 8-8h24q8 0 8 8v10c0 16-12 20-22 20S14 54 14 42Z" />
+          <path d="M23 22v12M32 22v12M41 22v12M14 36q-8-1-6-9 2-5 10-3" />
+        </svg>
+      </div>}
     </>
   )
   return {

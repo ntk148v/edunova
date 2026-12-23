@@ -180,3 +180,29 @@ it('keeps carrying a block across a large drop area until the hand settles', () 
   expect(dwell.sample(floor(1600, 559))).toEqual([])
   expect(dwell.sample(floor(1650, 546))).toEqual([{ kind: 'drop', target: 'floor' }])
 })
+
+describe('Dwell.freeze', () => {
+  it('drops progress and credits no time across the missing samples', () => {
+    const d = createDwell(600)
+    d.sample(on(0, 1, 'select'))
+    d.sample(on(400, 1, 'select'))
+    expect(d.progress()).toBeGreaterThan(0.6)
+    d.freeze()
+    expect(d.progress()).toBe(0)
+    // The hand comes back 300 ms later: the dwell starts again from zero.
+    expect(d.sample(on(700, 1, 'select'))).toEqual([])
+    expect(d.sample(on(1000, 1, 'select'))).toEqual([])
+    expect(d.sample(on(1300, 1, 'select'))).toEqual([{ kind: 'select', target: 'carrot-0' }])
+  })
+
+  it('keeps a fired slot latched so a still hand does not fire twice', () => {
+    const d = createDwell(600)
+    d.sample(on(0, 1, 'select'))
+    expect(d.sample(on(600, 1, 'select'))).toHaveLength(1)
+    d.freeze()
+    for (const ms of [900, 1200, 1500, 1800]) expect(d.sample(on(ms, 1, 'select'))).toEqual([])
+    d.sample(off(1900, 'select'))
+    d.sample(on(2000, 1, 'select'))
+    expect(d.sample(on(2600, 1, 'select'))).toHaveLength(1)
+  })
+})

@@ -49,6 +49,7 @@ class House extends Phaser.Scene implements Controls {
   private beacon!: Phaser.GameObjects.Arc
   private glow!: Phaser.GameObjects.Container
   private effects!: Phaser.GameObjects.Container
+  private hoverRing!: Phaser.GameObjects.Arc
 
   constructor(private port: SessionPort) { super('house') }
 
@@ -69,6 +70,7 @@ class House extends Phaser.Scene implements Controls {
     this.beacon = this.add.circle(door.x, door.y, 80).setStrokeStyle(7, 0xfff3b0, 0.95).setDepth(2)
     this.glow = this.add.container().setDepth(3)
     this.effects = this.add.container().setDepth(200)
+    this.hoverRing = this.add.circle(0, 0, 10).setStrokeStyle(7, 0xfff3b0).setVisible(false)
     if (!this.still) this.time.addEvent({ delay: 2600, loop: true, callback: () => this.puff() })
     this.layout()
     this.port.onReady?.(this)
@@ -220,6 +222,12 @@ class House extends Phaser.Scene implements Controls {
 
   isHolding() { return this.held !== null }
 
+  hover(target: string | null) {
+    const b = target && this.held === null && !this.done ? this.blocks[this.index(target)] : undefined
+    this.hoverRing.setVisible(!!b)
+    if (b) this.hoverRing.setPosition(b.body.x, b.body.y).setRadius(b.size * 0.62).setDepth(b.body.depth + 0.5)
+  }
+
   preview(x: number, y: number) {
     if (this.held !== null) this.blocks[this.held]!.body.setPosition(x, y)
   }
@@ -235,6 +243,7 @@ class House extends Phaser.Scene implements Controls {
       if (!b) return
       this.tweens.killTweensOf(b.body)
       this.held = i
+      this.hoverRing.setVisible(false)
       this.from = { x: b.body.x, y: b.body.y }
       b.body.setDepth(100).setScale(1).setAlpha(1)
       this.lift(b, true)

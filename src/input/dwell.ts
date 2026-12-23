@@ -18,13 +18,15 @@ export function mirror(x: number): number {
 export const HOLD_MS = 650
 
 /** Sample gap in milliseconds that is treated as a lost hand, not a held dwell. */
-const PAUSE_GAP_MS = 800
+export const PAUSE_GAP_MS = 800
 
 /** Dwell state machine: one hand lingers on a target to fire a single action. */
 export interface Dwell {
   sample(frame: Frame): Action[]
   progress(): number
   resume(): void
+  /** Brief loss: drop progress and restart timing on the next sample, but keep a fired slot latched. */
+  freeze(): void
 }
 
 /**
@@ -136,6 +138,12 @@ export function createDwell(holdMs: number): Dwell {
       return []
     },
     progress: () => progress,
+    freeze: () => {
+      tracking = false
+      anchor = undefined
+      heldMs = 0
+      progress = 0
+    },
     resume: () => {
       paused = false
       clear()

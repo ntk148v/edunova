@@ -108,7 +108,7 @@ test('a failed load releases a running camera and records nothing', async ({ pag
   test.setTimeout(45000)
   await prepare(page)
   await page.route(gameModule, route => route.abort())
-  await enable(page)
+  await enable(page, 'dwell')
   await page.getByRole('button', { name: 'Chơi cùng Bông' }).click()
   await expect(page.getByRole('status')).toContainText('Không tải được')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
