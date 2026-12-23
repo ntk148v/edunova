@@ -216,3 +216,81 @@ test('frame timing readout appears only when an adult opens the probe', async ({
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await expect(readout).toContainText('Khung đã xử lý')
 })
+
+// Once in view, the center of each named control must receive the pointer, not a notice above it.
+async function expectClickable(page: Page, ...names: string[]) {
+  for (const name of names) {
+    const target = button(page, name)
+    await target.scrollIntoViewIfNeeded()
+    const box = (await target.boundingBox())!
+    const hit = await target.evaluate((element, { x, y }) => element.contains(document.elementFromPoint(x, y)),
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+    expect(hit, name).toBe(true)
+  }
+}
+
+for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) {
+  test(`a slow hand model stays cancellable and retries at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.addInitScript(() => Object.assign(window, { stall: true }))
+    await prepare(page)
+    await page.route('**/vision/detector.ts*', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'export const createDetector = () => window.stall ? new Promise(() => {})'
+        + ' : Promise.resolve({ detect: () => window.palms ?? [], close() {} })',
+    }))
+    await page.clock.install()
+    const html = page.locator('html')
+    const preparing = page.getByText(/chuẩn bị nhận diện tay… Lần đầu/i)
+    const start = async () => {
+      await button(page, 'Chơi bằng camera').click()
+      await button(page, 'Bật camera').click()
+      await expect(preparing).toBeInViewport({ ratio: 0.95 })
+      await expect(html).toHaveAttribute('data-video', 'live')
+      await expectClickable(page, 'Hủy bật camera', 'Chơi ngay')
+    }
+
+    await start()
+    await button(page, 'Hủy bật camera').click()
+    await expect(html).toHaveAttribute('data-video', 'ended')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+
+    await start()
+    await page.clock.fastForward(120_000)
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText('nhận diện tay quá lâu')
+    await expect(alert).toBeInViewport({ ratio: 0.95 })
+    await expect(html).toHaveAttribute('data-video', 'ended')
+    await expectClickable(page, 'Chơi bằng camera', 'Chơi ngay', 'Thử lại', 'Đóng thông báo')
+
+    await page.evaluate(() => Object.assign(window, { stall: false }))
+    await button(page, 'Thử lại').click()
+    await expect(page.getByText(/một tay vào giữa/i)).toBeVisible()
+    await expect(html).toHaveAttribute('data-video', 'live')
+    await button(page, 'Tắt camera').click()
+    await expect(html).toHaveAttribute('data-video', 'ended')
+  })
+}
+
+test('a stalled camera step times out and releases a late stream', async ({ page }) => {
+  const requested: string[] = []
+  page.on('request', request => requested.push(request.url()))
+  await prepare(page)
+  await page.evaluate(() => {
+    const devices = navigator.mediaDevices
+    const real = devices.getUserMedia
+    devices.getUserMedia = constraints => new Promise(grant => {
+      Object.assign(window, { grant: () => grant(real.call(devices, constraints)) })
+    })
+  })
+  await page.clock.install()
+  await button(page, 'Chơi bằng camera').click()
+  await button(page, 'Bật camera').click()
+  await expect(page.getByText('Đang mở camera…')).toBeVisible()
+  await page.waitForFunction(() => 'grant' in window)
+  await page.clock.fastForward(30_000)
+  await expect(page.getByRole('alert')).toContainText('Camera chưa gửi hình')
+  await page.evaluate(() => (window as unknown as { grant(): void }).grant())
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  expect(requested.some(url => url.includes('/vision/detector'))).toBe(false)
+})

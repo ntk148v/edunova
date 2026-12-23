@@ -1,5 +1,7 @@
-import { expect, it, vi } from 'vitest'
-import { createCamera, type Palm } from '../src/vision/camera'
+import { afterEach, expect, it, vi } from 'vitest'
+import { createCamera, MODEL_MS, StartupTimeout, type Palm } from '../src/vision/camera'
+
+afterEach(() => { vi.useRealTimers() })
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -87,6 +89,54 @@ it('closes a late detector without disturbing a newer session', async () => {
   expect(video.srcObject).toBe(stream)
   expect(video.requestVideoFrameCallback).toHaveBeenCalledTimes(1)
   camera.stop()
+})
+
+it('bounds a stalled model download, then closes the late detector on arrival', async () => {
+  vi.useFakeTimers()
+  const { camera, createDetector, detector, track, video, onFrame } = fixture()
+  const late = deferred<typeof detector>()
+  createDetector.mockReturnValueOnce(late.promise)
+  const onStage = vi.fn()
+  const pending = camera.start(onFrame, undefined, onStage)
+  const outcome = pending.then(() => 'resolved', (error: unknown) => error)
+  await vi.advanceTimersByTimeAsync(MODEL_MS - 1)
+  expect(onStage.mock.calls).toEqual([['model']])
+  expect(track.stop).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+  const error = await outcome
+  expect(error).toBeInstanceOf(StartupTimeout)
+  expect((error as StartupTimeout).stage).toBe('model')
+  expect(track.stop).toHaveBeenCalledTimes(1)
+  expect(video.srcObject).toBeNull()
+  late.resolve(detector)
+  await late.promise
+  expect(detector.close).toHaveBeenCalledTimes(1)
+  expect(video.requestVideoFrameCallback).not.toHaveBeenCalled()
+  expect(onFrame).not.toHaveBeenCalled()
+  expect(onStage).toHaveBeenCalledTimes(1)
+})
+
+it('cancel during a slow model load stays silent and a retry starts cleanly', async () => {
+  vi.useFakeTimers()
+  const { camera, createDetector, detector, track, video, onFrame, onError } = fixture()
+  const late = deferred<typeof detector>()
+  createDetector.mockReturnValueOnce(late.promise)
+  const first = camera.start(onFrame, onError)
+  await vi.advanceTimersByTimeAsync(1000)
+  camera.stop()
+  expect(track.stop).toHaveBeenCalledTimes(1)
+  const onStage = vi.fn()
+  await camera.start(onFrame, onError, onStage)
+  expect(onStage.mock.calls).toEqual([['model'], ['frame']])
+  // The cancelled timer and the late detector must not touch the new session.
+  await vi.advanceTimersByTimeAsync(MODEL_MS)
+  late.resolve({ ...detector, close: vi.fn() })
+  await expect(first).resolves.toBeUndefined()
+  expect(onError).not.toHaveBeenCalled()
+  expect(detector.close).not.toHaveBeenCalled()
+  expect(video.requestVideoFrameCallback).toHaveBeenCalledTimes(1)
+  camera.stop()
+  expect(detector.close).toHaveBeenCalledTimes(1)
 })
 
 it('stop twice cancels the first scheduled frame and releases each resource once', async () => {

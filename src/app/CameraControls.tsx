@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { resolveCue } from '../content/catalog'
 import type { Controls } from '../runtime/contract'
 import { asset } from '../runtime/registry'
+import type { Stage } from '../vision/camera'
 import type { Probe, ProbeSummary, Stats } from '../vision/probe'
 import { playCue, stopCue } from './audio'
 import './camera.css'
@@ -10,16 +11,46 @@ type Phase = 'off' | 'asking' | 'starting' | 'seeking' | 'tracking' | 'paused' |
 
 // An adult opens the page with this query to measure frame timing. Nothing is stored or sent.
 const probing = () => new URLSearchParams(location.search).has('kiem-tra-camera')
+// Covers module loading, the permission prompt and video start. The model step has its own bound.
+const CAMERA_MS = 30_000
 const ms = (s: Stats | null) => s ? `${s.p50} / ${s.p95} / ${s.max} ms` : '—'
+
+const stages: Record<Stage | 'camera', string> = {
+  camera: 'Đang mở camera…',
+  model: 'Đang chuẩn bị nhận diện tay… Lần đầu có thể mất vài phút.',
+  frame: 'Đang chờ hình đầu tiên từ camera…',
+}
+type Failure = 'denied' | 'video' | 'model' | 'other'
+const failures: Record<Failure, string> = {
+  denied: 'Trình duyệt chưa cho dùng camera. Hãy cho phép camera rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
+  video: 'Camera chưa gửi hình. Hãy đóng ứng dụng khác đang dùng camera rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
+  model: 'Chuẩn bị nhận diện tay quá lâu. Hãy kiểm tra mạng rồi thử lại, hoặc chơi bằng chuột hoặc chạm nhé!',
+  other: 'Không dùng được camera. Hãy thử lại, hoặc cả nhà chơi bằng chuột hoặc chạm nhé!',
+}
+// The in-flow welcome notice can open below the fold on a portrait screen.
+const reveal = (element: HTMLElement | null) => {
+  if (element?.closest('.welcome-actions')) element.scrollIntoView({ block: 'nearest' })
+}
+function classify(error: unknown): Failure {
+  if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) return 'denied'
+  if (typeof error === 'object' && error && 'stage' in error) {
+    if (error.stage === 'model') return 'model'
+    if (error.stage === 'video') return 'video'
+  }
+  return 'other'
+}
 
 export function useCamera(introduction: string) {
   const intro = useRef(introduction)
   useEffect(() => { intro.current = introduction }, [introduction])
   const [phase, setPhase] = useState<Phase>('off')
+  const [stage, setStage] = useState<Stage | 'camera'>('camera')
+  const [failure, setFailure] = useState<Failure>('other')
   const controls = useRef<Controls | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
   const disconnect = useRef<(() => void) | null>(null)
   const pause = useRef<(() => void) | null>(null)
+  const failStart = useRef<((cause: unknown) => void) | null>(null)
   const [probe, setProbe] = useState<Probe | null>(null)
   const [summary, setSummary] = useState<ProbeSummary | null>(null)
   const live = phase === 'seeking' || phase === 'tracking' || phase === 'paused'
@@ -33,14 +64,19 @@ export function useCamera(introduction: string) {
   }
 
   async function enable() {
+    disconnect.current?.()
     setPhase('starting')
+    setStage('camera')
     controls.current?.dispatch({ kind: 'cancel' })
     let cancelled = false
     disconnect.current = () => { cancelled = true }
-    function error() {
+    function error(cause?: unknown) {
+      if (cancelled) return
       stop()
+      setFailure(classify(cause))
       setPhase('error')
     }
+    failStart.current = error
     try {
       const [{ createCamera }, { connectHand }, measure] = await Promise.all([
         import('../vision/camera'), import('../input/hand'),
@@ -50,9 +86,10 @@ export function useCamera(introduction: string) {
       const next = measure?.createProbe() ?? null
       setProbe(next)
       setSummary(null)
-      disconnect.current = connectHand(createCamera(undefined, next?.record), {
+      const close = connectHand(createCamera(undefined, next?.record), {
         controls: () => controls.current,
         ready: callback => { pause.current = callback },
+        starting: setStage,
         state: value => {
           setPhase(value)
           if (value === 'seeking') void playCue(resolveCue('common.hand'))
@@ -71,10 +108,21 @@ export function useCamera(introduction: string) {
         },
         error,
       })
-    } catch {
-      if (!cancelled) error()
+      disconnect.current = () => {
+        cancelled = true
+        close()
+      }
+    } catch (cause) {
+      error(cause)
     }
   }
+
+  useEffect(() => {
+    if (phase !== 'starting' || stage !== 'camera') return
+    // Late tracks after this timeout are released by the camera itself.
+    const timer = setTimeout(() => failStart.current?.({ stage: 'video' }), CAMERA_MS)
+    return () => clearTimeout(timer)
+  }, [phase, stage])
 
   useEffect(() => {
     // Keep the last numbers readable after stop, but stop refreshing them.
@@ -133,6 +181,15 @@ export function useCamera(introduction: string) {
   )
   const nova = <span className="nova-sprite" aria-hidden="true"
     style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
+  // A key per state remounts the notice, so the reveal runs again when its text grows.
+  // The welcome screen places this in flow. A fixed notice there covers the main buttons on a phone.
+  const notice = phase === 'error' ? (
+    <p key="error" className="camera-notice" role="alert" ref={reveal}>
+      {failures[failure]}
+      <button type="button" onClick={enable}>Thử lại</button>
+      <button type="button" onClick={stop} aria-label="Đóng thông báo">×</button>
+    </p>
+  ) : phase === 'starting' ? <p key={stage} className="camera-notice" aria-live="polite" ref={reveal}>{stages[stage]}</p> : null
   const overlay = (
     <>
       {phase === 'asking' && (
@@ -149,13 +206,6 @@ export function useCamera(introduction: string) {
           </div>
         </dialog>
       )}
-      {phase === 'error' && (
-        <p className="camera-notice" role="alert">
-          Không dùng được camera. Cả nhà chơi bằng chuột hoặc chạm nhé!
-          <button type="button" onClick={stop} aria-label="Đóng thông báo">×</button>
-        </p>
-      )}
-      {phase === 'starting' && <p className="camera-notice">Đang mở camera…</p>}
       {(phase === 'seeking' || phase === 'paused') && (
         <div className="camera-guide">
           <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -186,7 +236,7 @@ export function useCamera(introduction: string) {
     </>
   )
   return {
-    buttons, overlay, active, stop, toggle,
+    buttons, overlay, notice, active, stop, toggle,
     onReady(input: Controls | null) { controls.current = input },
   }
 }

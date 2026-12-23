@@ -7,6 +7,7 @@ interface WelcomeProps {
   onToys?: () => void
   onDirectPlay?: () => void
   cameraButtons?: ReactNode
+  cameraNotice?: ReactNode
   onCamera: () => void
   onParents: () => void
   onSound: () => void
@@ -33,7 +34,7 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, onCamera, onParents, onSound, onHint, muted }: WelcomeProps) {
+export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, cameraNotice, onCamera, onParents, onSound, onHint, muted }: WelcomeProps) {
   return (
     <main
       className="welcome"
@@ -95,6 +96,7 @@ export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, onCamera,
               Chơi bằng camera
             </button>
           )}
+          {cameraNotice}
         </div>
 
         <div className="welcome-friends">

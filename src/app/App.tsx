@@ -64,6 +64,7 @@ export function App() {
     return <>
       <Toybox play={start} back={() => navigate('welcome')}>{camera.buttons}</Toybox>
       {camera.overlay}
+      {camera.notice}
     </>
   }
 
@@ -76,6 +77,7 @@ export function App() {
           {camera.buttons}
         </Play>
         {camera.overlay}
+        {camera.notice}
       </main>
     )
   }
@@ -91,6 +93,7 @@ export function App() {
         } : undefined}
         onCamera={camera.toggle}
         cameraButtons={camera.active ? camera.buttons : null}
+        cameraNotice={camera.notice}
         onDirectPlay={() => { camera.stop(); start(firstGame) }}
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}

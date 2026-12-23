@@ -1,5 +1,5 @@
 import type { Controls } from '../runtime/contract'
-import type { Camera, Palm } from '../vision/camera'
+import type { Camera, Palm, Stage } from '../vision/camera'
 import { createDwell, HOLD_MS, mirror, type Frame } from './dwell'
 import { toScene } from './pointer'
 
@@ -8,7 +8,8 @@ export interface HandPort {
   drawProgress(point: Palm | null, progress: number): void
   state(value: 'seeking' | 'tracking' | 'paused'): void
   ready(pause: () => void): void
-  error(): void
+  starting(stage: Stage): void
+  error(error?: unknown): void
 }
 
 export function connectHand(camera: Camera, port: HandPort): () => void {
@@ -33,7 +34,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   // A stalled decoder may never deliver another sample to the dwell tracker.
   function watch() {
     clearTimeout(timeout)
-    timeout = window.setTimeout(port.error, 3000)
+    timeout = window.setTimeout(() => port.error(), 3000)
   }
 
   function frame(palms: Palm[]) {
@@ -96,7 +97,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   }
 
   window.addEventListener('resize', pause)
-  void camera.start(frame, port.error).then(() => {
+  void camera.start(frame, port.error, port.starting).then(() => {
     if (!stopped && first) watch()
   }, port.error)
   return () => {

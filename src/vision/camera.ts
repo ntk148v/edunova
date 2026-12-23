@@ -3,9 +3,33 @@ import type { FrameTiming } from './probe'
 
 export type { Palm }
 
+/** Startup steps an adult can see. No step reports fake progress. */
+export type Stage = 'model' | 'frame'
+
+// The first model download can be slow on a weak network. The UI bounds the earlier camera step.
+export const MODEL_MS = 120_000
+
+export class StartupTimeout extends Error {
+  readonly stage = 'model'
+  constructor() {
+    super('Hand model startup timed out')
+  }
+}
+
+function within<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new StartupTimeout()), ms)
+    promise.then(resolve, reject).finally(() => clearTimeout(timer))
+  })
+}
+
 export interface Camera {
   /** Startup errors reject. A stopped or superseded start resolves silently. */
-  start(onFrame: (palms: Palm[]) => void, onError?: (error: unknown) => void): Promise<void>
+  start(
+    onFrame: (palms: Palm[]) => void,
+    onError?: (error: unknown) => void,
+    onStage?: (stage: Stage) => void,
+  ): Promise<void>
   stop(): void
 }
 
@@ -33,7 +57,7 @@ export function createCamera(deps: CameraDeps = browser, onTiming?: (timing: Fra
     release?.()
   }
 
-  const start: Camera['start'] = async (onFrame, onError) => {
+  const start: Camera['start'] = async (onFrame, onError, onStage) => {
     stop()
     const video = deps.createVideo()
     let stream: MediaStream | undefined
@@ -103,11 +127,16 @@ export function createCamera(deps: CameraDeps = browser, onTiming?: (timing: Fra
       await video.play()
       if (active !== release) return
 
-      detector = await deps.createDetector()
-      if (active !== release) {
-        detector.close()
-        return
-      }
+      onStage?.('model')
+      const loading = deps.createDetector()
+      // Take ownership on arrival. A detector that arrives after stop or timeout closes at once.
+      void loading.then(value => {
+        if (active === release) detector = value
+        else value.close()
+      }, () => {})
+      await within(loading, MODEL_MS)
+      if (active !== release) return
+      onStage?.('frame')
       frame = video.requestVideoFrameCallback(processFrame)
     } catch (error) {
       if (active !== release) return

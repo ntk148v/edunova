@@ -47,6 +47,17 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  /* Busy and error text must not block the cancel, retry or mouse and touch controls under it. */
+  pointer-events: none;
+}
+
+.camera-notice button { pointer-events: auto; }
+.welcome-actions .camera-notice {
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: min(94vw, 22em);
+  font-size: 0.85em;
 }
 
 .camera-guide, .hand-cursor {
