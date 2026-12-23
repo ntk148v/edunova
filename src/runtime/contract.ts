@@ -33,6 +33,7 @@ export interface SessionPort {
 export type Action =
   | { kind: 'select' | 'grab' | 'drop'; target: string }
   | { kind: 'cancel' | 'pause'; /** A deliberate hand release over nothing: return the item gently. */ gentle?: true }
+  | { kind: 'pause'; /** The only hand left the camera for longer than the loss grace. */ reason: 'lost' }
 
 export interface PlayState {
   task: string

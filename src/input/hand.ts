@@ -23,6 +23,8 @@ export interface HandPort {
 export const LOSS_GRACE_MS = 400
 /** A pointing aim survives uncertain frames this long. Uncertain frames never pop. */
 export const POINT_AIM_MS = 150
+/** Right after centering, a fingertip still on the center cannot pop for this long. */
+export const CENTER_GUARD_MS = 250
 // The inner part of the camera frame maps to the screen, so a whole hand stays in view at the edges.
 const MARGIN = 0.1
 
@@ -54,9 +56,15 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   let lost: number | null = null
   // Carrying through a brief loss: an open hand on return cancels, it never drops.
   let recheck = false
+  // When play began from the center, until the fingertip leaves it or the guard ends.
+  let centeredAt: number | null = null
   let timeout: number
 
-  function pause() {
+  function nearCenter(x: number, y: number) {
+    return Math.hypot(x - innerWidth / 2, y - innerHeight / 2) <= Math.min(innerWidth, innerHeight) * 0.12
+  }
+
+  function pause(reason?: 'lost') {
     dwell.resume()
     grip.reset()
     tap.reset()
@@ -65,13 +73,16 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     firedAt = null
     lost = null
     recheck = false
+    centeredAt = null
     port.drawProgress(null, 0)
     port.controls()?.hover?.(null)
     if (!tracking) return
     tracking = false
-    port.controls()?.dispatch({ kind: 'pause' })
+    port.controls()?.dispatch(reason ? { kind: 'pause', reason } : { kind: 'pause' })
     port.state('paused')
   }
+
+  const resized = () => pause()
 
   // A stalled decoder may never deliver another sample to the dwell tracker.
   function watch() {
@@ -97,7 +108,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     if (tracking && gap > PAUSE_GAP_MS) return pause()
     if (tracking && !palms.length && last) {
       lost ??= ms
-      if (ms - lost > LOSS_GRACE_MS) return pause()
+      if (ms - lost > LOSS_GRACE_MS) return pause('lost')
       // Freeze: no progress, no grab or drop, and no time credited across the gap.
       dwell.freeze()
       tap.interrupt()
@@ -150,7 +161,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     let scene: [number, number] | null = null
     let kind: 'select' | 'grab' | 'drop' = 'select'
     if (!tracking) {
-      if (Math.hypot(x - innerWidth / 2, y - innerHeight / 2) <= Math.min(innerWidth, innerHeight) * 0.12) {
+      if (nearCenter(x, y)) {
         if (!waitForLeave) target = 'center'
       } else waitForLeave = false
     } else if (button) {
@@ -170,10 +181,16 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     const tip = tipped && board?.isConnected ? place(palm.tip!) : null
     const tipAt = tip ? toScene(tip.x, tip.y, board!.getBoundingClientRect()) : null
 
+    // A finger that already points at the center as play begins must not tap there at once.
+    if (centeredAt !== null) {
+      const t = palm.tip && place(palm.tip)
+      if (ms - centeredAt >= CENTER_GUARD_MS || (t && !nearCenter(t.x, t.y))) centeredAt = null
+    }
+
     let look: Look | undefined
     if (tracking) {
       const tappable = target !== null && !controls?.isHolding() && controls?.isTappable?.(target) === true
-      const popped = tap.sample(pointing, pointing && tappable ? target : null, tipAt, ms)
+      const popped = tap.sample(pointing, pointing && tappable && centeredAt === null ? target : null, tipAt, ms)
       if (popped) controls!.dispatch({ kind: 'select', target: popped })
       const holding = controls?.isHolding() ?? false
       if (holding && recheck && grip.confirmed()) {
@@ -208,18 +225,19 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     firedAt = aim
     if (!tracking) {
       tracking = true
+      centeredAt = ms
       port.state('tracking')
     } else if (button) button.click()
     else controls?.dispatch(action)
   }
 
-  window.addEventListener('resize', pause)
+  window.addEventListener('resize', resized)
   void camera.start(frame, port.error, port.starting).then(() => {
     if (!stopped && first) watch()
   }, port.error)
   return () => {
     stopped = true
-    window.removeEventListener('resize', pause)
+    window.removeEventListener('resize', resized)
     clearTimeout(timeout)
     camera.stop()
     port.drawProgress(null, 0)

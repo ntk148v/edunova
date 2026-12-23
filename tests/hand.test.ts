@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Controls } from '../src/runtime/contract'
+import type { Action, Controls } from '../src/runtime/contract'
 import type { Camera, Palm } from '../src/vision/camera'
 
 // The board fills a 1200×720 window, so screen and scene coordinates match.
@@ -16,16 +16,25 @@ let now = 0
 let send: (palms: Palm[]) => void
 let draws: { point: { x: number; y: number } | null; look?: string }[]
 let selected: string[]
+let actions: Action[]
+let trackingAt: number | null
+let resize: () => void
 
 beforeEach(() => {
   now = 0
   draws = []
   selected = []
+  actions = []
+  trackingAt = null
   const board = new Board()
   vi.stubGlobal('HTMLCanvasElement', Board)
   vi.stubGlobal('innerWidth', 1200)
   vi.stubGlobal('innerHeight', 720)
-  vi.stubGlobal('window', { addEventListener() {}, removeEventListener() {}, setTimeout: () => 0 })
+  vi.stubGlobal('window', {
+    addEventListener: (_: string, f: () => void) => { resize = f },
+    removeEventListener() {},
+    setTimeout: () => 0,
+  })
   vi.stubGlobal('document', { elementFromPoint: () => board })
   vi.spyOn(performance, 'now').mockImplementation(() => now)
 })
@@ -35,13 +44,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function start() {
+async function start(hitTest: Controls['hitTest'] = (x, y) => Math.hypot(x - 300, y - 300) < 80 ? 'bubble-1' : null, hold = true) {
   const { connectHand } = await import('../src/input/hand')
   const controls: Controls = {
     // One bubble around (300, 300); the palm below it at (300, 420) is over nothing.
-    hitTest: (x, y) => Math.hypot(x - 300, y - 300) < 80 ? 'bubble-1' : null,
-    isTappable: target => target.startsWith('bubble-'),
-    dispatch: action => { if (action.kind === 'select') selected.push(action.target) },
+    hitTest,
+    isTappable: target => target.startsWith('bubble-') || target === 'drum',
+    dispatch: action => {
+      actions.push(action)
+      if (action.kind === 'select') selected.push(action.target)
+    },
     isHolding: () => false,
     preview() {},
     next() {},
@@ -52,14 +64,14 @@ async function start() {
     drawProgress: (point, _progress, look) => draws.push({
       point: point && { x: Math.round(point.x), y: Math.round(point.y) }, look,
     }),
-    state() {},
+    state: value => { if (value === 'tracking') trackingAt ??= now },
     ready() {},
     starting() {},
     error() {},
   })
   await Promise.resolve()
   // Hold an open palm in the center to start play.
-  for (; now <= 800; now += 33) send([{ ...camera(600, 360), pose: 'open' }])
+  if (hold) for (; now <= 800; now += 33) send([{ ...camera(600, 360), pose: 'open' }])
 }
 
 function frame(pose: Palm['pose'], tip = true) {
@@ -155,5 +167,81 @@ describe('connectHand aim smoothing', () => {
     // Come back and point at it with a small tremor.
     for (let i = 0; i < 8; i++) at('point', [300, 420], [300 + (i % 2 ? 5 : -5), 300 + (i % 3 ? 4 : -4)])
     expect(selected).toEqual(['bubble-1'])
+  })
+})
+
+const drum: Controls['hitTest'] = (x, y) => Math.hypot(x - 600, y - 360) < 80 ? 'drum' : null
+const pauses = () => actions.filter(a => a.kind === 'pause')
+
+/** Center with an open palm while the fingertip already rests on the center drum. */
+async function centerOnDrum() {
+  await start(drum, false)
+  while (trackingAt === null) at('open', [600, 400], [600, 360])
+  return trackingAt
+}
+
+describe('connectHand center tap guard', () => {
+  it('does not pop the center drum under a finger that was already there as play begins', async () => {
+    const begun = await centerOnDrum()
+    while (now < begun + 240) at('point', [600, 400], [600, 360])
+    expect(selected).toEqual([])
+    while (now < begun + 600) at('point', [600, 400], [600, 360])
+    expect(selected).toEqual(['drum'])
+  })
+
+  it('drums with no delay after the fingertip leaves the center, even when back at once', async () => {
+    const begun = await centerOnDrum()
+    at('point', [800, 400], [800, 360])
+    let popped: number | null = null
+    while (popped === null && now < begun + 600) {
+      at('point', [600, 400], [600, 360])
+      if (selected.length) popped = now
+    }
+    // Back on the drum after one frame away: the normal 120 ms run, well inside the guard time.
+    expect(popped).not.toBe(null)
+    expect(popped!).toBeLessThan(begun + 250)
+  })
+
+  it('keeps aiming and popping away from the center unchanged', async () => {
+    await start(undefined, false)
+    while (trackingAt === null) at('open', [600, 360], [600, 300])
+    // Straight to the bubble right after centering: it pops on the fifth frame as always.
+    for (let i = 0; i < 4; i++) at('point', [300, 420], [300, 300])
+    expect(selected).toEqual([])
+    at('point', [300, 420], [300, 300])
+    expect(selected).toEqual(['bubble-1'])
+  })
+})
+
+describe('connectHand pause reasons', () => {
+  it('marks only a loss past the grace time as lost', async () => {
+    await start()
+    for (let i = 0; i < 14; i++) {
+      now += 33
+      send([])
+    }
+    expect(pauses()).toEqual([{ kind: 'pause', reason: 'lost' }])
+  })
+
+  it('keeps a plain pause for two hands', async () => {
+    await start()
+    now += 33
+    send([{ ...camera(300, 420), pose: 'open' }, { ...camera(900, 420), pose: 'open' }])
+    expect(pauses()).toEqual([{ kind: 'pause' }])
+  })
+
+  it('keeps a plain pause for a resize', async () => {
+    await start()
+    resize()
+    expect(pauses()).toEqual([{ kind: 'pause' }])
+  })
+
+  it('keeps a plain pause for a hand back far away after a brief loss', async () => {
+    await start()
+    at('open', [300, 420])
+    now += 33
+    send([])
+    at('open', [1100, 100])
+    expect(pauses()).toEqual([{ kind: 'pause' }])
   })
 })
