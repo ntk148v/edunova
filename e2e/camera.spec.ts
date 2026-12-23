@@ -1,5 +1,24 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, choose, enable, point, prepare } from './hand-fixture'
+import { button, consent, enable, enableHere, point, prepare, type Pose } from './hand-fixture'
+
+// Hold each hand shape over a board point long enough to count as stable.
+function board(page: Page) {
+  return async (x: number, y: number, pose: Pose = 'open', hands = 1) => {
+    await point(page, 'canvas', x / 1200, y / 720, hands, pose)
+    if (hands === 1) await page.waitForTimeout(250)
+  }
+}
+
+/** A fist after an open hand picks up. An open hand after a fist drops. */
+async function grab(page: Page, x: number, y: number) {
+  await board(page)(x, y, 'open')
+  await board(page)(x, y, 'closed')
+}
+
+async function drop(page: Page, x: number, y: number) {
+  await board(page)(x, y, 'closed')
+  await board(page)(x, y, 'open')
+}
 
 test('resume with touch without scoring interruption', async ({ page, hasTouch }) => {
   test.setTimeout(45000)
@@ -9,39 +28,37 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
     await page.getByRole('checkbox', { name: 'Chế độ gia đình' }).check()
     await button(page, 'Quay lại').click()
   }
-  await enable(page, 'dwell')
   const center = () => point(page, 'html')
-  const board = (x: number, y: number, hands = 1) => point(page, 'canvas', x / 1200, y / 720, hands)
+  const hand = board(page)
   const status = page.getByRole('status')
   const guide = page.getByText(/một tay vào giữa/i)
+  await button(page, 'Chơi ngay').click()
+  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
+  await enableHere(page)
   await expect(guide).toBeVisible()
   await center()
   await expect(guide).toBeHidden()
-  const intro = page.waitForRequest('**/common/intro.wav')
-  await point(page, '[data-hand=nova]')
-  await intro
-  await point(page, '[data-hand=bong]')
-  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
-  await board(132, 565)
+  await grab(page, 132, 565)
   await expect(status).toContainText('Đang cầm')
-  await board(600, 533)
+  await drop(page, 600, 533)
   await expect(status).toContainText('Đĩa 1 có 1 củ')
-  await board(1068, 610)
+  // The bell keeps the 650 ms hold.
+  await hand(1068, 610)
   await expect(button(page, 'Chơi tiếp')).toBeVisible()
   await point(page, '[data-hand=next]')
   await expect(status).toContainText('Giỏ còn 2 củ')
-  await board(96, 565)
+  await grab(page, 96, 565)
   await expect(status).toContainText('Đang cầm')
-  await board(360, 533)
+  await drop(page, 360, 533)
   await expect(status).toContainText('Đĩa 1 có 1 củ')
-  await board(132, 565)
+  await grab(page, 132, 565)
   await expect(status).toContainText('Đang cầm')
-  await board(840, 533)
-  await expect.poll(async () => Number(await page.getByRole('progressbar').getAttribute('aria-valuenow'))).toBeGreaterThan(10)
-  await board(840, 533, hasTouch ? 0 : 2)
+  await hand(840, 533, 'closed')
+  // A lost hand pauses after the short grace. A second hand pauses at once. Both return the carrot.
+  await hand(840, 533, 'closed', hasTouch ? 0 : 2)
   await expect(guide).toBeVisible()
   await expect(status).not.toContainText('Đang cầm')
-  await board(840, 533)
+  await hand(840, 533)
   await page.waitForTimeout(1000)
   await expect(guide).toBeVisible()
   await button(page, 'Tắt camera').click()
@@ -58,12 +75,12 @@ test('resume with touch without scoring interruption', async ({ page, hasTouch }
   await expect(button(page, 'Chơi tiếp')).toBeVisible()
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
 })
 
 test('turn-taking needs reacquisition and a hidden page stays off', async ({ page, hasTouch }) => {
   await prepare(page)
-  await enable(page, 'dwell')
+  await enable(page)
   await point(page, 'html')
   const guide = page.getByText(/một tay vào giữa/i)
   await expect(guide).toBeHidden()
@@ -84,7 +101,7 @@ test('turn-taking needs reacquisition and a hidden page stays off', async ({ pag
     } else window.dispatchEvent(new PageTransitionEvent('pagehide'))
   }, hasTouch)
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
-  await expect(button(page, 'Chơi bằng camera')).toBeVisible()
+  await expect(button(page, 'Bật camera')).toBeVisible()
 })
 
 test('denied or busy camera explains the cause and returns to ordinary play', async ({ page, hasTouch }) => {
@@ -93,11 +110,20 @@ test('denied or busy camera explains the cause and returns to ordinary play', as
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Camera', name) }
   }, name)
   await page.goto('./')
-  await button(page, 'Chơi bằng camera').click()
-  await button(page, 'Bật camera').click()
-  await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Camera đang bận' : 'chưa cho dùng camera')
+  // The camera starts only inside a game or the toy box, after the consent dialog.
   await button(page, 'Chơi ngay').click()
-  await expect(page.locator('canvas')).toBeVisible()
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
+  await (await consent(page)).click()
+  await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Camera đang bận' : 'chưa cho dùng camera')
+  const canvas = page.locator('canvas')
+  const box = (await canvas.boundingBox())!
+  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]]) {
+    const position = { x: x * box.width / 1200, y: y * box.height / 720 }
+    if (hasTouch) await canvas.tap({ position })
+    else await canvas.click({ position })
+  }
+  await expect(button(page, 'Chơi tiếp')).toBeVisible()
 })
 
 async function startGuidedRound(page: Page) {
@@ -112,9 +138,7 @@ async function startGuidedRound(page: Page) {
     await canvas.click({ position: { x: x * box.width / 1200, y: y * box.height / 720 } })
   }
   await button(page, 'Chơi tiếp').click()
-  await button(page, 'Bật camera').click()
-  await choose(page, 'dwell')
-  await page.getByRole('dialog').getByRole('button', { name: 'Bật camera' }).click()
+  await enableHere(page)
   await point(page, 'html')
   await expect(button(page, 'Tạm dừng')).toBeEnabled()
   return status
@@ -123,7 +147,7 @@ async function startGuidedRound(page: Page) {
 test('leaving after a lost hand or during a paused hint skips assessment', async ({ page, hasTouch }) => {
   const status = await startGuidedRound(page)
   if (hasTouch) {
-    await point(page, 'canvas', 96 / 1200, 565 / 720)
+    await grab(page, 96, 565)
     await expect(status).toContainText('Đang cầm')
     await point(page, 'canvas', 0.1, 0.8, 0)
     await expect(status).not.toContainText('Đang cầm')
@@ -135,15 +159,15 @@ test('leaving after a lost hand or during a paused hint skips assessment', async
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
 })
 
 test('stopping camera tracking with empty hands skips assessment', async ({ page, hasTouch }) => {
   const status = await startGuidedRound(page)
   if (hasTouch) {
-    await point(page, 'canvas', 96 / 1200, 565 / 720)
+    await grab(page, 96, 565)
     await expect(status).toContainText('Đang cầm')
-    await point(page, 'canvas', 360 / 1200, 533 / 720)
+    await drop(page, 360, 533)
     await expect(status).toContainText('Đĩa 1 có 1 củ')
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
     await expect(status).toContainText('Đĩa 1 có 1 củ')
@@ -155,7 +179,7 @@ test('stopping camera tracking with empty hands skips assessment', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
 })
 
 test('losing a tracked hand before the first grab skips assessment', async ({ page }) => {
@@ -164,12 +188,12 @@ test('losing a tracked hand before the first grab skips assessment', async ({ pa
   await expect(page.getByText(/một tay vào giữa/i)).toBeVisible()
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
 })
 
 test('intentional exit while still tracking records an unfinished round', async ({ page }) => {
   const status = await startGuidedRound(page)
-  await point(page, 'canvas', 96 / 1200, 565 / 720)
+  await grab(page, 96, 565)
   await expect(status).toContainText('Đang cầm')
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
@@ -185,8 +209,8 @@ test('a stalled or failed detector releases the camera', async ({ page, hasTouch
       ? 'export const createDetector = async () => ({ detect: () => new Promise(() => {}), close() {} })'
       : 'export const createDetector = async () => { throw new Error("Model missing") }',
   }))
-  await button(page, 'Chơi bằng camera').click()
-  await button(page, 'Bật camera').click()
+  await button(page, 'Hộp đồ chơi').click()
+  await (await consent(page)).click()
   await expect(page.getByRole('alert')).toContainText(hasTouch ? 'Chưa nhận được hình' : 'Không dùng được camera')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
 })
@@ -195,7 +219,7 @@ test('frame timing readout appears only when an adult opens the probe', async ({
   const requested: string[] = []
   page.on('request', request => requested.push(request.url()))
   await prepare(page)
-  await enable(page, 'dwell')
+  await enable(page)
   await point(page, 'html')
   await expect(page.getByText(/một tay vào giữa/i)).toBeHidden()
   await page.waitForTimeout(1200)
@@ -203,7 +227,7 @@ test('frame timing readout appears only when an adult opens the probe', async ({
   expect(requested.some(url => url.includes('/vision/probe'))).toBe(false)
 
   await prepare(page, './?kiem-tra-camera')
-  await enable(page, 'dwell')
+  await enable(page)
   const readout = page.getByRole('complementary', { name: 'Đo kỹ thuật camera' })
   await expect(readout).toContainText('650 ms, tính riêng')
   await expect(readout).toContainText(/Trễ xử lý\d+ \/ \d+ \/ \d+ ms/)
@@ -241,15 +265,16 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
       body: 'export const createDetector = () => window.stall ? new Promise(() => {})'
         + ' : Promise.resolve({ detect: () => window.palms ?? [], close() {} })',
     }))
+    // The toy box lets a family turn the camera on before choosing a toy.
+    await button(page, 'Hộp đồ chơi').click()
     await page.clock.install()
     const html = page.locator('html')
     const preparing = page.getByText(/chuẩn bị nhận diện tay… Có thể mất đến 2 phút/i)
     const start = async () => {
-      await button(page, 'Chơi bằng camera').click()
-      await button(page, 'Bật camera').click()
+      await (await consent(page)).click()
       await expect(preparing).toBeInViewport({ ratio: 0.95 })
       await expect(html).toHaveAttribute('data-video', 'live')
-      await expectClickable(page, 'Hủy bật camera', 'Chơi ngay')
+      await expectClickable(page, 'Hủy bật camera', 'Quay lại', 'Bong bóng sắc màu')
     }
 
     await start()
@@ -263,7 +288,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 768, height: 1024 }]) 
     await expect(alert).toContainText('nhận diện tay quá 2 phút')
     await expect(alert).toBeInViewport({ ratio: 0.95 })
     await expect(html).toHaveAttribute('data-video', 'ended')
-    await expectClickable(page, 'Chơi bằng camera', 'Chơi ngay', 'Thử lại', 'Đóng thông báo')
+    await expectClickable(page, 'Bật camera', 'Quay lại', 'Ngôi nhà hình khối', 'Thử lại', 'Đóng thông báo')
 
     await page.evaluate(() => Object.assign(window, { stall: false }))
     await button(page, 'Thử lại').click()
@@ -285,10 +310,10 @@ test('a pending permission waits two minutes and a stalled video only 30 seconds
       Object.assign(window, { grant: () => grant(real.call(devices, constraints)) })
     })
   })
+  await button(page, 'Hộp đồ chơi').click()
   await page.clock.install()
   const alert = page.getByRole('alert')
-  await button(page, 'Chơi bằng camera').click()
-  await button(page, 'Bật camera').click()
+  await (await consent(page)).click()
   await expect(page.getByText(/cho phép dùng camera/)).toBeVisible()
   await page.waitForFunction(() => 'grant' in window)
   await page.clock.fastForward(30_000)

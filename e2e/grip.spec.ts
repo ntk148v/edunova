@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { button, choose, enable, point, prepare } from './hand-fixture'
+import { button, enableHere, point, prepare } from './hand-fixture'
 
 type Pose = 'open' | 'closed'
 
@@ -23,16 +23,17 @@ async function gone(page: Page, ms: number) {
 test('a fist picks up a carrot, an open hand drops it, and brief losses do not need a new start', async ({ page }) => {
   test.setTimeout(60000)
   await prepare(page)
-  await enable(page, 'grip')
   const hand = board(page)
   const status = page.getByRole('status')
   const guide = page.getByText(/một tay vào giữa/i)
   const cursor = page.locator('.hand-cursor')
+  // Choose the game first, then turn on the camera inside it.
+  await button(page, 'Chơi ngay').click()
+  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
+  await enableHere(page)
   await expect(guide).toContainText('nắm tay để cầm')
   await point(page, 'html', 0.5, 0.5, 1, 'open')
   await expect(guide).toBeHidden()
-  await point(page, '[data-hand=bong]', 0.5, 0.5, 1, 'open')
-  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
 
   // An open hand only aims. It never picks up by waiting.
   await hand(132, 565, 'open')
@@ -111,19 +112,16 @@ test('a fist picks up a carrot, an open hand drops it, and brief losses do not n
   await expect(status).not.toContainText('Đang cầm')
   await button(page, 'Thoát').click()
   await button(page, 'Phụ huynh').click()
-  // The interrupted round is not scored.
-  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
+  // The interrupted round is not scored. Three picnic tasks and two toys stay unplayed.
+  await expect(page.getByText('Chưa chơi')).toHaveCount(5)
 })
 
 test('a fist fits the circle into the house', async ({ page }) => {
-  await prepare(page, './?toybox')
+  await prepare(page)
   await button(page, 'Hộp đồ chơi').click()
   await button(page, 'Ngôi nhà hình khối').click()
   await button(page, 'Thử thách').click()
-  await button(page, 'Bật camera').click()
-  await choose(page, 'grip')
-  await page.getByRole('dialog').getByRole('button', { name: 'Bật camera' }).click()
-  await expect(button(page, 'Tắt camera')).toBeVisible()
+  await enableHere(page)
   const hand = board(page)
   const status = page.getByRole('status')
   await point(page, 'html', 0.5, 0.5, 1, 'open')
@@ -134,23 +132,4 @@ test('a fist fits the circle into the house', async ({ page }) => {
   await hand(840, 460, 'closed')
   await hand(840, 460, 'open')
   await expect(button(page, 'Chơi lại')).toBeVisible()
-})
-
-test('the hold-still choice still picks up by waiting', async ({ page }) => {
-  await prepare(page)
-  await enable(page, 'dwell')
-  const status = page.getByRole('status')
-  await point(page, 'html')
-  await expect(page.getByText(/một tay vào giữa/i)).toBeHidden()
-  await point(page, '[data-hand=bong]')
-  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
-  await expect(page.locator('.hand-cursor')).not.toHaveAttribute('data-look', /./)
-  await point(page, 'canvas', 132 / 1200, 565 / 720)
-  await expect(status).toContainText('Đang cầm')
-  // A brief loss while carrying keeps the carrot and the turn in this mode too.
-  await gone(page, 150)
-  await point(page, 'canvas', 140 / 1200, 560 / 720)
-  await page.waitForTimeout(300)
-  await expect(status).toContainText('Đang cầm')
-  await expect(page.getByText(/một tay vào giữa/i)).toBeHidden()
 })

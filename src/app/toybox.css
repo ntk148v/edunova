@@ -71,11 +71,5 @@
   text-shadow: 0 0.06em var(--wood-rim);
 }
 @media (max-width: 42rem) {
-  .welcome-bar:has([data-hand="toys"]) .welcome-brand,
   .toy-room .welcome-bar button span { display: none; }
-  .welcome-bar:has([data-hand="toys"]) { justify-content: space-between; }
-  .welcome-bar:has([data-hand="toys"]) button { padding-inline: 0.6em; }
-}
-@media (max-width: 23rem) {
-  .welcome-bar button[data-hand="toys"] svg { display: none; }
 }

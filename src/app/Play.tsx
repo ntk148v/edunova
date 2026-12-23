@@ -5,9 +5,9 @@ import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract
 import { mount } from '../runtime/host'
 import './play.css'
 
-type Props = SessionPort & { game: Game; children?: ReactNode }
+type Props = SessionPort & { game: Game; tip?: string; children?: ReactNode }
 
-export function Play({ game, exit, report, cue, effect, onReady, onState, onError, children }: Props) {
+export function Play({ game, tip, exit, report, cue, effect, onReady, onState, onError, children }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
@@ -94,6 +94,7 @@ export function Play({ game, exit, report, cue, effect, onReady, onState, onErro
       <div className="play-board">
         <div className="play-frame">
           <div className="stage" ref={host} />
+          {tip && prompt && <p className="play-tip">{tip}</p>}
           {!prompt && (
             <div className="game-loading">
               {failed ? (

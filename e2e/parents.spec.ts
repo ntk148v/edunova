@@ -65,7 +65,8 @@ test('stopping a guided task keeps earlier results and excludes the demo', async
   await button(page, 'Phụ huynh').click()
   await expect(page.getByText('Tự làm')).toHaveCount(1)
   await expect(page.getByText('Chưa hoàn thành')).toHaveCount(1)
-  await expect(page.getByText('Chưa chơi')).toHaveCount(1)
+  // The third picnic task and both toys are unplayed.
+  await expect(page.getByText('Chưa chơi')).toHaveCount(3)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('edunova.v1')!).results))
     .toEqual([
       { game: 'picnic', task: 'spare', skill: 'one-to-one', outcome: 'incomplete' },

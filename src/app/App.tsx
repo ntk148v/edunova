@@ -18,7 +18,8 @@ export function App() {
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
   const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro')
-  const expanded = new URLSearchParams(location.search).has('toybox')
+  // ?pilot keeps the earlier picnic-only family trial. Everyone else sees all three games.
+  const expanded = !new URLSearchParams(location.search).has('pilot')
   const [game, setGame] = useState<Game>(firstGame)
   function start(selected: Game) {
     setGame(selected)
@@ -72,6 +73,7 @@ export function App() {
     return (
       <main data-family={settings.family}>
         <Play game={game} exit={() => navigate('finished')} report={progress.put}
+          tip={camera.active && game.id === 'bubbles' ? 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!' : undefined}
           onReady={camera.onReady} onError={camera.stop}
           effect={playEffect} cue={id => void playCue(resolveCue(id))}>
           {camera.buttons}
@@ -91,16 +93,11 @@ export function App() {
           navigate('toys')
           void playCue(resolveCue('common.toys'))
         } : undefined}
-        onCamera={camera.toggle}
-        cameraButtons={camera.active ? camera.buttons : null}
-        cameraNotice={camera.notice}
-        onDirectPlay={() => { camera.stop(); start(firstGame) }}
         onParents={() => navigate('parents')}
         onHint={() => void playCue(resolveCue('common.intro'))}
         muted={settings.volume === 0}
         onSound={() => configure({ volume: settings.volume ? 0 : lastVolume.current })}
       />
-      {camera.overlay}
     </>
   )
 }

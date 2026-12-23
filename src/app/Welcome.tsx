@@ -1,14 +1,9 @@
-import type { ReactNode } from 'react'
 import { asset } from '../runtime/registry'
 import './theme.css'
 
 interface WelcomeProps {
   onPlay: () => void
   onToys?: () => void
-  onDirectPlay?: () => void
-  cameraButtons?: ReactNode
-  cameraNotice?: ReactNode
-  onCamera: () => void
   onParents: () => void
   onSound: () => void
   onHint: () => void
@@ -34,7 +29,7 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, cameraNotice, onCamera, onParents, onSound, onHint, muted }: WelcomeProps) {
+export function Welcome({ onToys, onPlay, onParents, onSound, onHint, muted }: WelcomeProps) {
   return (
     <main
       className="welcome"
@@ -46,12 +41,6 @@ export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, cameraNot
             <Nova />
             <span>Edu<span>Nova</span></span>
           </div>
-          {onToys && <button type="button" data-hand="toys" onClick={onToys}>
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M3 14h26v6H3zM5 20v9h22v-9M16 14v15M16 14C2 14 4 1 10 4q4 1 6 10c14 0 12-13 6-10q-4 1-6 10Z" />
-            </svg>
-            Hộp đồ chơi
-          </button>}
           <button className="welcome-sound" type="button" onClick={onSound}
             aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
             <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -80,23 +69,19 @@ export function Welcome({ onToys, onPlay, onDirectPlay, cameraButtons, cameraNot
         </h1>
 
         <div className="welcome-actions">
-          <button type="button" className="welcome-play" onClick={onDirectPlay ?? onPlay}>
+          <button type="button" className="welcome-play" onClick={onPlay}>
             <svg viewBox="0 0 32 32" aria-hidden="true">
               <path fill="currentColor" stroke="none"
                 d="M5 6C5 2 8 1 11 3L27 13Q31 16 27 19L11 29C8 31 5 30 5 26Z" />
             </svg>
             Chơi ngay
           </button>
-          {cameraButtons ? <div className="camera-actions">{cameraButtons}</div> : (
-            <button type="button" onClick={onCamera}>
-              <svg viewBox="0 0 32 32" aria-hidden="true">
-                <rect x="2" y="7" width="18" height="18" rx="4" />
-                <path d="m20 13 8-5q2-1 2 1v14q0 2-2 1l-8-5" />
-              </svg>
-              Chơi bằng camera
-            </button>
-          )}
-          {cameraNotice}
+          {onToys && <button type="button" data-hand="toys" onClick={onToys}>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M3 14h26v6H3zM5 20v9h22v-9M16 14v15M16 14C2 14 4 1 10 4q4 1 6 10c14 0 12-13 6-10q-4 1-6 10Z" />
+            </svg>
+            Hộp đồ chơi
+          </button>}
         </div>
 
         <div className="welcome-friends">

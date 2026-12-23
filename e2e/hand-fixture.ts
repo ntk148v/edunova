@@ -27,37 +27,56 @@ export async function prepare(page: Page, path = './') {
   await page.goto(path)
 }
 
-export type Grab = 'dwell' | 'grip'
-const modes = new WeakMap<Page, Grab>()
+export type Pose = 'open' | 'closed' | 'uncertain' | 'point'
+type Spot = { x: number, y: number }
 
-/** Pick how items are grabbed in the open camera dialog. */
-export async function choose(page: Page, grab: Grab) {
-  await page.getByRole('radio', { name: grab === 'grip' ? /^Nắm tay để cầm/ : /^Giữ yên để cầm/ }).check()
-  modes.set(page, grab)
+/** Open the camera consent dialog from a screen header. It offers no grab choice. */
+export async function consent(page: Page) {
+  await button(page, 'Bật camera').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('micro')
+  await expect(dialog.getByRole('radio')).toHaveCount(0)
+  await expect(dialog).not.toContainText('Giữ yên để cầm')
+  await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
+  return dialog.getByRole('button', { name: 'Bật camera' })
 }
 
-export async function enable(page: Page, grab: Grab) {
-  await button(page, 'Chơi bằng camera').click()
-  await expect(page.getByRole('dialog')).toContainText('micro')
-  await expect(page.locator('html')).not.toHaveAttribute('data-video', 'live')
-  await choose(page, grab)
-  await button(page, 'Bật camera').click()
+/** Start the camera from the current screen header: the toy box or a game. */
+export async function enableHere(page: Page) {
+  await (await consent(page)).click()
   await expect(button(page, 'Tắt camera')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'live')
 }
 
-/** Place the synthetic palm over a point of an element. Grip mode maps the inner camera frame to the screen. */
-export async function point(page: Page, selector: string, x = 0.5, y = 0.5, hands = 1, pose?: 'open' | 'closed' | 'uncertain') {
+/** The home screen has no camera. Open the toy box and start the camera there. */
+export async function enable(page: Page) {
+  await expect(button(page, 'Bật camera')).toHaveCount(0)
+  await button(page, 'Hộp đồ chơi').click()
+  await enableHere(page)
+}
+
+// The camera always maps its inner 80% to the screen. The picture is mirrored.
+async function spot(page: Page, selector: string, x: number, y: number): Promise<Spot> {
   const box = (await page.locator(selector).boundingBox())!
-  const margin = modes.get(page) === 'grip' ? 0.1 : 0
-  await page.evaluate(({ box, x, y, hands, margin, pose }) => {
-    const camera = (v: number) => margin + v * (1 - 2 * margin)
-    Object.assign(window, {
-      palms: Array(hands).fill({
-        x: 1 - camera((box.x + box.width * x) / innerWidth),
-        y: camera((box.y + box.height * y) / innerHeight),
-        pose,
-      }),
-    })
-  }, { box, x, y, hands, margin, pose })
+  return page.evaluate(({ box, x, y }) => {
+    const camera = (v: number) => 0.1 + v * 0.8
+    return { x: 1 - camera((box.x + box.width * x) / innerWidth), y: camera((box.y + box.height * y) / innerHeight) }
+  }, { box, x, y })
+}
+
+async function show(page: Page, palms: object[]) {
+  await page.evaluate(palms => Object.assign(window, { palms }), palms)
+}
+
+/** Place the synthetic palm over a point of an element. */
+export async function point(page: Page, selector: string, x = 0.5, y = 0.5, hands = 1, pose: Pose = 'open') {
+  const palm = await spot(page, selector, x, y)
+  await show(page, Array(hands).fill({ ...palm, pose }))
+}
+
+/** Point the index finger at a point of an element while the palm rests at another point. */
+export async function aim(page: Page, selector: string, x: number, y: number, palm: Spot) {
+  const tip = await spot(page, selector, x, y)
+  const base = await spot(page, selector, palm.x, palm.y)
+  await show(page, [{ ...base, pose: 'point', tip }])
 }

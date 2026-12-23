@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { enable, prepare } from './hand-fixture'
 
-const gameModule = /\/(?:phaser(?:-[\w-]+)?\.js|picnic\/scene\.ts)(?:\?.*)?$/
+const gameModule = /\/(?:phaser(?:-[\w-]+)?\.js|(?:picnic|bubbles|house)\/scene\.ts)(?:\?.*)?$/
 
 const saved = (page: Page) => page.evaluate(() =>
   JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])
@@ -108,8 +108,9 @@ test('a failed load releases a running camera and records nothing', async ({ pag
   test.setTimeout(45000)
   await prepare(page)
   await page.route(gameModule, route => route.abort())
-  await enable(page, 'dwell')
-  await page.getByRole('button', { name: 'Chơi cùng Bông' }).click()
+  // Turn the camera on in the toy box, then pick a toy whose game cannot load.
+  await enable(page)
+  await page.getByRole('button', { name: 'Bong bóng sắc màu' }).click()
   await expect(page.getByRole('status')).toContainText('Không tải được')
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await expect(page.getByRole('button', { name: 'Bật camera' })).toBeVisible()

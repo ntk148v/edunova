@@ -57,3 +57,21 @@ test('the full picnic, instructions and next action fit the screen even without 
   await button('Thoát').press('Enter')
   await expect(canvas).toHaveCount(0)
 })
+
+test('home keeps Chơi ngay first, Hộp đồ chơi second and no camera control at phone and desktop sizes', async ({ page }) => {
+  await page.goto('./')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const [width, height] of [[320, 568], [360, 640], [480, 800], [568, 320], [600, 900], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
+    for (const name of ['Phụ huynh', 'Tắt âm thanh', 'Chơi ngay', 'Hộp đồ chơi']) {
+      await expect(button(name)).toBeInViewport({ ratio: 1 })
+      expect((await button(name).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    // The toy box keeps its visible label.
+    await expect(button('Hộp đồ chơi')).toContainText('Hộp đồ chơi')
+    const [play, toys] = [(await button('Chơi ngay').boundingBox())!, (await button('Hộp đồ chơi').boundingBox())!]
+    expect(toys.y).toBeGreaterThan(play.y)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+})
