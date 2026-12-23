@@ -23,8 +23,8 @@ function playAt(page: Page, touch: boolean) {
 /** Wait until Nova has played the example and read the order to play from the status. */
 async function turn(page: Page, length: number, reverse = false) {
   const status = page.getByRole('status')
-  // The example starts after the spoken instruction(s) end. The scene falls back after 8 s per cue at most.
-  await expect(status).toContainText(reverse ? 'Lượt của con: gõ ngược từ cuối về đầu: ' : 'Lượt của con', { timeout: 25000 })
+  // The example starts after the spoken instruction ends. The scene falls back after 8 s at most.
+  await expect(status).toContainText(reverse ? 'Lượt của con: gõ ngược từ cuối về đầu: ' : 'Lượt của con', { timeout: 20000 })
   const names = /Lượt của con: gõ (?:ngược từ cuối về đầu: )?(.+?)\. Đã gõ/.exec((await status.textContent())!)![1]!.split(', ')
   expect(names).toHaveLength(length)
   names.forEach((name, i) => {

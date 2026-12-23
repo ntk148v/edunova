@@ -377,20 +377,17 @@ class Music extends Phaser.Scene implements Controls {
     this.step = this.lit = 0
     const token = this.cueToken
     this.waiting = true
-    // Backwards levels add a second instruction after the first one.
-    const cues = levelOf(this.level).reverse ? ['music.echo', 'music.reverse'] : ['music.echo']
-    const speak = (k: number) => {
+    const start = () => {
       // A pause, a new round or an exit cancels a late end of the voice.
+      // Starting the example also bumps the token, so the fallback or a late end runs it only once.
       if (token !== this.cueToken || this.gone) return
-      if (k === cues.length) return this.playDemo(AFTER_VOICE_MS)
-      let moved = false
-      const on = () => { if (!moved) { moved = true; speak(k + 1) } }
-      this.demo.push(this.time.delayedCall(VOICE_MS, on))
-      this.port.cue?.(cues[k]!, on)
+      this.playDemo(AFTER_VOICE_MS)
     }
+    this.demo.push(this.time.delayedCall(VOICE_MS, start))
     this.refresh()
     this.publish()
-    speak(0)
+    // Backwards levels speak only their own instruction, never the same-order one.
+    this.port.cue?.(levelOf(this.level).reverse ? 'music.reverse' : 'music.echo', start)
   }
 
   /** Nova plays the pattern, one lit drum and one bead per beat, then hands the turn to the child. */
