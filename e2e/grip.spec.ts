@@ -131,5 +131,5 @@ test('a fist fits the circle into the house', async ({ page }) => {
   await expect(status).toContainText('Đang cầm khối tròn')
   await hand(840, 460, 'closed')
   await hand(840, 460, 'open')
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
 })

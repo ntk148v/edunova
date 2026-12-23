@@ -93,9 +93,10 @@ test('count two distinct bubbles and confirm, then try another layout', async ({
   await hit(600, 260)
   expect(await saved(page)).toEqual([])
   await hit(1050, 590)
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   expect(await saved(page)).toEqual([{game:'bubbles', task:'count', skill:'counting', outcome:'independent'}])
-  await button(page, 'Chơi lại').click()
+  await button(page, 'Màn tiếp').click()
+  await expect(page.locator('h1')).toContainText('Màn 2/6')
   await expect(status).toContainText('Còn 4 quả')
 })
 
@@ -132,7 +133,7 @@ test('hand selects a toy, pops bubbles only with the fingertip and rings the bel
   await expect(status).toContainText('Còn 1 quả')
   // The bell keeps the palm hold.
   await point(page, 'canvas', 1050 / 1200, 590 / 720)
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   expect(await saved(page)).toEqual([{game:'bubbles', task:'count', skill:'counting', outcome:'independent'}])
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
@@ -140,7 +141,7 @@ test('hand selects a toy, pops bubbles only with the fingertip and rings the bel
   await expect(button(page, 'Bật camera')).toBeVisible()
 })
 
-test('move blocks freely, reject the same-colour square, then fit two sizes of circle', async ({ page, hasTouch }) => {
+test('move blocks freely, reject the same-colour square, then fit a circle and a square', async ({ page, hasTouch }) => {
   await page.goto('./')
   const hit = playAt(page, hasTouch)
   const status = page.getByRole('status')
@@ -158,11 +159,12 @@ test('move blocks freely, reject the same-colour square, then fit two sizes of c
   expect(await saved(page)).toEqual([])
   await hit(150, 540)
   await hit(840, 460)
-  await expect(button(page, 'Chơi lại')).toBeVisible()
-  await button(page, 'Chơi lại').click()
-  await hit(490, 500)
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
+  await button(page, 'Màn tiếp').click()
+  await expect(page.locator('h1')).toContainText('Màn 2/6')
+  await hit(400, 490)
   await hit(840, 460)
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   expect(await saved(page)).toEqual([{game:'house', task:'circle', skill:'shape-matching', outcome:'independent'}])
   await button(page, 'Thoát').click()
   await button(page, 'Quay lại').click()
@@ -191,7 +193,7 @@ test('a single hand picks up with a fist, carries past targets and fits the circ
   await expect(status).toContainText('Đang cầm khối tròn')
   await hand(page, 840, 460, 'closed')
   await hand(page, 840, 460, 'open')
-  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
   expect(await saved(page)).toEqual([{game:'house', task:'circle', skill:'shape-matching', outcome:'independent'}])
 })
 
