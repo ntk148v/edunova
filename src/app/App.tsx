@@ -106,7 +106,7 @@ export function App() {
     return (
       <main data-family={settings.family}>
         <Play game={game} exit={finish} report={record}
-          tip={camera.active ? cameraTips[game.id] : undefined}
+          tip={camera.active ? cameraTips[game.id] : undefined} camera={camera.active}
           onReady={camera.onReady} onError={camera.stop}
           effect={playEffect} note={playNote} cue={(id, ended) => void playCue(resolveCue(id), ended)}>
           {camera.buttons}

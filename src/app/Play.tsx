@@ -6,9 +6,9 @@ import { mount } from '../runtime/host'
 import { hasLevels, LEVELS, levelLabels, nextStep } from './levels'
 import './play.css'
 
-type Props = SessionPort & { game: Game; tip?: string; children?: ReactNode }
+type Props = SessionPort & { game: Game; tip?: string; camera?: boolean; children?: ReactNode }
 
-export function Play({ game, tip, exit, report, cue, effect, note, onReady, onState, onError, children }: Props) {
+export function Play({ game, tip, camera, exit, report, cue, effect, note, onReady, onState, onError, children }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
@@ -101,8 +101,9 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
   })
   useEffect(() => {
     if (!open) return
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
+    const listen = (event: KeyboardEvent) => escape(event)
+    window.addEventListener('keydown', listen)
+    return () => window.removeEventListener('keydown', listen)
   }, [open])
 
   return (
@@ -169,7 +170,7 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
       </div>
       {open && (
         // Not a modal <dialog>: the top layer would hide the hand cursor. The rest of the screen is inert instead.
-        <div className="level-picker" onClick={event => event.target === event.currentTarget && closePicker()}>
+        <div className="level-picker" data-camera={camera || undefined} onClick={event => event.target === event.currentTarget && closePicker()}>
           <div className="level-sheet" role="dialog" aria-modal="true" aria-labelledby="level-title">
             <h2 id="level-title">Chọn màn</h2>
             <button type="button" className="level-close" data-hand="levels-close" aria-label="Đóng" onClick={closePicker}>

@@ -219,18 +219,26 @@ main[data-family="true"] .play::before { opacity: 0.55; }
 }
 
 .level-sheet {
+  --sheet-pad: clamp(0.75rem, 3vmin, 1.5rem);
+  --close-inset: clamp(0.5rem, 2vmin, 1rem);
   position: relative;
   width: min(40rem, 100%);
   max-height: 100%;
   overflow: auto;
-  padding: clamp(0.75rem, 3vmin, 1.5rem);
+  padding: var(--sheet-pad);
   border-radius: clamp(1rem, 3.5vmin, 2rem);
   background: var(--color-paper);
   box-shadow: 0 0.25rem 0 var(--color-crust), var(--shadow-card);
 }
 
+/* The heading band ends 8px below the close button, so the first choices never sit under it. */
 .level-sheet h2 {
-  margin: 0 3rem 0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--close-inset) + var(--control) + 8px - var(--sheet-pad));
+  margin: 0 calc(var(--close-inset) + var(--control));
+  padding-bottom: 0.15em;
   font: 800 clamp(1.25rem, 4.5vmin, 2rem)/1.1 var(--font-display);
   text-align: center;
   color: var(--color-accent);
@@ -238,8 +246,8 @@ main[data-family="true"] .play::before { opacity: 0.55; }
 
 .play .level-close {
   position: absolute;
-  top: clamp(0.5rem, 2vmin, 1rem);
-  right: clamp(0.5rem, 2vmin, 1rem);
+  top: var(--close-inset);
+  right: var(--close-inset);
   padding: 0;
 }
 
@@ -250,6 +258,10 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   column-gap: max(1rem, 8vmin);
   row-gap: clamp(0.45rem, 1.8vmin, 0.9rem);
 }
+
+/* With the camera, the gap covers the whole re-centering circle (12 % of the short side each way),
+ * but never more than 40 % of the grid, so the choices keep room for their labels. */
+.level-picker[data-camera] .level-grid { column-gap: min(26vmin, 40%); }
 
 .play .level-grid button {
   flex-direction: column;
