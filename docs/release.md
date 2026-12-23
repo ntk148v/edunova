@@ -42,4 +42,16 @@ Lệnh này phải thất bại ở bước chờ nút **Tắt camera**. Chạy 
 | Safari iPad và Chrome Android | Xoay màn hình, kéo thả, âm thanh, nút lớn | Chưa thử |
 | Nội dung | Duyệt giọng Việt, kiểm tra [quyền tài nguyên](assets.md), quan sát gia đình | Chưa hoàn tất |
 
+### Lượt kiểm tra sạch ngày 23/12/2026
+
+- **Mã kiểm tra.** Commit `9b5fc5b` được giải nén bằng `git archive` vào thư mục tạm ngoài repo, rồi cài bằng `npm ci`. Lượt này không ghi vào `dist/` của repo và không dừng máy chủ đang phục vụ ở cổng 5173.
+- **Môi trường.** Linux 7.0 x86_64, Node 24.24.0, npm 11.21.3, Vite 8.4.5, Playwright 1.66.1 với Chromium headless. Cảm ứng được mô phỏng. Video lấy từ canvas.
+- **Checksum.** Cả 6 tệp `public/vision/` khớp với [danh sách tài nguyên](assets.md).
+- **Unit test.** 94/94 đạt trong 11 tệp.
+- **Playwright dev, cổng 5174.** 53 ca đạt, 7 ca bỏ qua. Lượt này đặt `CI=1` để không dùng lại máy chủ dev đang chạy. Bốn ca chỉ chạy trên bản tĩnh bị bỏ qua: `preview` và `release` trên hai project. Ba ca dùng bộ nhận diện giả trên laptop bị bỏ qua ở project touch.
+- **Bản tĩnh, cổng 4173.** Mỗi base `/edunova/` và `/` có 18 ca đạt và 6 ca bỏ qua. Các ca bỏ qua là ba ca tay trong Toybox trên mỗi project, vì các ca đó cần bộ nhận diện giả của máy chủ dev.
+- **Phép thử âm.** `BLOCK_WASM=1` trên base `/` thất bại ở bước chờ nút **Tắt camera**, đúng như dự kiến. Chạy lại không có `BLOCK_WASM` thì đạt.
+- **Ca tải mới trong `e2e/loading.spec.ts`.** Đồng hồ giả chứng minh rằng trò chơi còn chờ ở giây thứ 44 và báo lỗi tải ở giây thứ 45. Hai ca kiểm tra rằng nếu thoát hoặc hết giờ trước khi tải xong, cảnh tải xong muộn không tạo canvas game, kể cả trong phần tử đã rời khỏi trang, và không ghi kết quả. Một ca kiểm tra rằng lỗi tải tắt camera đang bật và không ghi kết quả. Trên bản tĩnh, ca camera dùng MediaPipe thật. Để xác nhận các ca này phát hiện lỗi, lượt kiểm tra tạm gỡ chốt `disposed` trong `host.ts`, đổi hẹn giờ thành 60 giây, và bỏ `camera.stop` khi lỗi. Mỗi thay đổi đều làm ít nhất một ca thất bại. Mã đã trở lại nguyên trạng trước khi commit.
+- **Chưa kiểm tra.** Mạng chậm thật qua Tailscale, thiết bị của người dùng, webcam thật, tablet, Safari, HTTPS trên Pages và Vercel, giọng đọc. Đồng hồ giả và mạng bị chặn không thay cho thiết bị thật.
+
 Trước khi phát hành, hoàn thành [phiếu thiết bị](pilot/kiem-tra-thiet-bi.md) và [quyết định sản phẩm](pilot/tong-hop.md). Với mỗi lượt xác minh kỹ thuật, ghi phiên bản commit, URL, trình duyệt, phương thức nhập, trạng thái camera sau thoát, lỗi, bản sửa và kết quả thử lại. Không ghi dữ liệu nhận diện trẻ.
