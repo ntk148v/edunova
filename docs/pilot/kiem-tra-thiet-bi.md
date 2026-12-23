@@ -65,7 +65,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 11 câu của trò chính và 17 câu của Hộp đồ chơi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 11 câu của trò chính và 29 câu của Hộp đồ chơi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -88,18 +88,30 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [bubbles.free](../../public/audio/vi/bubbles/free.wav) | Con chạm vào bong bóng xem nào! |
 | ☐ | [bubbles.count](../../public/audio/vi/bubbles/count.wav) | Con làm vỡ hai quả rồi gõ chuông nhé. |
 | ☐ | [bubbles.retry](../../public/audio/vi/bubbles/retry.wav) | Mình thử lại nhé. Con làm vỡ hai quả thôi nhé! |
+| ☐ | [bubbles.three](../../public/audio/vi/bubbles/three.wav) | Con làm vỡ ba quả rồi gõ chuông nhé! |
+| ☐ | [bubbles.four](../../public/audio/vi/bubbles/four.wav) | Con làm vỡ bốn quả rồi gõ chuông nhé! |
+| ☐ | [bubbles.order](../../public/audio/vi/bubbles/order.wav) | Con chọc theo thứ tự các hình rồi gõ chuông nhé! |
+| ☐ | [bubbles.again](../../public/audio/vi/bubbles/again.wav) | Mình nhìn lại mẫu rồi thử nhé! |
+| ☐ | [bubbles.win](../../public/audio/vi/bubbles/win.wav) | Giỏi quá, con làm đúng rồi! |
 | ☐ | [bubbles.success](../../public/audio/vi/bubbles/success.wav) | Đúng hai quả rồi! |
 | ☐ | [house.free](../../public/audio/vi/house/free.wav) | Con thử xếp các khối gỗ nhé! |
 | ☐ | [house.circle](../../public/audio/vi/house/circle.wav) | Con tìm miếng hình tròn cho ô cửa nhé. |
 | ☐ | [house.retry](../../public/audio/vi/house/retry.wav) | Con nhìn lại hình của ô cửa nhé! |
+| ☐ | [house.square](../../public/audio/vi/house/square.wav) | Con tìm miếng hình vuông cho ô cửa nhé! |
+| ☐ | [house.triangle](../../public/audio/vi/house/triangle.wav) | Con tìm miếng hình tam giác cho ô cửa nhé! |
+| ☐ | [house.order](../../public/audio/vi/house/order.wav) | Con ghép từng khối theo thứ tự hình mẫu nhé! |
+| ☐ | [house.win](../../public/audio/vi/house/win.wav) | Các khối vừa khít rồi! |
 | ☐ | [house.success](../../public/audio/vi/house/success.wav) | Hình tròn vừa khít rồi! |
 | ☐ | [bridge.free](../../public/audio/vi/bridge/free.wav) | Con chọn miếng gỗ để bắc cầu nhé! |
 | ☐ | [bridge.pattern](../../public/audio/vi/bridge/pattern.wav) | Con nhìn các hình rồi lát tiếp cây cầu nhé! |
 | ☐ | [bridge.retry](../../public/audio/vi/bridge/retry.wav) | Con nhìn lại thứ tự các hình nhé! |
+| ☐ | [bridge.repair](../../public/audio/vi/bridge/repair.wav) | Con tìm miếng gỗ còn thiếu giữa cầu nhé! |
+| ☐ | [bridge.mirror](../../public/audio/vi/bridge/mirror.wav) | Con lát hai bên cầu giống nhau như soi gương nhé! |
 | ☐ | [bridge.success](../../public/audio/vi/bridge/success.wav) | Cầu xong rồi, mình qua suối thôi! |
 | ☐ | [music.free](../../public/audio/vi/music/free.wav) | Con chạm vào từng chiếc trống để nghe nhé! |
 | ☐ | [music.echo](../../public/audio/vi/music/echo.wav) | Con nghe rồi gõ lại theo thứ tự nhé! |
 | ☐ | [music.retry](../../public/audio/vi/music/retry.wav) | Mình thử lại nhé! |
+| ☐ | [music.reverse](../../public/audio/vi/music/reverse.wav) | Con gõ ngược lại, từ tiếng cuối về tiếng đầu nhé! |
 | ☐ | [music.success](../../public/audio/vi/music/success.wav) | Con gõ đúng rồi! |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

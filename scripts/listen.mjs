@@ -8,8 +8,8 @@ const toybox = (id) => id === 'common.toys' || /^(bubbles|house|bridge|music)\./
 const ids = Object.keys(cues)
 const main = ids.filter((id) => !toybox(id))
 const toys = ids.filter(toybox)
-if (main.length !== 11 || toys.length !== 17) {
-  throw new Error(`Cần 11 câu chính và 17 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
+if (main.length !== 11 || toys.length !== 29) {
+  throw new Error(`Cần 11 câu chính và 29 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
 }
 
 const escape = (s) =>

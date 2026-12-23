@@ -77,6 +77,31 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/bubbles/retry.wav',
     visualHint: 'Các quả xuất hiện lại để bé đếm.',
   },
+  'bubbles.three': {
+    text: 'Con làm vỡ ba quả rồi gõ chuông nhé!',
+    file: 'audio/vi/bubbles/three.wav',
+    visualHint: 'Ba dấu tròn sáng dần theo số bóng đã chọc.',
+  },
+  'bubbles.four': {
+    text: 'Con làm vỡ bốn quả rồi gõ chuông nhé!',
+    file: 'audio/vi/bubbles/four.wav',
+    visualHint: 'Bốn dấu tròn giúp bé biết khi nào cần dừng.',
+  },
+  'bubbles.order': {
+    text: 'Con chọc theo thứ tự các hình rồi gõ chuông nhé!',
+    file: 'audio/vi/bubbles/order.wav',
+    visualHint: 'Dãy hình mẫu chỉ thứ tự chọc bóng từ trái sang phải.',
+  },
+  'bubbles.again': {
+    text: 'Mình nhìn lại mẫu rồi thử nhé!',
+    file: 'audio/vi/bubbles/again.wav',
+    visualHint: 'Mẫu vẫn hiện để bé thử lại.',
+  },
+  'bubbles.win': {
+    text: 'Giỏi quá, con làm đúng rồi!',
+    file: 'audio/vi/bubbles/win.wav',
+    visualHint: 'Các dấu trên mẫu đều đã sáng.',
+  },
   'bubbles.success': {
     text: 'Đúng hai quả rồi!',
     file: 'audio/vi/bubbles/success.wav',
@@ -96,6 +121,26 @@ export const cues: Record<string, CueSource> = {
     text: 'Con nhìn lại hình của ô cửa nhé!',
     file: 'audio/vi/house/retry.wav',
     visualHint: 'Miếng chưa khớp trở lại vị trí cũ.',
+  },
+  'house.square': {
+    text: 'Con tìm miếng hình vuông cho ô cửa nhé!',
+    file: 'audio/vi/house/square.wav',
+    visualHint: 'Ô vuông trên ngôi nhà chỉ khối cần tìm.',
+  },
+  'house.triangle': {
+    text: 'Con tìm miếng hình tam giác cho ô cửa nhé!',
+    file: 'audio/vi/house/triangle.wav',
+    visualHint: 'Ô tam giác trên ngôi nhà chỉ khối cần tìm.',
+  },
+  'house.order': {
+    text: 'Con ghép từng khối theo thứ tự hình mẫu nhé!',
+    file: 'audio/vi/house/order.wav',
+    visualHint: 'Dãy hình mẫu cho biết khối nào đến lượt vào cửa.',
+  },
+  'house.win': {
+    text: 'Các khối vừa khít rồi!',
+    file: 'audio/vi/house/win.wav',
+    visualHint: 'Ô cửa sáng lên khi bé ghép xong.',
   },
   'house.success': {
     text: 'Hình tròn vừa khít rồi!',
@@ -117,6 +162,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/bridge/retry.wav',
     visualHint: 'Chỗ trống trên cầu nhắc bé thử lại.',
   },
+  'bridge.repair': {
+    text: 'Con tìm miếng gỗ còn thiếu giữa cầu nhé!',
+    file: 'audio/vi/bridge/repair.wav',
+    visualHint: 'Ô trống xen giữa những miếng gỗ đã lát.',
+  },
+  'bridge.mirror': {
+    text: 'Con lát hai bên cầu giống nhau như soi gương nhé!',
+    file: 'audio/vi/bridge/mirror.wav',
+    visualHint: 'Hai nửa cầu có thứ tự hình ngược nhau.',
+  },
   'bridge.success': {
     text: 'Cầu xong rồi, mình qua suối thôi!',
     file: 'audio/vi/bridge/success.wav',
@@ -136,6 +191,11 @@ export const cues: Record<string, CueSource> = {
     text: 'Mình thử lại nhé!',
     file: 'audio/vi/music/retry.wav',
     visualHint: 'Bé xem lại thứ tự gõ trống.',
+  },
+  'music.reverse': {
+    text: 'Con gõ ngược lại, từ tiếng cuối về tiếng đầu nhé!',
+    file: 'audio/vi/music/reverse.wav',
+    visualHint: 'Mũi tên chỉ hướng gõ từ phải sang trái.',
   },
   'music.success': {
     text: 'Con gõ đúng rồi!',

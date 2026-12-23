@@ -15,21 +15,21 @@ export const firstGame = {
 }
 export const toys = [
   {
-    ...bubbles, invitationOnly: true, title: 'Bong bóng sắc màu', task: 'count', detail: 'Dừng lại sau hai quả',
+    ...bubbles, invitationOnly: true, title: 'Bong bóng sắc màu', task: 'count', detail: 'Đếm và chọc bóng theo mẫu',
     tip: { title: 'Vỗ tay cùng con', text: 'Ba mẹ vỗ tay hai lần. Mời bé làm theo, rồi đổi lượt để bé dẫn nhịp.' },
   },
   {
-    ...house, invitationOnly: true, title: 'Ngôi nhà hình khối', task: 'circle', detail: 'Tìm hình tròn giữa các khối',
+    ...house, invitationOnly: true, title: 'Ngôi nhà hình khối', task: 'circle', detail: 'Ghép khối theo hình và thứ tự',
     tip: { title: 'Tìm hình tròn trong phòng', text: 'Mời bé tìm đồ vật hình tròn trong phòng rồi dùng ngón tay vẽ theo đường viền.' },
   },
   {
     ...bridge, title: 'Cây cầu sắc màu', task: 'pattern',
-    detail: 'Nối tiếp mẫu màu trên cầu',
+    detail: 'Lát tiếp, sửa cầu và ghép đối xứng',
     tip: { title: 'Xếp hàng theo mẫu', text: 'Ba mẹ xếp đồ vật theo màu: đỏ, xanh, đỏ, xanh. Mời bé chọn món tiếp theo, rồi để bé tự tạo mẫu mới.' },
   },
   {
     ...music, title: 'Dàn nhạc tí hon', task: 'echo',
-    detail: 'Nghe rồi gõ lại giai điệu',
+    detail: 'Gõ lại theo thứ tự xuôi và ngược',
     tip: { title: 'Gõ nhịp cùng con', text: 'Ba mẹ gõ nhẹ lên bàn: chậm, chậm, nhanh. Mời bé gõ lại giống hệt, rồi đổi lượt để bé ra nhịp.' },
   },
 ]
