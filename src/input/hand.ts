@@ -20,6 +20,8 @@ export interface HandPort {
 
 /** A zero-hand gap up to this long only freezes play. The hand must come back nearby. */
 export const LOSS_GRACE_MS = 400
+/** A pointing aim survives uncertain frames this long. Uncertain frames never pop. */
+export const POINT_AIM_MS = 150
 // The inner part of the camera frame maps to the screen, so a whole hand stays in view at the edges.
 const MARGIN = 0.1
 
@@ -41,6 +43,10 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   let last: Palm | null = null
   // Where the cursor was drawn: the fingertip while pointing, else the palm.
   let shown: Palm | null = null
+  // Last frame with a pointing finger, while the aim still follows the fingertip.
+  let pointedAt: number | null = null
+  // The board, so fingertip travel counts also outside it.
+  let board: HTMLCanvasElement | null = null
   let lost: number | null = null
   // Carrying through a brief loss: an open hand on return cancels, it never drops.
   let recheck = false
@@ -50,6 +56,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     dwell.resume()
     grip.reset()
     tap.reset()
+    pointedAt = null
     firedAt = null
     lost = null
     recheck = false
@@ -89,6 +96,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
       // Freeze: no progress, no grab or drop, and no time credited across the gap.
       dwell.freeze()
       tap.interrupt()
+      pointedAt = null
       const controls = port.controls()
       if (controls?.isHolding()) recheck = true
       grip.reset(controls?.isHolding() ? 'closed' : undefined)
@@ -119,16 +127,17 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     const edge = grip.sample(palm.pose, ms)
     const controls = port.controls()
     // Only a scene that opts in follows the fingertip, and only during play with empty hands.
-    const pointing = tracking && palm.pose === 'point' && palm.tip !== undefined &&
-      controls?.isTappable !== undefined && !controls.isHolding()
-    const aim = pointing ? place(palm.tip!) : point
+    const tipped = tracking && palm.tip !== undefined && controls?.isTappable !== undefined && !controls.isHolding()
+    const pointing = tipped && palm.pose === 'point'
+    // A brief uncertain frame keeps the fingertip aim. An open hand or a fist aims with the palm at once.
+    if (pointing) pointedAt = ms
+    else if (!tipped || palm.pose !== 'uncertain' || pointedAt === null || ms - pointedAt > POINT_AIM_MS) pointedAt = null
+    const aim = pointedAt !== null ? place(palm.tip!) : point
     shown = aim
     const hit = document.elementFromPoint(aim.x, aim.y)
     const button = hit?.closest<HTMLButtonElement>('button[data-hand]')
     let target: string | null = null
     let scene: [number, number] | null = null
-    // Actual fingertip in the scene, also while the hand changes shape, so a pop rearms only on real travel.
-    let tipAt: [number, number] | null = null
     let kind: 'select' | 'grab' | 'drop' = 'select'
     if (!tracking) {
       if (Math.hypot(x - innerWidth / 2, y - innerHeight / 2) <= Math.min(innerWidth, innerHeight) * 0.12) {
@@ -137,12 +146,8 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     } else if (button) {
       target = button.dataset.hand!
     } else if (controls && hit instanceof HTMLCanvasElement) {
-      const rect = hit.getBoundingClientRect()
-      scene = toScene(aim.x, aim.y, rect)
-      if (palm.tip && controls.isTappable) {
-        const tip = place(palm.tip)
-        tipAt = toScene(tip.x, tip.y, rect)
-      }
+      board = hit
+      scene = toScene(aim.x, aim.y, hit.getBoundingClientRect())
       target = controls.hitTest(...scene)
       if (controls.isHolding()) {
         // Until the hand shape is known again after a loss, the item stays where it was.
@@ -150,6 +155,10 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
         kind = 'drop'
       } else if (target && controls.isGrabbable?.(target)) kind = 'grab'
     }
+
+    // Actual fingertip in the scene, in any hand shape and off the board, so a pop rearms only on real travel.
+    const tip = tipped && board?.isConnected ? place(palm.tip!) : null
+    const tipAt = tip ? toScene(tip.x, tip.y, board!.getBoundingClientRect()) : null
 
     let look: Look | undefined
     if (tracking) {
@@ -173,7 +182,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
       }
       controls?.hover?.(!controls.isHolding() && kind === 'grab' ? target : null)
       // Pointing never holds, so it wins over a fist that was stable before it.
-      look = pointing ? 'point' : controls?.isHolding() || grip.stable() === 'closed' ? 'closed' : 'open'
+      look = pointedAt !== null ? 'point' : controls?.isHolding() || grip.stable() === 'closed' ? 'closed' : 'open'
       // Picking up, dropping and popping belong to the hand shape. The dwell only selects.
       if (kind !== 'select' || tappable) target = null
     }
