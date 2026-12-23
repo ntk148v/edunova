@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test'
+import { aim, button, enable, point, prepare } from './hand-fixture'
+
+const saved = (page: Page) => page.evaluate(() =>
+  JSON.parse(localStorage.getItem('edunova.v1') ?? '{}').results ?? [])
+
+// Board coordinates (1200×720) of the three drums and of the sign that replays the example.
+const drums: Record<string, { x: number, y: number }> = {
+  'Trâu': { x: 250, y: 410 }, 'Ếch': { x: 600, y: 410 }, 'Gà': { x: 950, y: 410 },
+}
+const sign = { x: 130, y: 150 }
+
+function playAt(page: Page, touch: boolean) {
+  const canvas = page.locator('canvas')
+  return async ({ x, y }: { x: number, y: number }) => {
+    const rect = (await canvas.boundingBox())!
+    const position = { x: x * rect.width / 1200, y: y * rect.height / 720 }
+    if (touch) await canvas.tap({ position })
+    else await canvas.click({ position })
+  }
+}
+
+/** Wait until Nova has played the example and read the pattern from the status. */
+async function turn(page: Page, length: number) {
+  const status = page.getByRole('status')
+  // The example starts after the spoken instruction ends. The scene falls back after 8 s at most.
+  await expect(status).toContainText('Lượt của con', { timeout: 20000 })
+  const names = /Lượt của con: gõ (.+?)\. Đã gõ/.exec((await status.textContent())!)![1]!.split(', ')
+  expect(names).toHaveLength(length)
+  names.forEach((name, i) => {
+    expect(Object.keys(drums)).toContain(name)
+    if (i > 0) expect(name).not.toBe(names[i - 1])
+  })
+  return names
+}
+
+const open = async (page: Page) => {
+  await button(page, 'Hộp đồ chơi').click()
+  await button(page, 'Dàn nhạc tí hon').click()
+  await expect(page.getByRole('status')).toContainText('Chơi tự do', { timeout: 12000 })
+}
+
+test('free play, a helped echo, then an independent echo that grows the pattern', async ({ page, hasTouch }) => {
+  await page.goto('./')
+  const hit = playAt(page, hasTouch)
+  const status = page.getByRole('status')
+  await open(page)
+  await hit(drums['Trâu']!)
+  await hit(drums['Gà']!)
+  await expect(status).toContainText('Đã gõ 2 tiếng trống')
+  await hit({ x: 600, y: 120 })
+  await expect(status).toContainText('Đã gõ 2 tiếng trống')
+
+  await button(page, 'Thử thách').click()
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  // Taps while Nova plays the example change nothing.
+  await hit(drums['Ếch']!)
+  let names = await turn(page, 2)
+  await expect(status).toContainText('Đã gõ 0/2')
+
+  // A wrong drum keeps the step and shows help.
+  const wrong = Object.keys(drums).find(name => name !== names[0])!
+  await hit(drums[wrong]!)
+  await expect(status).toContainText(`Gợi ý: gõ trống ${names[0]} đang sáng`)
+  await expect(status).toContainText('Đã gõ 0/2')
+  expect(await saved(page)).toEqual([])
+
+  // The sign plays the example again, then the child continues.
+  await hit(sign)
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  expect(await turn(page, 2)).toEqual(names)
+  await hit(drums[names[0]!]!)
+  await expect(status).toContainText('Đã gõ 1/2')
+  await hit(drums[names[1]!]!)
+  await expect(status).toContainText('Đúng rồi!')
+  expect(await saved(page)).toEqual([{ game: 'music', task: 'echo', skill: 'listening', outcome: 'helped' }])
+  // No auto-advance: the round waits for an explicit replay.
+  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await expect(status).toContainText('Đúng rồi!')
+
+  // After a helped round the pattern eases back, but never below two.
+  await button(page, 'Chơi lại').click()
+  names = await turn(page, 2)
+  for (const name of names) await hit(drums[name]!)
+  await expect(status).toContainText('Đúng rồi!')
+  expect((await saved(page)).at(-1)).toEqual({ game: 'music', task: 'echo', skill: 'listening', outcome: 'independent' })
+
+  // After an independent round the pattern grows by one.
+  await button(page, 'Chơi lại').click()
+  names = await turn(page, 3)
+  for (const [i, name] of names.entries()) {
+    await hit(drums[name]!)
+    if (i < 2) await expect(status).toContainText(`Đã gõ ${i + 1}/3`)
+  }
+  await expect(status).toContainText('Đúng rồi! Con đã gõ lại đủ 3 tiếng')
+})
+
+test('the fingertip plays drums, a pause during the example never sticks and skips scoring', async ({ page, hasTouch }) => {
+  test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
+  await prepare(page)
+  await enable(page)
+  await point(page, 'html')
+  await expect(button(page, 'Tạm dừng')).toBeEnabled()
+  await point(page, '[data-hand=music]')
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
+  // Fingertip on the frog drum with the palm below it on the mat.
+  const tip = async ({ x, y }: { x: number, y: number }) =>
+    aim(page, 'canvas', x / 1200, y / 720, { x: x / 1200, y: (y + 150) / 720 })
+  await tip(drums['Ếch']!)
+  await expect(status).toContainText('Đã gõ 1 tiếng trống')
+  // An open palm resting on a drum never plays it.
+  await point(page, 'canvas', drums['Gà']!.x / 1200, drums['Gà']!.y / 720)
+  await page.waitForTimeout(800)
+  await expect(status).toContainText('Đã gõ 1 tiếng trống')
+
+  // Buttons keep the palm hold.
+  await point(page, '[data-hand=next]')
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  await button(page, 'Tạm dừng').click()
+  await expect(status).toContainText('Mẫu đang dừng')
+  // Take the turn again from the centre, then the fingertip on the sign replays the example.
+  await point(page, 'html')
+  await expect(button(page, 'Tạm dừng')).toBeEnabled()
+  await tip(sign)
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  const names = await turn(page, 2)
+  await tip(drums[names[0]!]!)
+  await expect(status).toContainText('Đã gõ 1/2')
+  await tip(drums[names[1]!]!)
+  await expect(status).toContainText('Đúng rồi!')
+  // The interrupted round is never scored.
+  expect(await saved(page)).toEqual([])
+  await expect(button(page, 'Chơi lại')).toBeVisible()
+  await button(page, 'Thoát').click()
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+})
