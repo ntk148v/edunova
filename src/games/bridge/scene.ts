@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
-import { asset } from '../../runtime/registry'
+import { preloadArt, prepareArt } from '../art'
 import { complete, kinds, names, nextLevel, place, puzzle, SLOTS, type Kind, type Puzzle } from './rules'
 
 type Point = { x: number; y: number }
@@ -15,8 +15,11 @@ const deck = { left: 222, right: 978, y: 330, step: 126 }
 const trayY = 555
 const duckFrom = { x: 128, y: 292 }
 const duckTo = { x: 1072, y: 292 }
-const ink = 0x6b3b22
 const shade = 0x5e3b25
+const wood = {
+  side: 0xa4683c, deep: 0x7d4a2a, top: 0xdca36a, warm: 0xc98c55, light: 0xf3c993,
+  grain: 0x9a5f36, peg: 0x8a5330, paper: 0xfff4dc,
+}
 const colors: Record<Kind, number> = { circle: 0xe8735a, square: 0xf2c14e, triangle: 0x4fb3a9, star: 0x6aa7d8 }
 const slotAt = (i: number): Point => ({ x: deck.left + deck.step * (i + 0.5), y: deck.y })
 
@@ -47,28 +50,31 @@ class Bridge extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('bridge') }
 
   preload() {
-    this.load.image('valley', asset('art/common/valley.png'))
+    preloadArt(this, { backdrop: 'art/bridge/stream.png' })
   }
 
   create() {
-    if (!this.textures.exists('valley')) {
+    if (!prepareArt(this)) {
       this.port.onError?.()
       return
     }
-    this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
-    this.world()
+    // The painted stream, banks and bridge frame; its deck spans x 202..998, y 298..373.
+    this.add.image(0, -52, 'valley').setOrigin(0).setDisplaySize(1200, 784)
+    this.add.image(600, 598, 'toys', 'mat').setDisplaySize(1160, 270).setDepth(0.5)
     this.gaps = this.add.graphics().setDepth(3)
     this.beacon = this.add.graphics().setDepth(4)
     this.ghost = this.add.image(0, 0, this.plank('circle')).setOrigin(0.5, 42 / 96).setAlpha(0.45).setDepth(5)
-    this.duckFace = this.add.image(0, 0, this.duckTexture()).setOrigin(0.5, 0.92).setScale(0.95)
+    this.duckFace = this.add.image(0, 0, 'playthings', 'duck').setOrigin(0.5, 0.965)
+    const duckScale = 112 / this.duckFace.width
+    this.duckFace.setScale(duckScale)
     this.duck = this.add.container(duckFrom.x, duckFrom.y, [
-      this.add.ellipse(0, 2, 70, 14, shade, 0.22), this.duckFace,
+      this.add.ellipse(0, 2, 92, 16, shade, 0.22), this.duckFace,
     ]).setDepth(50)
     this.effects = this.add.container().setDepth(300)
-    this.hoverRing = this.ring(0xfff3b0)
-    this.helpRing = this.ring(0xffc036)
+    this.hoverRing = this.ring(0xfff8bd, 0xffffff)
+    this.helpRing = this.ring(0xffd76a, 0xffc036)
     if (!this.still) {
-      this.tweens.add({ targets: this.duckFace, scaleY: 0.9, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
+      this.tweens.add({ targets: this.duckFace, scaleY: duckScale * 0.95, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
     this.layout()
     this.port.onReady?.(this)
@@ -76,124 +82,49 @@ class Bridge extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** Stream, earth banks, bamboo, haystack, lotus and the bridge frame: painted once. */
-  private world() {
-    const g = this.add.graphics().setDepth(1)
-    // Stream between the banks, with a lighter band where the light falls.
-    g.fillStyle(0x3f8fb4).fillPoints([
-      { x: 150, y: 372 }, { x: 1050, y: 372 }, { x: 1060, y: 470 }, { x: 900, y: 506 },
-      { x: 600, y: 494 }, { x: 300, y: 508 }, { x: 140, y: 470 },
-    ], true)
-    g.fillStyle(0x7cc4dc, 0.8).fillRect(160, 376, 880, 20)
-    g.fillStyle(0x8cc152).fillEllipse(600, 510, 1180, 34)
-    for (const side of [-1, 1]) {
-      const x = (v: number) => 600 + side * (v - 600)
-      g.fillStyle(shade, 0.2).fillEllipse(x(120), 518, 300, 30)
-      g.fillStyle(0x9c6a3f).fillPoints([
-        { x: x(-30), y: 290 }, { x: x(240), y: 290 }, { x: x(228), y: 340 },
-        { x: x(212), y: 430 }, { x: x(196), y: 512 }, { x: x(-30), y: 512 },
-      ], true)
-      g.lineStyle(4, 0x7a4a2a, 0.5)
-      g.lineBetween(x(20), 360, x(200), 352).lineBetween(x(10), 430, x(190), 440)
-      g.fillStyle(0xc78f5a, 0.6).fillCircle(x(70), 396, 9).fillCircle(x(150), 470, 7)
-      g.fillStyle(0x7fb446).fillRoundedRect(Math.min(x(-30), x(246)), 278, 276, 26, 13)
-      g.fillStyle(0x5f9a35)
-      for (const t of [30, 96, 170, 226]) g.fillTriangle(x(t - 8), 284, x(t), 262, x(t + 8), 284)
-    }
-    this.bamboo(g)
-    this.haystack(g)
-    // Lotus pads and a bud on the water.
-    for (const [lx, ly, w] of [[320, 446, 70], [770, 456, 60], [930, 430, 46]] as const) {
-      g.fillStyle(0x4f8f3c).fillEllipse(lx, ly, w, w * 0.34)
-      g.fillStyle(0x6fb04d).fillEllipse(lx - 3, ly - 3, w - 10, w * 0.26)
-      g.lineStyle(2, 0x3f7a30).lineBetween(lx, ly - 2, lx + w * 0.4, ly - 6)
-    }
-    g.fillStyle(0xf29bb0).fillEllipse(776, 444, 22, 30)
-    g.fillStyle(0xffc6d2).fillEllipse(772, 440, 9, 18)
-    // Posts in the water, the long beam and rope rails behind the planks.
-    const f = this.add.graphics().setDepth(2)
-    for (const px of [deck.left, 600, deck.right]) {
-      f.fillStyle(0x7a4a2a).fillRoundedRect(px - 10, 344, 20, 128, 6)
-      f.fillStyle(0xfff6df, 0.55).fillEllipse(px, 470, 52, 10)
-    }
-    f.fillStyle(ink).fillRoundedRect(deck.left - 14, 362, deck.right - deck.left + 28, 22, 9)
-    f.fillStyle(0x8a5330).fillRoundedRect(deck.left - 14, 362, deck.right - deck.left + 28, 12, 6)
-    for (let k = 0; k <= SLOTS; k += 1) {
-      const px = deck.left + deck.step * k
-      const end = k === 0 || k === SLOTS
-      f.fillStyle(0x8a5330).fillRoundedRect(px - (end ? 9 : 6), 236, end ? 18 : 12, 62, 5)
-      f.fillStyle(0xd59a63).fillCircle(px, 236, end ? 11 : 8)
-      f.lineStyle(3, ink, 0.8).strokeCircle(px, 236, end ? 11 : 8)
-      if (k < SLOTS) {
-        const rope = new Phaser.Curves.QuadraticBezier(
-          new Phaser.Math.Vector2(px, 242), new Phaser.Math.Vector2(px + deck.step / 2, 266),
-          new Phaser.Math.Vector2(px + deck.step, 242))
-        f.lineStyle(6, 0xd9b77a)
-        rope.draw(f, 16)
-      }
-    }
-    // Ripples drift gently when motion is allowed.
-    const ripples = this.add.graphics().setDepth(1.5)
-    ripples.lineStyle(4, 0xe9f7fb, 0.7)
-    for (const [rx, ry] of [[260, 410], [470, 440], [660, 420], [860, 470], [400, 482]] as const) {
-      ripples.beginPath(); ripples.arc(rx, ry, 18, Math.PI * 1.15, Math.PI * 1.85); ripples.strokePath()
-      ripples.lineBetween(rx + 26, ry - 8, rx + 48, ry - 8)
-    }
-    if (!this.still) {
-      this.tweens.add({ targets: ripples, x: 14, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
-    }
-  }
-
-  private bamboo(g: Phaser.GameObjects.Graphics) {
-    for (const [bx, top] of [[34, 40], [66, 90], [96, 60]] as const) {
-      g.fillStyle(0x6aa842).fillRoundedRect(bx - 8, top, 16, 284 - top, 6)
-      g.fillStyle(0x9ccf5f).fillRect(bx - 4, top + 4, 4, 276 - top)
-      g.lineStyle(4, 0x4c7f2c)
-      for (let y = top + 44; y < 280; y += 52) g.lineBetween(bx - 9, y, bx + 9, y)
-      g.fillStyle(0x5f9a35)
-      g.fillTriangle(bx, top + 30, bx + 46, top + 10, bx + 40, top + 24)
-      g.fillTriangle(bx, top + 70, bx - 40, top + 52, bx - 36, top + 64)
-    }
-  }
-
-  /** Haystack and a conical hat wait on the far bank: where the duckling is going. */
-  private haystack(g: Phaser.GameObjects.Graphics) {
-    g.fillStyle(shade, 0.22).fillEllipse(1112, 286, 150, 22)
-    g.fillStyle(0xd9a93f).fillEllipse(1112, 248, 136, 92)
-    g.fillStyle(0xeec56a).fillEllipse(1106, 240, 114, 70)
-    g.lineStyle(3, 0xb9862c, 0.8)
-    for (const dx of [-40, -16, 8, 32]) g.lineBetween(1112 + dx, 212, 1112 + dx * 1.3, 284)
-    g.lineStyle(6, 0x8a5330).lineBetween(1112, 210, 1112, 186)
-    g.fillStyle(0xf3e2b3).fillTriangle(1124, 300, 1160, 268, 1196, 300)
-    g.lineStyle(3, 0xc9a062).strokeTriangle(1124, 300, 1160, 268, 1196, 300)
-    g.lineBetween(1136, 290, 1184, 290)
-  }
-
-  private ring(color: number) {
-    const ring = this.add.graphics().setDepth(250).setVisible(false)
-    ring.lineStyle(7, color, 0.95).strokeRoundedRect(-68, -50, 136, 100, 20)
+  /** A soft paper halo behind the plank, like the picnic glow. */
+  private ring(fill: number, edge: number) {
+    const ring = this.add.graphics().setDepth(9).setVisible(false)
+    ring.fillStyle(fill, 0.55).fillRoundedRect(-80, -56, 160, 124, 28)
+    ring.lineStyle(6, edge, 0.95).strokeRoundedRect(-80, -56, 160, 124, 28)
     return ring
   }
 
-  /** A wooden plank: thick side, warm top, grain, nails and a cream badge with shape and colour. */
+  /** A painted wooden tile: warm washes, soft grain, wooden pegs and a paper badge with shape and colour. */
   private plank(kind: Kind) {
     const key = `bridge-${kind}`
     if (this.textures.exists(key)) return key
+    const rng = new Phaser.Math.RandomDataGenerator([kind])
     const g = this.make.graphics({}, false)
-    g.fillStyle(0x8a5330).fillRoundedRect(4, 12, 112, 78, 14)
-    g.lineStyle(4, ink).strokeRoundedRect(4, 12, 112, 78, 14)
-    g.fillStyle(0xd9a066).fillRoundedRect(4, 4, 112, 76, 14)
-    g.lineStyle(4, ink).strokeRoundedRect(4, 4, 112, 76, 14)
-    g.lineStyle(3, 0xa8693c, 0.5)
-    g.lineBetween(14, 24, 34, 22).lineBetween(88, 64, 108, 62).lineBetween(12, 66, 28, 68).lineBetween(90, 20, 106, 24)
-    g.lineStyle(4, 0xf3c993, 0.9).lineBetween(20, 12, 100, 12)
-    g.fillStyle(ink).fillCircle(16, 42, 4).fillCircle(104, 42, 4)
-    g.fillStyle(0xfff6df).fillCircle(60, 42, 31)
-    g.lineStyle(3, ink, 0.5).strokeCircle(60, 42, 31)
-    g.fillStyle(colors[kind]).lineStyle(4, ink)
+    // The thick side peeks below the top board, darker where it meets the ground.
+    g.fillStyle(wood.side).fillRoundedRect(5, 14, 110, 78, 16)
+    g.fillStyle(wood.deep, 0.3).fillRoundedRect(5, 72, 110, 20, 10)
+    g.lineStyle(2, wood.deep, 0.35).strokeRoundedRect(5, 14, 110, 78, 16)
+    // The top board: a base wash with lighter and deeper blots.
+    g.fillStyle(wood.top).fillRoundedRect(4, 4, 112, 76, 16)
+    for (let k = 0; k < 6; k += 1) {
+      g.fillStyle(k % 2 ? wood.light : wood.warm, 0.24)
+        .fillEllipse(rng.between(38, 82), rng.between(26, 58), rng.between(28, 44), rng.between(14, 24))
+    }
+    this.grain(g, rng, [18, 32, 54, 68], 12, 108)
+    g.lineStyle(2, wood.grain, 0.4).strokeEllipse(24, 62, 12, 7).strokeEllipse(96, 22, 10, 6)
+    // Paper highlight along the top edge, and a soft brown rim instead of an ink line.
+    g.fillStyle(wood.paper, 0.5).fillRoundedRect(14, 8, 92, 7, 3.5)
+    g.lineStyle(3, wood.grain, 0.45).strokeRoundedRect(4, 4, 112, 76, 16)
+    for (const px of [16, 104]) {
+      g.fillStyle(wood.peg, 0.85).fillCircle(px, 42, 4.5)
+      g.fillStyle(wood.light, 0.9).fillCircle(px - 1.2, 40.6, 1.8)
+    }
+    // A cream paper badge resting on the wood.
+    g.fillStyle(wood.deep, 0.22).fillCircle(60, 45, 32)
+    g.fillStyle(wood.paper).fillCircle(60, 42, 31)
+    g.lineStyle(4, 0xf0dcb4, 0.7).strokeCircle(60, 42, 28)
+    g.fillStyle(0xffffff, 0.5).fillEllipse(50, 20, 18, 5)
+    const fill = colors[kind]
+    g.fillStyle(fill).lineStyle(3, Phaser.Display.Color.IntegerToColor(fill).darken(22).color, 0.9)
     const [cx, cy] = [60, 44]
     if (kind === 'circle') g.fillCircle(cx, cy, 20).strokeCircle(cx, cy, 20)
-    else if (kind === 'square') g.fillRoundedRect(cx - 18, cy - 18, 36, 36, 5).strokeRoundedRect(cx - 18, cy - 18, 36, 36, 5)
+    else if (kind === 'square') g.fillRoundedRect(cx - 18, cy - 18, 36, 36, 6).strokeRoundedRect(cx - 18, cy - 18, 36, 36, 6)
     else if (kind === 'triangle') g.fillTriangle(cx, cy - 23, cx + 22, cy + 16, cx - 22, cy + 16).strokeTriangle(cx, cy - 23, cx + 22, cy + 16, cx - 22, cy + 16)
     else {
       const star = Array.from({ length: 10 }, (_, i) => {
@@ -209,25 +140,32 @@ class Bridge extends Phaser.Scene implements Controls {
     return key
   }
 
-  /** An original yellow duckling, drawn once. */
-  private duckTexture() {
-    const key = 'bridge-duck'
-    if (this.textures.exists(key)) return key
-    const g = this.make.graphics({}, false)
-    g.fillStyle(0xf28c28).fillEllipse(44, 92, 22, 9).fillEllipse(64, 92, 22, 9)
-    g.lineStyle(4, ink)
-    g.fillStyle(0xffd84d).fillTriangle(10, 50, 28, 46, 24, 66).strokeTriangle(10, 50, 28, 46, 24, 66)
-    g.fillEllipse(54, 66, 78, 48).strokeEllipse(54, 66, 78, 48)
-    g.fillCircle(76, 34, 24).strokeCircle(76, 34, 24)
-    g.fillStyle(0xf28c28).fillEllipse(102, 38, 24, 12).strokeEllipse(102, 38, 24, 12)
-    g.fillStyle(0x2f1a0f).fillCircle(82, 28, 4.5)
-    g.fillStyle(0xffffff).fillCircle(83.5, 26.5, 1.6)
-    g.fillStyle(0xf6a08a, 0.7).fillCircle(70, 42, 6)
-    g.lineStyle(4, 0xe0a82e).beginPath().arc(48, 64, 18, 0.2, 2.6).strokePath()
-    g.fillStyle(0xfff3b0, 0.7).fillEllipse(64, 20, 14, 7)
-    g.generateTexture(key, 120, 100)
-    g.destroy()
-    return key
+  /** Gently wavy wood grain lines. */
+  private grain(g: Phaser.GameObjects.Graphics, rng: Phaser.Math.RandomDataGenerator, rows: number[], from: number, to: number) {
+    const v = (x: number, y: number) => new Phaser.Math.Vector2(x, y)
+    g.lineStyle(2, wood.grain, 0.3)
+    for (const y of rows) {
+      const third = (to - from) / 3
+      new Phaser.Curves.CubicBezier(v(from, y), v(from + third, y + rng.between(-4, 4)),
+        v(to - third, y + rng.between(-4, 4)), v(to, y)).draw(g, 24)
+    }
+  }
+
+  /** An empty slot: a recessed wooden socket with a glimpse of water below. */
+  private slot(g: Phaser.GameObjects.Graphics, x: number, y: number, i: number) {
+    const rng = new Phaser.Math.RandomDataGenerator([`slot-${i}`])
+    g.fillStyle(shade, 0.18).fillRoundedRect(x - 58, y - 39, 116, 82, 18)
+    g.fillStyle(wood.side, 0.95).fillRoundedRect(x - 54, y - 36, 108, 74, 14)
+    this.grain(g, rng, [y - 28, y + 30], x - 46, x + 46)
+    g.fillStyle(0x6fa9b8, 0.85).fillRoundedRect(x - 44, y - 24, 88, 54, 10)
+    for (let k = 0; k < 3; k += 1) {
+      g.fillStyle(k % 2 ? 0x5a93a6 : 0xa9d6df, 0.3)
+        .fillEllipse(x + rng.between(-18, 18), y + rng.between(-4, 12), rng.between(30, 46), rng.between(12, 20))
+    }
+    g.lineStyle(3, 0xeaf6f4, 0.7).lineBetween(x - 26, y + 14, x + 4, y + 14).lineBetween(x + 10, y + 2, x + 24, y + 2)
+    g.fillStyle(wood.deep, 0.35).fillRoundedRect(x - 44, y - 24, 88, 12, 6)
+    g.lineStyle(3, wood.light, 0.6).lineBetween(x - 40, y + 34, x + 40, y + 34)
+    g.lineStyle(3, wood.grain, 0.45).strokeRoundedRect(x - 54, y - 36, 108, 74, 14)
   }
 
   private piece(kind: Kind, at: Point, slot: number | null, locked: boolean, i: number): Piece {
@@ -292,11 +230,10 @@ class Bridge extends Phaser.Scene implements Controls {
     for (let i = 0; i < SLOTS; i += 1) {
       if (filled[i]) continue
       const { x, y } = slotAt(i)
-      g.fillStyle(0x24546b, 0.9).fillRoundedRect(x - 54, y - 36, 108, 74, 14)
-      g.lineStyle(4, 0x9fd6e8, 0.6).lineBetween(x - 30, y + 14, x + 6, y + 14)
-      g.lineStyle(4, ink, 0.8).strokeRoundedRect(x - 54, y - 36, 108, 74, 14)
+      this.slot(g, x, y, i)
       if (this.task === 'pattern' && !this.done && this.board.blanks.includes(i)) {
-        b.lineStyle(7, 0xfff3b0, 0.95).strokeRoundedRect(x - 62, y - 44, 124, 90, 18)
+        b.lineStyle(14, 0xfff3b0, 0.35).strokeRoundedRect(x - 63, y - 45, 126, 92, 20)
+        b.lineStyle(5, 0xfffef4, 0.95).strokeRoundedRect(x - 62, y - 44, 124, 90, 18)
         open = true
       }
     }
@@ -490,7 +427,7 @@ class Bridge extends Phaser.Scene implements Controls {
     }
   }
 
-  /** The duckling waddles over the finished bridge to the haystack. */
+  /** The duckling waddles over the finished bridge to the far bank. */
   private celebrate() {
     this.hoverRing.setVisible(false)
     if (this.still) {
