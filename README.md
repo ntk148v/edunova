@@ -20,9 +20,12 @@ Trò mới chỉ lưu thử thách hoàn thành mà không bị gián đoạn. K
 ## Chơi tại nhà
 
 1. Chọn **Chơi ngay** để dùng chuột hoặc cảm ứng. Bé có thể kéo một củ cà rốt vào đĩa, hoặc chọn củ rồi chọn đĩa. Đưa củ về giỏ nếu muốn làm lại.
-2. Để dùng webcam trên laptop, người lớn chọn **Chơi bằng camera**, đọc giải thích rồi chọn **Bật camera**. Đưa một tay vào giữa màn hình, đợi vòng tròn đầy, rồi chọn Bông. Giữ tay trên một củ, di chuyển đến đĩa rồi giữ lại để đặt.
-3. Chọn Nova để xem gợi ý. Chọn chuông khi đã sẵn sàng. Sau mỗi lượt, bé tự chọn chơi tiếp, chơi lại hoặc thoát.
-4. Trong **Phụ huynh**, bật bố cục gia đình khi ngồi xa, chỉnh âm lượng hoặc xóa tiến trình. Trẻ dùng chung trình duyệt sẽ thấy chung kết quả. Kết quả là quan sát trong trò chơi, chưa đủ để đánh giá năng lực của trẻ.
+2. Trên laptop, người lớn chọn **Chơi bằng camera**, đọc giải thích rồi chọn **Bật camera**. Xòe một tay, đưa con trỏ vào giữa màn hình và giữ đến khi vòng tròn đầy. Làm tương tự trên bạn Bông.
+3. Ở chế độ **Nắm tay để cầm**, xòe tay và đưa con trỏ lên củ cà rốt. Khi củ sáng lên, nắm tay để cầm, giữ nắm khi di chuyển tới đĩa rồi xòe tay để thả. Khối gỗ cũng cầm như vậy. Nếu chọn **Giữ yên để cầm** khi bật camera, giữ 650 ms ở mỗi vị trí để cầm và thả.
+4. Giữ con trỏ trên Nova để xem gợi ý. Chọn chuông khi đã sẵn sàng. Sau mỗi lượt, bé tự chọn chơi tiếp, chơi lại hoặc thoát.
+5. Trong **Phụ huynh**, bật bố cục gia đình khi ngồi xa, chỉnh âm lượng hoặc xóa tiến trình. Trẻ dùng chung trình duyệt sẽ thấy chung kết quả. Kết quả là quan sát trong trò chơi, chưa đủ để đánh giá năng lực của trẻ.
+
+Nếu con trỏ mờ đi thoáng chốc, giữ tay gần vị trí vừa chơi. Nếu chưa cầm được, xòe tay trên củ cho đến khi củ sáng lên rồi nắm lại. Khi đang mang đồ vật, tiếp tục nắm tay. Nếu vòng tròn giữa màn hình xuất hiện lại, đưa một tay vào đó và giữ yên để tiếp tục.
 
 Ứng dụng chỉ xin quyền video khi người lớn bật camera. Model và âm thanh nằm cùng trang. Khung hình và tọa độ tay được xử lý trong bộ nhớ trên thiết bị. Khi ra khỏi phiên, đổi sang chuột hoặc chạm, hay chuyển tab, ứng dụng dừng camera. Có thể chơi khi trình duyệt chặn quyền video hoặc lưu trữ.
 

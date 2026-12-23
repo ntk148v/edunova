@@ -2,7 +2,7 @@
 
 ## Camera
 
-Các tệp trong `public/vision/` được phân phối nguyên bản cùng ứng dụng. Sau khi người lớn chọn camera và trình duyệt cấp quyền video, EduNova nạp [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) qua đường dẫn của bản dựng. Chương trình chỉ chuyển tâm lòng bàn tay cho bộ điều khiển. Hai tay trong khung hình là tín hiệu để tạm dừng.
+Các tệp trong `public/vision/` được phân phối nguyên bản cùng ứng dụng. Sau khi người lớn chọn camera và trình duyệt cấp quyền video, EduNova nạp [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) qua đường dẫn của bản dựng. Ứng dụng tính tâm lòng bàn tay và phân biệt tay xòe, tay nắm hoặc tư thế chưa rõ từ các điểm nhận diện ngay trên thiết bị. Bộ điều khiển chỉ nhận vị trí tâm và tư thế, không lưu các điểm nhận diện. Hai tay trong khung hình là tín hiệu để tạm dừng.
 
 | Thành phần | Nguồn và phiên bản | Quyền sử dụng |
 |---|---|---|
@@ -30,7 +30,7 @@ e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c  public/vision/
 
 Tranh ý tưởng [Nova Valley](concepts/edunova-valley-v01.png) và ba tệp PNG trong `public/art/` được tạo bằng ImageGen cho EduNova. Trang mở đầu ghép nền `valley.png` và Bông `bong.png`. Cảnh picnic lấy từng khung riêng từ `sheet.png`, gồm ba thỏ, Nova, cà rốt, chuông, đĩa, giỏ và khăn. Giữ nguyên kích thước atlas hoặc cập nhật tọa độ trong `src/games/picnic/scene.ts` khi thay tranh.
 
-Hộp đồ chơi dùng hai hình minh họa SVG riêng trong `public/art/common/` và mặt nhà trong `public/art/house/`. Phaser vẽ khối gỗ, bong bóng và các hiệu ứng trong trò. Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp bằng sóng sin.
+Hộp đồ chơi dùng hai hình minh họa SVG riêng trong `public/art/common/` và mặt nhà trong `public/art/house/`. Phaser vẽ khối gỗ, bong bóng và các hiệu ứng trong trò. Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp bằng sóng sin. Khi chơi bằng cử chỉ nắm tay, ứng dụng dùng Web Audio để tạo hai âm báo ngắn tại chỗ, cao dần khi cầm và thấp dần khi thả.
 
 ## Giọng hướng dẫn thử nghiệm
 
