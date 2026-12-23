@@ -4,9 +4,8 @@ import type { Action } from '../runtime/contract'
 export interface Frame {
   ms: number
   hands: number
+  /** A target a still hand may select. Items to grab, drop or pop never come here. */
   target: string | null
-  dropPoint?: readonly [number, number]
-  kind: 'select' | 'grab' | 'drop'
 }
 
 /** Flips a normalized x so a self-view camera matches the scene on screen. */
@@ -20,7 +19,7 @@ export const HOLD_MS = 650
 /** Sample gap in milliseconds that is treated as a lost hand, not a held dwell. */
 export const PAUSE_GAP_MS = 800
 
-/** Dwell state machine: one hand lingers on a target to fire a single action. */
+/** Dwell state machine: one hand lingers on a target to select it once. */
 export interface Dwell {
   sample(frame: Frame): Action[]
   progress(): number
@@ -37,11 +36,10 @@ export interface Dwell {
  * more than one hand emits a single `{ kind: 'pause' }` action, after which
  * every sample is ignored until `resume()` completely resets the tracker.
  * One hand over no target just resets the timer. A hand held on a target
- * fires its action once after `holdMs`; switching targets or action kinds
- * before firing merely restarts the dwell. After firing the slot latches
- * and only an explicit leave — the hand seen over no target — rearms it,
- * because the action itself can change the hit-test result under a still
- * hand (grabbing a carrot turns the hit into a drop on the basket).
+ * selects it once after `holdMs`; switching targets before firing merely
+ * restarts the dwell. After firing the slot latches and only an explicit
+ * leave — the hand seen over no target — rearms it, because the selection
+ * itself can change the hit-test result under a still hand.
  */
 export function createDwell(holdMs: number): Dwell {
   let tracking = false
@@ -49,20 +47,15 @@ export function createDwell(holdMs: number): Dwell {
   let lastMs = 0
   let heldMs = 0
   let target: string | null = null
-  let kind: Frame['kind'] | null = null
-  // Anchor in the 1200×720 scene, so a slow sweep never counts as a hold.
-  let anchor: Frame['dropPoint']
   let fired = false
   let progress = 0
 
   /** Clear the dwell slot; the caller decides about the paused flag. */
   function clear() {
-    anchor = undefined
     tracking = false
     lastMs = 0
     heldMs = 0
     target = null
-    kind = null
     fired = false
     progress = 0
   }
@@ -83,10 +76,8 @@ export function createDwell(holdMs: number): Dwell {
       if (!tracking) {
         if (frame.hands !== 1) return []
         tracking = true
-        anchor = frame.dropPoint
         lastMs = frame.ms
         target = frame.target
-        kind = frame.kind
         return []
       }
 
@@ -100,7 +91,6 @@ export function createDwell(holdMs: number): Dwell {
 
       // One hand over no target: leaving → reset the timer and rearm.
       if (frame.target === null) {
-        anchor = undefined
         heldMs = 0
         progress = 0
         fired = false
@@ -110,17 +100,12 @@ export function createDwell(holdMs: number): Dwell {
 
       // Already fired on this hold: stay quiet until the slot rearms. Only
       // the null-target leave above rearms it — a hit-test change alone
-      // (target or kind, often caused by the fired action itself) does not.
+      // (often caused by the selection itself) does not.
       if (fired) return []
 
-      // Left, changed target, or changed kind → dwell restarts from here.
-      // Switching targets before firing stays allowed for deliberate moves.
-      const moved = anchor && frame.dropPoint &&
-        Math.hypot(anchor[0] - frame.dropPoint[0], anchor[1] - frame.dropPoint[1]) > 48
-      if (frame.target !== target || frame.kind !== kind || moved) {
-        anchor = frame.dropPoint
+      // Changed target → dwell restarts from here.
+      if (frame.target !== target) {
         target = frame.target
-        kind = frame.kind
         heldMs = 0
         progress = 0
         return []
@@ -133,14 +118,13 @@ export function createDwell(holdMs: number): Dwell {
         fired = true
         heldMs = 0
         progress = 0
-        return [{ kind: frame.kind, target: frame.target }]
+        return [{ kind: 'select', target: frame.target }]
       }
       return []
     },
     progress: () => progress,
     freeze: () => {
       tracking = false
-      anchor = undefined
       heldMs = 0
       progress = 0
     },

@@ -8,11 +8,22 @@ export interface Palm {
   y: number
   /** Hand shape from the same frame. Only the input layer reads it; nothing stores it. */
   pose?: Pose
+  /** Index fingertip (landmark 8) from the same frame, in the same coordinates. */
+  tip?: { x: number; y: number }
 }
 
 export interface Detector {
   detect(video: HTMLVideoElement, ms: number): Palm[] | Promise<Palm[]>
   close(): void
+}
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v))
+
+/** Index fingertip, or undefined when the landmark is missing. */
+export function fingertip(points: readonly { x: number; y: number }[]): Palm['tip'] {
+  const tip = points[8]
+  if (!tip || !Number.isFinite(tip.x) || !Number.isFinite(tip.y)) return undefined
+  return { x: clamp(tip.x), y: clamp(tip.y) }
 }
 
 // Wrist and the four finger bases are less sensitive to finger movement than tips.
@@ -30,8 +41,8 @@ function center(points: { x: number; y: number }[]): Palm {
     y += point.y
   }
   return {
-    x: Math.min(1, Math.max(0, x / palmIndices.length)),
-    y: Math.min(1, Math.max(0, y / palmIndices.length)),
+    x: clamp(x / palmIndices.length),
+    y: clamp(y / palmIndices.length),
   }
 }
 
@@ -48,6 +59,7 @@ export async function createDetector(): Promise<Detector> {
       return model.detectForVideo(video, ms).landmarks.map(points => ({
         ...center(points),
         pose: classifyPose(points, aspect),
+        tip: fingertip(points),
       }))
     },
     close: () => model.close(),

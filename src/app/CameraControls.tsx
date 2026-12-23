@@ -4,7 +4,6 @@ import type { Controls } from '../runtime/contract'
 import { asset } from '../runtime/registry'
 import type { Stage } from '../vision/camera'
 import type { Probe, ProbeSummary, Stats } from '../vision/probe'
-import type { GrabMode } from '../input/hand'
 import { playCue, playTone, stopCue } from './audio'
 import './camera.css'
 
@@ -36,10 +35,6 @@ const failures = {
   other: 'Không dùng được camera. Hãy thử lại, hoặc cả nhà chơi bằng chuột hoặc chạm nhé!',
 }
 export type Failure = keyof typeof failures
-// The in-flow welcome notice can open below the fold on a portrait screen.
-const reveal = (element: HTMLElement | null) => {
-  if (element?.closest('.welcome-actions')) element.scrollIntoView({ block: 'nearest' })
-}
 const errorNames: Record<string, Failure> = {
   NotAllowedError: 'denied', SecurityError: 'denied',
   NotReadableError: 'busy', AbortError: 'busy',
@@ -59,8 +54,6 @@ export function useCamera(introduction: string) {
   const [phase, setPhase] = useState<Phase>('off')
   const [stage, setStage] = useState<Step>('permission')
   const [failure, setFailure] = useState<Failure>('other')
-  // Kept in memory only, so a parent chooses again after a reload.
-  const [grab, setGrab] = useState<GrabMode>('grip')
   const controls = useRef<Controls | null>(null)
   const cursor = useRef<HTMLDivElement>(null)
   const disconnect = useRef<(() => void) | null>(null)
@@ -125,7 +118,7 @@ export function useCamera(introduction: string) {
           ring.setAttribute('aria-valuenow', String(Math.round(progress * 100)))
         },
         error,
-      }, grab)
+      })
       disconnect.current = () => {
         cancelled = true
         close()
@@ -200,15 +193,13 @@ export function useCamera(introduction: string) {
   )
   const nova = <span className="nova-sprite" aria-hidden="true"
     style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
-  // A key per state remounts the notice, so the reveal runs again when its text grows.
-  // The welcome screen places this in flow. A fixed notice there covers the main buttons on a phone.
   const notice = phase === 'error' ? (
-    <p key="error" className="camera-notice" role="alert" ref={reveal}>
+    <p key="error" className="camera-notice" role="alert">
       {failures[failure]}
       <button type="button" onClick={enable}>Thử lại</button>
       <button type="button" onClick={stop} aria-label="Đóng thông báo">×</button>
     </p>
-  ) : phase === 'starting' ? <p key={stage} className="camera-notice" aria-live="polite" ref={reveal}>{stages[stage]}</p> : null
+  ) : phase === 'starting' ? <p key={stage} className="camera-notice" aria-live="polite">{stages[stage]}</p> : null
   const overlay = (
     <>
       {phase === 'asking' && (
@@ -216,18 +207,12 @@ export function useCamera(introduction: string) {
           ref={element => { element?.showModal() }} onCancel={stop}>
           {nova}
           <h2 id="camera-title">Chơi bằng một tay</h2>
-          <p>Đưa một tay vào giữa để bắt đầu. Với chuông và nút bấm, bé giữ tay yên cho đến khi vòng tròn đầy.</p>
-          <fieldset>
-            <legend>Cách cầm cà rốt và khối gỗ</legend>
-            <label>
-              <input type="radio" name="grab" checked={grab === 'grip'} onChange={() => setGrab('grip')} />
-              <span><strong>Nắm tay để cầm</strong> Xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</span>
-            </label>
-            <label>
-              <input type="radio" name="grab" checked={grab === 'dwell'} onChange={() => setGrab('dwell')} />
-              <span><strong>Giữ yên để cầm</strong> Giữ tay yên trên đồ vật để cầm, rồi giữ yên trên chỗ thả.</span>
-            </label>
-          </fieldset>
+          <p>Đưa một tay vào giữa màn hình để bắt đầu.</p>
+          <ul>
+            <li><strong>Cầm và thả:</strong> xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</li>
+            <li><strong>Bong bóng:</strong> giơ một ngón trỏ, chạm vào bong bóng để làm vỡ.</li>
+            <li><strong>Chuông và nút:</strong> xòe tay, giữ yên đến khi vòng tròn đầy.</li>
+          </ul>
           <p>EduNova chỉ xử lý hình ảnh trên thiết bị này. Không dùng micro, không lưu hay gửi hình ảnh và vị trí tay.</p>
           <p>Tắt camera bất cứ lúc nào để chơi bằng chuột hoặc chạm.</p>
           <div>
@@ -242,7 +227,7 @@ export function useCamera(introduction: string) {
             <path d="M17 34V15a4 4 0 0 1 8 0v14V9a4 4 0 0 1 8 0v20V12a4 4 0 0 1 8 0v18V19a4 4 0 0 1 8 0v22c0 23-25 25-33 11L5 35q-1-9 7-6Z" />
           </svg>
           {nova}
-          <p>Đưa một tay vào giữa và giữ yên nhé!{grab === 'grip' && <><br />Rồi nắm tay để cầm, xòe tay để thả.</>}</p>
+          <p>Đưa một tay vào giữa và giữ yên nhé!<br />Rồi nắm tay để cầm, xòe tay để thả.</p>
         </div>
       )}
       {summary && (
@@ -269,6 +254,10 @@ export function useCamera(introduction: string) {
         <svg className="hand-closed" viewBox="0 0 64 64" aria-hidden="true">
           <path d="M14 30q0-8 8-8h24q8 0 8 8v10c0 16-12 20-22 20S14 54 14 42Z" />
           <path d="M23 22v12M32 22v12M41 22v12M14 36q-8-1-6-9 2-5 10-3" />
+        </svg>
+        {/* The fingertip touches the top center, where the aim dot sits. */}
+        <svg className="hand-point" viewBox="0 0 44 40" aria-hidden="true">
+          <path d="M18 6a4 4 0 0 1 8 0v12h8a5 5 0 0 1 5 5v6c0 5-4 9-9 9h-8c-6 0-10-4-10-10v-7a3 3 0 0 1 6 0v3Z" />
         </svg>
       </div>}
     </>

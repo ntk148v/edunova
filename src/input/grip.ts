@@ -1,5 +1,8 @@
-/** Hand shape read from one frame. 'uncertain' never changes what the child holds. */
-export type Pose = 'open' | 'closed' | 'uncertain'
+/**
+ * Hand shape read from one frame. 'uncertain' never changes what the child holds.
+ * 'point' is the index finger alone: only a scene that opts in pops with it.
+ */
+export type Pose = 'open' | 'closed' | 'point' | 'uncertain'
 
 /** One MediaPipe hand landmark in normalized image coordinates. */
 export interface Landmark {
@@ -13,7 +16,7 @@ export interface Landmark {
 const fingers = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]] as const
 
 /**
- * Classify an open palm or a fist from distances and angles only, so the
+ * Classify an open palm, a fist or a pointing index finger from distances and angles only, so the
  * result does not depend on hand size, distance to the camera or rotation.
  * `aspect` is the video width divided by its height: MediaPipe normalizes x
  * and z by the width and y by the height.
@@ -29,6 +32,7 @@ export function classifyPose(points: readonly Landmark[], aspect = 1): Pose {
 
   let extended = 0
   let curled = 0
+  let index = false
   for (const [base, middle, last, tip] of fingers) {
     // An extended tip lies far beyond its base. A folded tip comes back towards the wrist.
     const reach = distance(0, tip) / Math.max(1e-4, distance(0, base))
@@ -36,11 +40,14 @@ export function classifyPose(points: readonly Landmark[], aspect = 1): Pose {
     const end = sub(tip, last)
     const bend = (first[0]! * end[0]! + first[1]! * end[1]! + first[2]! * end[2]!) /
       Math.max(1e-8, length(first) * length(end))
-    if (reach > 1.5 && bend > 0.7) extended++
-    else if (reach < 1.25 || bend < -0.2) curled++
+    if (reach > 1.5 && bend > 0.7) {
+      extended++
+      if (tip === 8) index = true
+    } else if (reach < 1.25 || bend < -0.2) curled++
   }
   if (extended >= 3 && curled === 0) return 'open'
   if (curled >= 3 && extended === 0) return 'closed'
+  if (index && extended === 1 && curled === 3) return 'point'
   return 'uncertain'
 }
 
@@ -68,6 +75,7 @@ export function createGrip(): Grip {
 
   return {
     sample(pose, ms) {
+      // A pointing finger neither picks up nor drops.
       if (pose !== 'open' && pose !== 'closed') {
         run = null
         return null

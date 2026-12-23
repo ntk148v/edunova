@@ -39,6 +39,7 @@ function view(points: Landmark[], { angle = 0, scale = 0.15, x = 0.5, y = 0.6, a
 
 const open = hand([0.05, 0.05, 0.05, 0.1])
 const fist = hand([1.45, 1.45, 1.45, 1.45])
+const point = hand([0.05, 1.45, 1.45, 1.45])
 
 describe('classifyPose', () => {
   it('separates an open palm from a fist at any size, rotation and frame shape', () => {
@@ -60,8 +61,31 @@ describe('classifyPose', () => {
   it('reports a half-closed or mixed hand as uncertain', () => {
     expect(classifyPose(hand([0.6, 0.6, 0.6, 0.6]))).toBe('uncertain')
     expect(classifyPose(hand([0.05, 0.05, 1.45, 1.45]))).toBe('uncertain')
-    // Pointing with one finger is not a fist.
-    expect(classifyPose(hand([0.05, 1.45, 1.45, 1.45]))).toBe('uncertain')
+    // A half-curled finger next to the index is neither a point nor a fist.
+    expect(classifyPose(hand([0.05, 0.6, 1.45, 1.45]))).toBe('uncertain')
+  })
+
+  it('recognizes a pointing index finger at any size, rotation and frame shape', () => {
+    for (const angle of [0, 0.8, Math.PI / 2, Math.PI, -2.2]) {
+      for (const scale of [0.06, 0.15, 0.3]) {
+        for (const aspect of [1, 4 / 3, 16 / 9]) {
+          expect(classifyPose(view(point, { angle, scale, aspect }), aspect)).toBe('point')
+        }
+      }
+    }
+    expect(classifyPose(view(point, { tilt: 0.7 }))).toBe('point')
+  })
+
+  it('ignores the thumb when pointing', () => {
+    for (const thumb of [{ x: -0.2, y: -1.2 }, { x: 0.1, y: -0.5 }, { x: -1, y: 0 }]) {
+      const tucked = point.map((p, i) => i >= 1 && i <= 4 ? { ...thumb, z: 0 } : p)
+      expect(classifyPose(tucked)).toBe('point')
+    }
+  })
+
+  it('does not call another single finger or two fingers a point', () => {
+    expect(classifyPose(hand([1.45, 0.05, 1.45, 1.45]))).toBe('uncertain')
+    expect(classifyPose(hand([0.05, 0.05, 1.45, 1.45]))).toBe('uncertain')
   })
 
   it('reports missing, invalid or collapsed landmarks as uncertain', () => {
@@ -116,6 +140,16 @@ describe('createGrip', () => {
     expect(grip.confirmed()).toBe(true)
     grip.reset('closed')
     expect(run(grip, ['open', 'open', 'open', 'open'], 2000)).toEqual([null, null, null, 'release'])
+  })
+
+  it('treats a pointing finger like an uncertain frame: no grip, no release, no new stable pose', () => {
+    const grip = createGrip()
+    run(grip, ['open', 'open', 'open', 'open'])
+    expect(run(grip, Array(6).fill('point'), 200)).toEqual(Array(6).fill(null))
+    expect(grip.stable()).toBe('open')
+    run(grip, ['closed', 'closed', 'closed', 'closed'], 500)
+    expect(run(grip, Array(6).fill('point'), 700)).toEqual(Array(6).fill(null))
+    expect(grip.stable()).toBe('closed')
   })
 
   it('after a plain reset needs a fresh open hand before gripping', () => {

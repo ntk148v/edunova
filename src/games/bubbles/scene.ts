@@ -187,6 +187,9 @@ class Bubbles extends Phaser.Scene implements Controls {
     return target
   }
 
+  /** A bubble pops under a pointing fingertip. The bell still needs a deliberate hold. */
+  isTappable(target: string) { return target.startsWith('bubble-') }
+
   isHolding() { return false }
 
   preview() {}

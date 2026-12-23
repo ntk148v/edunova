@@ -208,7 +208,7 @@ it.each(['inference', 'unplug'])('stops and reports %s failure', async (cause) =
   expect(track.stop).toHaveBeenCalledTimes(1)
 })
 
-it('loads the local video model and keeps only normalized palm centers and a hand shape', async () => {
+it('loads the local video model and keeps only normalized palm centers, a hand shape and a clamped index fingertip', async () => {
   const hand = Array.from({ length: 21 }, () => ({ x: 1, y: 1, z: 0 }))
   hand[0] = { x: 0, y: 1, z: 0 }
   hand[5] = hand[9] = hand[13] = hand[17] = { x: 0.5, y: 0.5, z: 1 }
@@ -235,7 +235,10 @@ it('loads the local video model and keeps only normalized palm centers and a han
       }),
     )
     const frames = await detector.detect({} as HTMLVideoElement, 10)
-    expect(frames).toEqual([{ x: 0.4, y: 0.6, pose: 'uncertain' }, { x: 1, y: 0, pose: 'uncertain' }])
+    expect(frames).toEqual([
+      { x: 0.4, y: 0.6, pose: 'uncertain', tip: { x: 1, y: 1 } },
+      { x: 1, y: 0, pose: 'uncertain', tip: { x: 1, y: 0 } },
+    ])
     detector.close()
     expect(close).toHaveBeenCalledOnce()
   } finally {

@@ -44,6 +44,8 @@ export interface Controls {
   hitTest(x: number, y: number): string | null
   dispatch(action: Action): void
   isGrabbable?(target: string): boolean
+  /** Opt-in for webcam play: a pointing index fingertip selects this target at once, without a hold. */
+  isTappable?(target: string): boolean
   isHolding(): boolean
   /** Webcam aim over a grabbable item, or null. Only a highlight: it never changes the board. */
   hover?(target: string | null): void

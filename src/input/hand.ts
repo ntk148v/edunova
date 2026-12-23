@@ -1,14 +1,12 @@
 import type { Controls } from '../runtime/contract'
 import type { Camera, Palm, Stage } from '../vision/camera'
-import { createDwell, HOLD_MS, mirror, PAUSE_GAP_MS, type Frame } from './dwell'
+import { createDwell, HOLD_MS, mirror, PAUSE_GAP_MS } from './dwell'
 import { createGrip } from './grip'
 import { toScene } from './pointer'
+import { createTap } from './tap'
 
-/** 'grip': open palm aims, a fist picks up, opening drops. 'dwell': hold still on everything. */
-export type GrabMode = 'grip' | 'dwell'
-
-/** Cursor shape. Without one the cursor is the plain dwell ring. */
-export type Look = 'open' | 'closed' | 'lost'
+/** Cursor shape. Without one the cursor is the plain dwell ring used before play starts. */
+export type Look = 'open' | 'closed' | 'point' | 'lost'
 
 export interface HandPort {
   controls(): Controls | null
@@ -22,13 +20,18 @@ export interface HandPort {
 
 /** A zero-hand gap up to this long only freezes play. The hand must come back nearby. */
 export const LOSS_GRACE_MS = 400
-// Grip mode maps the inner part of the camera frame to the screen, so a whole hand stays in view at the edges.
+// The inner part of the camera frame maps to the screen, so a whole hand stays in view at the edges.
 const MARGIN = 0.1
 
-export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dwell'): () => void {
+/**
+ * An open palm aims, a fist picks up and opening the hand drops. Holding still
+ * selects only the center, buttons and non-item targets such as the bell.
+ * In a scene with `isTappable`, the index fingertip pops a target at once.
+ */
+export function connectHand(camera: Camera, port: HandPort): () => void {
   const dwell = createDwell(HOLD_MS)
   const grip = createGrip()
-  const margin = mode === 'grip' ? MARGIN : 0
+  const tap = createTap()
   let stopped = false
   let waitForLeave = false
   let first = true
@@ -36,6 +39,8 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
   let firedAt: Palm | null = null
   let lastMs = 0
   let last: Palm | null = null
+  // Where the cursor was drawn: the fingertip while pointing, else the palm.
+  let shown: Palm | null = null
   let lost: number | null = null
   // Carrying through a brief loss: an open hand on return cancels, it never drops.
   let recheck = false
@@ -44,6 +49,7 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
   function pause() {
     dwell.resume()
     grip.reset()
+    tap.reset()
     firedAt = null
     lost = null
     recheck = false
@@ -82,11 +88,12 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
       if (ms - lost > LOSS_GRACE_MS) return pause()
       // Freeze: no progress, no grab or drop, and no time credited across the gap.
       dwell.freeze()
+      tap.interrupt()
       const controls = port.controls()
       if (controls?.isHolding()) recheck = true
       grip.reset(controls?.isHolding() ? 'closed' : undefined)
       controls?.hover?.(null)
-      port.drawProgress(last, 0, 'lost')
+      port.drawProgress(shown ?? last, 0, 'lost')
       return
     }
     const palm = palms.length === 1 ? palms[0] : null
@@ -94,10 +101,10 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
       if (!palms.length) waitForLeave = false
       return pause()
     }
-    const scale = (v: number) => Math.min(1, Math.max(0, (v - margin) / (1 - 2 * margin)))
-    const x = scale(mirror(palm.x)) * window.innerWidth
-    const y = scale(palm.y) * window.innerHeight
-    const point = { x, y }
+    const scale = (v: number) => Math.min(1, Math.max(0, (v - MARGIN) / (1 - 2 * MARGIN)))
+    const place = (p: { x: number; y: number }) => ({ x: scale(mirror(p.x)) * innerWidth, y: scale(p.y) * innerHeight })
+    const point = place(palm)
+    const { x, y } = point
     if (lost !== null) {
       const since = lost
       lost = null
@@ -109,13 +116,20 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
       }
     }
     last = point
-    const edge = mode === 'grip' ? grip.sample(palm.pose, ms) : null
+    const edge = grip.sample(palm.pose, ms)
     const controls = port.controls()
-    const hit = document.elementFromPoint(x, y)
+    // Only a scene that opts in follows the fingertip, and only during play with empty hands.
+    const pointing = tracking && palm.pose === 'point' && palm.tip !== undefined &&
+      controls?.isTappable !== undefined && !controls.isHolding()
+    const aim = pointing ? place(palm.tip!) : point
+    shown = aim
+    const hit = document.elementFromPoint(aim.x, aim.y)
     const button = hit?.closest<HTMLButtonElement>('button[data-hand]')
     let target: string | null = null
-    let dropPoint: Frame['dropPoint']
-    let kind: Frame['kind'] = 'select'
+    let scene: [number, number] | null = null
+    // Actual fingertip in the scene, also while the hand changes shape, so a pop rearms only on real travel.
+    let tipAt: [number, number] | null = null
+    let kind: 'select' | 'grab' | 'drop' = 'select'
     if (!tracking) {
       if (Math.hypot(x - innerWidth / 2, y - innerHeight / 2) <= Math.min(innerWidth, innerHeight) * 0.12) {
         if (!waitForLeave) target = 'center'
@@ -123,18 +137,25 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
     } else if (button) {
       target = button.dataset.hand!
     } else if (controls && hit instanceof HTMLCanvasElement) {
-      const scene = toScene(x, y, hit.getBoundingClientRect())
+      const rect = hit.getBoundingClientRect()
+      scene = toScene(aim.x, aim.y, rect)
+      if (palm.tip && controls.isTappable) {
+        const tip = place(palm.tip)
+        tipAt = toScene(tip.x, tip.y, rect)
+      }
       target = controls.hitTest(...scene)
       if (controls.isHolding()) {
-        dropPoint = scene
         // Until the hand shape is known again after a loss, the item stays where it was.
-        if (mode === 'dwell' || grip.confirmed()) controls.preview(...scene)
+        if (grip.confirmed()) controls.preview(...scene)
         kind = 'drop'
       } else if (target && controls.isGrabbable?.(target)) kind = 'grab'
     }
 
     let look: Look | undefined
-    if (mode === 'grip' && tracking) {
+    if (tracking) {
+      const tappable = target !== null && !controls?.isHolding() && controls?.isTappable?.(target) === true
+      const popped = tap.sample(pointing, pointing && tappable ? target : null, tipAt, ms)
+      if (popped) controls!.dispatch({ kind: 'select', target: popped })
       const holding = controls?.isHolding() ?? false
       if (holding && recheck && grip.confirmed()) {
         recheck = false
@@ -151,20 +172,21 @@ export function connectHand(camera: Camera, port: HandPort, mode: GrabMode = 'dw
         if (controls!.isHolding()) port.sound?.('pick')
       }
       controls?.hover?.(!controls.isHolding() && kind === 'grab' ? target : null)
-      look = controls?.isHolding() || grip.stable() === 'closed' ? 'closed' : 'open'
-      // Picking up and dropping belong to the hand shape. The dwell only selects.
-      if (kind !== 'select') target = null
+      // Pointing never holds, so it wins over a fist that was stable before it.
+      look = pointing ? 'point' : controls?.isHolding() || grip.stable() === 'closed' ? 'closed' : 'open'
+      // Picking up, dropping and popping belong to the hand shape. The dwell only selects.
+      if (kind !== 'select' || tappable) target = null
     }
 
     // A fast movement between distant targets can skip the empty region
     // between them. A stationary grab changing to a basket hit cannot.
-    if (firedAt && Math.hypot(x - firedAt.x, y - firedAt.y) > innerWidth * 0.08) target = null
+    if (firedAt && Math.hypot(aim.x - firedAt.x, aim.y - firedAt.y) > innerWidth * 0.08) target = null
     if (!target) firedAt = null
-    const [action] = dwell.sample({ ms, hands: 1, target, kind, dropPoint })
+    const [action] = dwell.sample({ ms, hands: 1, target })
     if (action?.kind === 'pause') return pause()
-    port.drawProgress(point, dwell.progress(), look)
+    port.drawProgress(aim, dwell.progress(), look)
     if (!action) return
-    firedAt = point
+    firedAt = aim
     if (!tracking) {
       tracking = true
       port.state('tracking')
