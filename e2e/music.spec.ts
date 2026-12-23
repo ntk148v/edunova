@@ -41,6 +41,8 @@ const open = async (page: Page) => {
 }
 
 test('free play, a helped echo, then an independent echo that grows the pattern', async ({ page, hasTouch }) => {
+  // Several rounds, each waiting for the spoken instruction and the example.
+  test.setTimeout(60000)
   await page.goto('./')
   const hit = playAt(page, hasTouch)
   const status = page.getByRole('status')
@@ -97,6 +99,7 @@ test('free play, a helped echo, then an independent echo that grows the pattern'
 
 test('the fingertip plays drums, a pause during the example never sticks and skips scoring', async ({ page, hasTouch }) => {
   test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
+  test.setTimeout(60000)
   await prepare(page)
   await enable(page)
   await point(page, 'html')
@@ -134,4 +137,39 @@ test('the fingertip plays drums, a pause during the example never sticks and ski
   await expect(button(page, 'Chơi lại')).toBeVisible()
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+})
+
+test('a hand lost during the first example starts a new round from the sign that can earn the star', async ({ page, hasTouch }) => {
+  test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic detector uses the dev server on laptop')
+  test.setTimeout(60000)
+  await prepare(page)
+  await enable(page)
+  await point(page, 'html')
+  await expect(button(page, 'Tạm dừng')).toBeEnabled()
+  await point(page, '[data-hand=music]')
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
+  await point(page, '[data-hand=next]')
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  // The child lowers the hand while only listening.
+  await page.evaluate(() => Object.assign(window, { palms: [] }))
+  await expect(status).toContainText('Chạm vào loa để bắt đầu lượt mới')
+  await expect(button(page, 'Tạm dừng')).toBeDisabled()
+  // Take the turn again. Only the sign starts the new round: a drum does nothing.
+  await point(page, 'html')
+  await expect(button(page, 'Tạm dừng')).toBeEnabled()
+  const tip = async ({ x, y }: { x: number, y: number }) =>
+    aim(page, 'canvas', x / 1200, y / 720, { x: x / 1200, y: (y + 150) / 720 })
+  await tip(drums['Ếch']!)
+  await page.waitForTimeout(600)
+  await expect(status).toContainText('bắt đầu lượt mới')
+  await tip(sign)
+  await expect(status).toContainText('Nghe mẫu 2 tiếng')
+  const names = await turn(page, 2)
+  await tip(drums[names[0]!]!)
+  await expect(status).toContainText('Đã gõ 1/2')
+  await tip(drums[names[1]!]!)
+  await expect(status).toContainText('Đúng rồi!')
+  // The fresh round counts. The abandoned one never does.
+  expect(await saved(page)).toEqual([{ game: 'music', task: 'echo', skill: 'listening', outcome: 'independent' }])
 })

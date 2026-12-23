@@ -81,6 +81,10 @@ class Music extends Phaser.Scene implements Controls {
   private demo: Phaser.Time.TimerEvent[] = []
   private cueToken = 0
   private waiting = false
+  // The first passive example of a round: no tap, no hint and no replay yet.
+  private fresh = false
+  // That example was lost with the hand. Only the sign can start a new, clean round.
+  private abandoned = false
   private board!: Phaser.GameObjects.Container
   private beads!: Phaser.GameObjects.Container
   private cursor!: Phaser.GameObjects.Arc
@@ -468,6 +472,7 @@ class Music extends Phaser.Scene implements Controls {
       ? `Chơi tự do. Đã gõ ${this.taps} tiếng trống`
       : this.done ? `Đúng rồi! Con đã gõ lại đủ ${total} tiếng: ${this.names(this.pattern)}`
         : this.phase === 'demo' ? `Nghe mẫu ${total} tiếng: ${this.names(this.pattern)}`
+          : this.abandoned ? 'Lượt nghe đã dừng. Chạm vào loa để bắt đầu lượt mới'
           : this.phase === 'idle' ? 'Mẫu đang dừng. Chạm vào loa hoặc một chiếc trống để nghe lại'
             : `${this.hinted ? `Gợi ý: gõ trống ${this.pads[this.pattern[this.step]!]!.name} đang sáng. ` : ''}`
               + `Lượt của con: gõ ${this.names(this.pattern)}. Đã gõ ${this.step}/${total}`
@@ -518,6 +523,7 @@ class Music extends Phaser.Scene implements Controls {
     })
     this.demo.push(this.time.delayedCall(wait + this.pattern.length * BEAT_MS + TAIL_MS, () => {
       this.demo = []
+      this.fresh = false
       this.phase = 'turn'
       this.lit = 0
       this.refresh()
@@ -530,6 +536,7 @@ class Music extends Phaser.Scene implements Controls {
   hitTest(x: number, y: number) {
     if (this.done || x < 0 || y < 0 || x > 1200 || y > 720) return null
     const near = Math.hypot(x - sign.x, y - sign.y) <= sign.r
+    if (this.abandoned) return near ? 'replay' : null
     if (this.task === 'echo' && this.phase === 'demo') return this.waiting && near ? 'replay' : null
     if (this.task === 'echo' && near) return 'replay'
     let best = Infinity
@@ -560,11 +567,19 @@ class Music extends Phaser.Scene implements Controls {
         this.stopDemo()
         this.phase = 'idle'
         this.lit = 0
+        // A hand lost while only listening to the first example drops that round, unscored.
+        if (this.fresh && 'reason' in action && action.reason === 'lost') this.abandoned = true
         this.refresh()
       }
+      this.fresh = false
       return this.publish()
     }
     if (action.kind !== 'select') return
+    if (this.abandoned) {
+      if (action.target === 'replay') this.restart()
+      return
+    }
+    if (this.task === 'echo') this.fresh = false
     if (this.task === 'echo' && this.phase === 'demo' && !(this.waiting && action.target === 'replay')) return
     if (action.target === 'replay') {
       if (this.task === 'echo') this.playDemo(300)
@@ -597,6 +612,14 @@ class Music extends Phaser.Scene implements Controls {
     this.publish()
   }
 
+  /** A new pattern at the same length with clean flags, so the child can still earn the star. */
+  private restart() {
+    this.pattern = makePattern(this.length)
+    this.hinted = this.interrupted = this.abandoned = false
+    this.fresh = true
+    this.playDemo(300)
+  }
+
   next() {
     if (this.task === 'free') this.length = MIN_LENGTH
     else if (this.done) this.length = nextLength(this.length, { done: this.done, hinted: this.hinted, interrupted: this.interrupted })
@@ -610,7 +633,8 @@ class Music extends Phaser.Scene implements Controls {
       this.idle(pad, i)
     })
     this.pattern = makePattern(this.length)
-    this.hinted = this.done = this.interrupted = false
+    this.hinted = this.done = this.interrupted = this.abandoned = false
+    this.fresh = true
     this.announce()
   }
 }
