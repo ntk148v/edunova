@@ -18,14 +18,15 @@ Chọn **Chơi ngay** hoặc chạm vào Bông để mở **Hộp đồ chơi**.
 | Cây cầu sắc màu | Lát tiếp dãy hình, sửa ô khuyết giữa cầu hoặc ghép hai nửa đối xứng. | Xếp thìa và cốc xen kẽ, đoán vật kế tiếp |
 | Dàn nhạc tí hon | Nghe và nhìn các trống sáng lên. Gõ lại theo thứ tự xuôi hoặc ngược. | Gõ nhịp lên bàn cho nhau bắt chước |
 
-Trong **Bữa tiệc thỏ con**, chọn **Chơi tiếp** sau lượt làm quen rồi hoàn thành một lượt chia cà rốt có hướng dẫn để nhận sao. Trong bốn trò còn lại, chọn **Thử thách** sau khi chơi tự do. Mỗi trò tặng tối đa một sao, kể cả khi bé dùng gợi ý. Sao đầu tiên mở **Bầu trời đêm**. Chạm vào ba chú đom đóm để nghe ba âm khác nhau. Chọn **Trời sáng** để trở lại. Chơi lại cùng trò vẫn giữ một sao. Chơi tự do và lượt gián đoạn không ghi kết quả.
+Cả năm trò đều bắt đầu bằng **chơi tự do**. Hoàn thành một thử thách ở bất kỳ màn nào để nhận sao. Mỗi trò tặng tối đa một sao, kể cả khi bé dùng gợi ý. Sao đầu tiên mở **Bầu trời đêm**. Chạm vào ba chú đom đóm để nghe ba âm khác nhau. Chọn **Trời sáng** để trở lại. Chơi lại cùng trò vẫn giữ một sao. Chơi tự do và lượt gián đoạn không ghi kết quả.
 
 ## Chọn độ khó
 
-Bốn trò ngoài Bữa tiệc thỏ con có **6 màn mỗi trò**. Chọn **Thử thách** để bắt đầu từ màn 1 hoặc **Chọn màn** để vào thẳng một màn bất kỳ. Người lớn có thể chọn cùng bé, kể cả khi chơi bằng camera.
+Mỗi trò có **6 màn**, từ dễ đến khó. Chọn **Thử thách** để bắt đầu từ màn 1 hoặc **Chọn màn** để vào thẳng một màn bất kỳ. Người lớn có thể chọn cùng bé, kể cả khi chơi bằng camera.
 
 | Trò | Màn 1–3 | Màn 4–6 |
 |---|---|---|
+| Bữa tiệc thỏ con | Mỗi bạn một củ. Lần lượt có hai bạn, ba bạn rồi ba bạn và một củ dư. | Mỗi bạn hai củ. Chia lần lượt 4 và 5 củ cho hai bạn, rồi chia 6 củ cho ba bạn. |
 | Bong bóng | Đếm lần lượt 2, 3 rồi 4 quả | Chọc đúng chuỗi 2, 3 rồi 4 hình. Màn cuối có hình lặp lại. |
 | Ngôi nhà | Tìm hình tròn, vuông rồi tam giác | Ghép 2, 3 rồi 4 khối theo mẫu giữa các khối dễ nhầm. |
 | Cây cầu | Lát 1 rồi 2 ô xen kẽ, sau đó thử mẫu có hai hình giống nhau liền nhau | Lặp ba hình khác nhau, sửa giữa cầu rồi ghép như soi gương. |
@@ -33,9 +34,9 @@ Bốn trò ngoài Bữa tiệc thỏ con có **6 màn mỗi trò**. Chọn **Th�
 
 Sau khi hoàn thành, bé tự bấm **Màn tiếp**, kể cả khi đã nhận gợi ý. Nếu vừa xong màn 6 hoặc lượt bị gián đoạn, **Chơi lại** mở một lượt mới ở cùng độ khó. Không có giới hạn thời gian. Khi vào lại trò, dùng **Chọn màn** để quay lại mức muốn chơi. Ứng dụng chỉ lưu kết quả theo hoạt động, không lưu lịch sử từng màn.
 
-![Màn 6 của Bong bóng, Ngôi nhà, Cây cầu và Dàn nhạc](docs/concepts/edunova-levels.jpg)
+![Bảng chọn màn và màn 6 trong cả năm trò](docs/concepts/edunova-levels.jpg)
 
-Riêng trong buổi quan sát T9, thêm `?pilot` vào đường dẫn. **Chơi ngay** sẽ mở thẳng **Bữa tiệc thỏ con** và **Thoát** sẽ về trang chính kèm gợi ý gia đình. Hai đường dẫn dùng chung cài đặt và tiến trình trên cùng trình duyệt.
+Riêng trong buổi quan sát T9, thêm `?pilot` vào đường dẫn. **Chơi ngay** sẽ mở thẳng **Bữa tiệc thỏ con**. Nova tự làm mẫu, sau đó dùng **Chơi tiếp** theo trình tự cố định. Phiên này ẩn bảng chọn màn. **Thoát** sẽ về trang chính kèm gợi ý gia đình. Hai đường dẫn dùng chung cài đặt và tiến trình trên cùng trình duyệt.
 
 ## Chơi tại nhà
 
@@ -78,10 +79,10 @@ Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca đi
 
 ```sh
 npm run build -- --base=/
-PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts
+PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts
 
 npm run build -- --base=/edunova/
-PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts
+PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts
 ```
 
 Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/edunova/` khi GitHub Pages phục vụ dưới tên repo đó. Không mở trực tiếp index.html bằng file://. Kiểm tra hai đường dẫn cục bộ chưa xác nhận một lần phát hành công khai.
