@@ -173,10 +173,13 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   }
 }
 
-/* Free bubbles only: a smaller label (2 % of the frame) keeps the top-right button clear of the
- * floating bubble at (860, 190). Boards smaller than 880 × 528 have no room, so the button sits low. */
+/* On large landscape boards every Thử thách uses one smaller label (1.85 % of the frame), which keeps
+ * the free bubbles button clear of the floating bubble at (860, 190). Smaller boards have no room
+ * there, so only the free bubbles button sits low. */
 @media (min-aspect-ratio: 4/5), (max-height: 35rem) {
-  .play .low-next[data-hand] { font-size: min(1.85cqw, 3.083cqh, 1.65rem); }
+  @container (width >= 880px) and (height >= 528px) {
+    .play .invite[data-hand] { font-size: min(1.85cqw, 3.083cqh, 1.65rem); }
+  }
 
   @container (width < 880px) or (height < 528px) {
     .play .low-next[data-hand] {

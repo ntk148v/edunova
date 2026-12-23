@@ -95,9 +95,14 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
   const frame = page.locator('.play-frame')
   const canvas = page.locator('canvas')
   const status = page.getByRole('status')
+  // Offsets and sizes as shares of the frame, since a wrapped heading changes the frame size.
   const offsets = async (name: string) => {
     const [f, b] = [(await frame.boundingBox())!, (await button(name).boundingBox())!]
-    return { top: b.y - f.y, right: f.x + f.width - b.x - b.width }
+    const font = await button(name).evaluate(node => parseFloat(getComputedStyle(node).fontSize))
+    return {
+      top: (b.y - f.y) / f.height, right: (f.x + f.width - b.x - b.width) / f.width,
+      font: font / f.width, width: b.width / f.width, height: b.height / f.width,
+    }
   }
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('./')
@@ -115,6 +120,7 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
     await canvas.click({ position: { x: x * board.width / 1200, y: y * board.height / 720 } })
   }
   const picnic = await offsets('Chơi tiếp')
+  let invitation: Awaited<ReturnType<typeof offsets>> | undefined
 
   for (const [title, targets] of toyTargets) {
     await page.setViewportSize({ width: 1280, height: 720 })
@@ -125,8 +131,13 @@ test('Thử thách leaves every toy target clear and sits where picnic puts its 
     if (hasTouch) await expect(page.locator('main[data-family="true"]')).toHaveCount(1)
     const next = button('Thử thách')
     const here = await offsets('Thử thách')
-    expect(here.top).toBeCloseTo(picnic.top, 0)
-    expect(here.right).toBeCloseTo(picnic.right, 0)
+    expect(here.top).toBeCloseTo(picnic.top, 2)
+    expect(here.right).toBeCloseTo(picnic.right, 2)
+    // All four invitations share one label size and pill size on a large board.
+    invitation ??= here
+    expect(here.font, title).toBeCloseTo(invitation.font, 3)
+    expect(here.width, title).toBeCloseTo(invitation.width, 2)
+    expect(here.height, title).toBeCloseTo(invitation.height, 2)
     for (const [width, height] of [[1280, 720], [568, 320], [390, 844]] as const) {
       await page.setViewportSize({ width, height })
       await expect(next).toBeInViewport({ ratio: 1 })
