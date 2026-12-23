@@ -173,8 +173,9 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   }
 }
 
+/* Free bubbles only: the top-right corner always reaches the bubble at (860, 190), so its button sits low. */
 @media (min-aspect-ratio: 4/5), (max-height: 35rem) {
-  .play .toy-next[data-hand] {
+  .play .low-next[data-hand] {
     inset: auto 0 2%;
     margin-inline: auto;
     width: max-content;

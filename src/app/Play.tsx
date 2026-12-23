@@ -109,7 +109,7 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
             </div>
           )}
           {(state?.done || invite) && !failed && (
-            <button type="button" data-hand="next" className={game.invitationOnly ? 'toy-next' : undefined} onClick={() => controls.current?.next()}>
+            <button type="button" data-hand="next" className={invite && game.id === 'bubbles' ? 'low-next' : undefined} onClick={() => controls.current?.next()}>
               {invite ? 'Thử thách' : replay ? 'Chơi lại' : 'Chơi tiếp'}
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d={!invite && replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />

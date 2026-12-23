@@ -75,3 +75,78 @@ test('home keeps Chơi ngay first, Hộp đồ chơi second and no camera contro
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })
+
+// Board coordinates (1200 × 720) that each toy's free play must keep tappable.
+const toyTargets: [title: string, targets: [number, number][]][] = [
+  ['Cây cầu sắc màu', Array.from({ length: 8 }, (_, j): [number, number] => [110 + 140 * j, 555])],
+  ['Dàn nhạc tí hon', [[250, 410], [600, 410], [600, 260], [950, 410]]],
+  // The bubble at (860, 190) floats up to y 92, so its top edge counts too.
+  ['Bong bóng sắc màu', [[190, 260], [420, 180], [640, 320], [860, 190], [860, 110], [1040, 330], [330, 470]]],
+  ['Ngôi nhà hình khối', [[840, 460], [120, 470], [260, 445], [400, 470], [150, 600], [310, 610], [518, 393]]],
+]
+
+test('Thử thách leaves every toy target clear and sits where picnic puts its next button', async ({ page, hasTouch }) => {
+  test.setTimeout(90000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new Error('Audio unavailable'))
+  })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const frame = page.locator('.play-frame')
+  const canvas = page.locator('canvas')
+  const status = page.getByRole('status')
+  const offsets = async (name: string) => {
+    const [f, b] = [(await frame.boundingBox())!, (await button(name).boundingBox())!]
+    return { top: b.y - f.y, right: f.x + f.width - b.x - b.width }
+  }
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('./')
+  if (hasTouch) {
+    await button('Phụ huynh').click()
+    await page.getByRole('checkbox', { name: 'Chế độ gia đình' }).check()
+    await button('Quay lại').click()
+  }
+
+  // Picnic's own next button on desktop is the reference position.
+  await button('Chơi ngay').click()
+  await expect(status).toContainText('Giỏ còn 1 củ', { timeout: 12000 })
+  const board = (await canvas.boundingBox())!
+  for (const [x, y] of [[132, 565], [600, 533], [1068, 610]] as const) {
+    await canvas.click({ position: { x: x * board.width / 1200, y: y * board.height / 720 } })
+  }
+  const picnic = await offsets('Chơi tiếp')
+
+  for (const [title, targets] of toyTargets) {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('./')
+    await button('Hộp đồ chơi').click()
+    await button(title).click()
+    await expect(status).toContainText('Chơi tự do', { timeout: 12000 })
+    if (hasTouch) await expect(page.locator('main[data-family="true"]')).toHaveCount(1)
+    const next = button('Thử thách')
+    if (title !== 'Bong bóng sắc màu') {
+      const here = await offsets('Thử thách')
+      expect(here.top).toBeCloseTo(picnic.top, 0)
+      expect(here.right).toBeCloseTo(picnic.right, 0)
+    }
+    for (const [width, height] of [[1280, 720], [568, 320], [390, 844]] as const) {
+      await page.setViewportSize({ width, height })
+      await expect(next).toBeInViewport({ ratio: 1 })
+      const rect = (await canvas.boundingBox())!
+      const f = (await frame.boundingBox())!
+      const b = (await next.boundingBox())!
+      // Landscape keeps the button inside the frame; portrait puts it below the frame.
+      if (width > height) {
+        expect(b.x).toBeGreaterThanOrEqual(f.x)
+        expect(b.y).toBeGreaterThanOrEqual(f.y)
+        expect(b.x + b.width).toBeLessThanOrEqual(f.x + f.width)
+        expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height)
+      } else expect(b.y).toBeGreaterThanOrEqual(f.y + f.height)
+      for (const [x, y] of targets) {
+        const top = await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.tagName,
+          [rect.x + x * rect.width / 1200, rect.y + y * rect.height / 720])
+        expect(top, `${title} (${x}, ${y}) at ${width}×${height}`).toBe('CANVAS')
+      }
+    }
+  }
+})
