@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
-import { asset } from '../../runtime/registry'
+import { preloadArt, prepareArt } from '../art'
 import { choose, type Shape } from './rules'
 
 type Point = { x: number; y: number }
@@ -11,11 +11,16 @@ type Block = {
 
 const W = 1200
 const H = 720
-const home = { x: 840, y: 330 }
 const door = { x: 840, y: 460 }
-const chimney = { x: 939, y: 150 }
-const panes = [{ x: 732, y: 373 }, { x: 948, y: 373 }]
-const ink = 0x6b3b22
+/** The painted cottage, sized so its wall holds the round door between the two windows. */
+const home = { x: 840, y: 355, width: 500, height: 446 }
+const painted = (fx: number, fy: number) =>
+  ({ x: home.x + (fx - 0.5) * home.width, y: home.y + (fy - 0.5) * home.height })
+const chimney = painted(0.76, 0.05)
+const panes = [painted(0.19, 0.627), painted(0.8, 0.627)]
+const pane = { width: 0.11 * home.width, height: 0.13 * home.height }
+/** Bông sits on the grass behind the mat, above the blocks and away from every target. */
+const friend = { x: 290, y: 378, width: 160 }
 const [coral, honey, teal, sky, leaf] = [0xe8735a, 0xf2c14e, 0x4fb3a9, 0x6aa7d8, 0x8cc152]
 const names: Record<Shape, string> = { circle: 'tròn', square: 'vuông', triangle: 'tam giác' }
 
@@ -45,6 +50,7 @@ class House extends Phaser.Scene implements Controls {
   private interrupted = false
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private building!: Phaser.GameObjects.Image
+  private bong!: Phaser.GameObjects.Image
   private frame!: Phaser.GameObjects.Graphics
   private beacon!: Phaser.GameObjects.Arc
   private glow!: Phaser.GameObjects.Container
@@ -54,18 +60,24 @@ class House extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('house') }
 
   preload() {
-    this.load.image('valley', asset('art/common/valley.png'))
-    this.load.svg('house', asset('art/house/house.svg'), { width: 400, height: 440 })
+    preloadArt(this)
   }
 
   create() {
-    if (!this.textures.exists('house') || !this.textures.exists('valley')) {
+    if (!prepareArt(this)) {
       this.port.onError?.()
       return
     }
     this.add.image(600, 360, 'valley').setDisplaySize(1280, 720)
-    this.add.ellipse(home.x, home.y + 212, 430, 56, 0x5e3b25, 0.2)
-    this.building = this.add.image(home.x, home.y, 'house').setDepth(1)
+    this.bong = this.add.image(friend.x, friend.y, 'toys', 'bong').setOrigin(0.5, 0.98)
+    this.bong.setScale(friend.width / this.bong.width)
+    if (!this.still) this.tweens.add({ targets: this.bong, y: friend.y - 5, duration: 1300,
+      ease: 'Sine.inOut', yoyo: true, repeat: -1 })
+    this.add.image(290, 540, 'toys', 'mat').setDisplaySize(700, 330)
+    this.add.ellipse(home.x, home.y + 206, 470, 40, 0x5e3b25, 0.16)
+    this.add.ellipse(home.x, home.y + 214, 540, 58, 0x67381e, 0.1)
+    this.building = this.add.image(home.x, home.y, 'playthings', 'cottage')
+      .setDisplaySize(home.width, home.height).setDepth(1)
     this.frame = this.add.graphics().setDepth(2)
     this.beacon = this.add.circle(door.x, door.y, 80).setStrokeStyle(7, 0xfff3b0, 0.95).setDepth(2)
     this.glow = this.add.container().setDepth(3)
@@ -78,51 +90,67 @@ class House extends Phaser.Scene implements Controls {
     this.publish()
   }
 
-  /** Wooden block texture: darker side, face, bevel highlight, gloss and grain. */
+  /** Felt-paper block: a deeper layer underneath, a soft rim, a lighter top layer and paper grain. */
   private texture(shape: Shape, color: number) {
     const key = `house-${shape}-${color.toString(16)}`
     if (this.textures.exists(key)) return key
     const base = Phaser.Display.Color.IntegerToColor(color)
-    const side = base.clone().darken(22).color
-    const light = base.clone().lighten(18).color
-    const g = this.make.graphics({}, false)
+    const tone = (c: Phaser.Display.Color, alpha: number) => `rgba(${c.red},${c.green},${c.blue},${alpha})`
+    const side = base.clone().darken(16)
+    const light = base.clone().lighten(10)
+    const canvas = this.textures.createCanvas(key, 136, 136)!
+    const g = canvas.getContext()
     const [cx, cy, r] = [68, 62, 60]
-    const fill = (dy: number) => shape === 'circle' ? g.fillCircle(cx, cy + dy, r)
-      : shape === 'square' ? g.fillRoundedRect(cx - r, cy - r + dy, r * 2, r * 2, 16)
-      : g.fillTriangle(cx, cy - r + dy, cx + r, cy + r + dy, cx - r, cy + r + dy)
-    const stroke = (dy: number) => shape === 'circle' ? g.strokeCircle(cx, cy + dy, r)
-      : shape === 'square' ? g.strokeRoundedRect(cx - r, cy - r + dy, r * 2, r * 2, 16)
-      : g.strokeTriangle(cx, cy - r + dy, cx + r, cy + r + dy, cx - r, cy + r + dy)
-    g.lineStyle(5, ink)
-    g.fillStyle(side); fill(9); stroke(9)
-    g.fillStyle(color); fill(0); stroke(0)
-    g.lineStyle(7, light, 0.95)
-    if (shape === 'circle') {
-      g.beginPath(); g.arc(cx, cy, r - 12, Math.PI * 1.08, Math.PI * 1.62); g.strokePath()
-    } else if (shape === 'square') {
-      g.lineBetween(cx - r + 13, cy + r - 32, cx - r + 13, cy - r + 13)
-      g.lineBetween(cx - r + 13, cy - r + 13, cx + r - 32, cy - r + 13)
-    } else g.lineBetween(cx - r + 22, cy + r - 13, cx - 5, cy - r + 30)
-    g.fillStyle(0xffffff, 0.4)
-    if (shape === 'circle') g.fillEllipse(cx - 20, cy - 30, 30, 13)
-    else if (shape === 'square') g.fillEllipse(cx - 24, cy - 36, 36, 13)
-    else g.fillEllipse(cx - 8, cy - 14, 13, 22)
-    g.lineStyle(3, side, 0.4)
-    if (shape === 'circle') {
-      g.beginPath(); g.arc(cx + 6, cy + 6, 30, 0.2, 2.3); g.strokePath()
-      g.beginPath(); g.arc(cx + 6, cy + 6, 15, 3.3, 5.7); g.strokePath()
-    } else {
-      g.lineBetween(cx - 26, cy + 20, cx + 34, cy + 15)
-      g.lineBetween(cx - 12, cy + 40, cx + 40, cy + 37)
+    const outline = (dx: number, dy: number, k: number) => {
+      const [x, y, s] = [cx + dx, cy + dy, r * k]
+      g.beginPath()
+      if (shape === 'circle') return g.arc(x, y, s, 0, Math.PI * 2)
+      const corners = shape === 'square'
+        ? [[x - s, y - s], [x + s, y - s], [x + s, y + s], [x - s, y + s]]
+        : [[x, y - s], [x + s, y + s], [x - s, y + s]]
+      const round = (shape === 'square' ? 16 : 11) * k
+      const last = corners.at(-1)!
+      g.moveTo((last[0]! + corners[0]![0]!) / 2, (last[1]! + corners[0]![1]!) / 2)
+      corners.forEach(([px, py], i) => {
+        const [nx, ny] = corners[(i + 1) % corners.length]!
+        g.arcTo(px!, py!, nx!, ny!, round)
+      })
+      g.closePath()
     }
-    g.generateTexture(key, 136, 136)
-    g.destroy()
+    outline(0, 7, 1)
+    g.fillStyle = tone(side, 1)
+    g.fill()
+    outline(0, 0, 1)
+    g.fillStyle = tone(base, 1)
+    g.fill()
+    g.save()
+    g.clip()
+    // A second, lighter sheet sits slightly up and left, like layered paper.
+    outline(-3, shape === 'triangle' ? 8 : -4, 0.8)
+    g.fillStyle = tone(light, 0.55)
+    g.fill()
+    outline(0, 0, 1)
+    g.strokeStyle = tone(side, 0.45)
+    g.lineWidth = 9
+    g.stroke()
+    let seed = color % 997 + shape.length * 31
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let k = 0; k < 900; k++) {
+      g.fillStyle = random() < 0.5 ? 'rgba(255,250,235,0.16)' : tone(side, 0.14)
+      g.fillRect(random() * 136, random() * 136, 1 + random() * 1.6, 1 + random() * 1.6)
+    }
+    g.restore()
+    outline(0, 0, 1)
+    g.strokeStyle = tone(side, 0.7)
+    g.lineWidth = 2
+    g.stroke()
+    canvas.refresh()
     return key
   }
 
   private block(shape: Shape, color: number, at: Point, size: number, i: number): Block {
     const scale = size / 120
-    const shadow = this.add.ellipse(0, size * 0.55, size * 0.96, size * 0.2, 0x5e3b25, 0.24)
+    const shadow = this.add.ellipse(0, size * 0.56, size * 1.02, size * 0.22, 0x67381e, 0.2)
     const face = this.add.image(0, 0, this.texture(shape, color)).setOrigin(0.5, 62 / 136).setScale(scale)
     const body = this.add.container(at.x, at.y, [shadow, face]).setDepth(10 + i)
     if (!this.still) {
@@ -160,20 +188,24 @@ class House extends Phaser.Scene implements Controls {
     }
   }
 
+  /** A soft wooden ring around a deep, warm hole. No dark outline. */
   private drawDoor() {
     const { x, y } = door
     const R = this.radius
     const g = this.frame.clear()
-    g.fillStyle(0x9c5f36).fillCircle(x, y, R + 14)
-    g.lineStyle(5, ink).strokeCircle(x, y, R + 14)
-    g.lineStyle(5, 0xd59a63, 0.9).beginPath().arc(x, y, R + 8, Math.PI * 1.05, Math.PI * 1.6).strokePath()
-    g.fillStyle(0xe2b07a)
-    for (const a of [0.25, 0.75, 1.25, 1.75]) {
-      g.fillCircle(x + Math.cos(Math.PI * a) * (R + 7), y + Math.sin(Math.PI * a) * (R + 7), 3.5)
+    g.fillStyle(0x7a4a2a, 0.22).fillCircle(x, y + 6, R + 17)
+    g.fillStyle(0xb7783f).fillCircle(x, y + 3, R + 14)
+    g.fillStyle(0xd99a55).fillCircle(x, y, R + 14)
+    g.fillStyle(0xf0c27e, 0.55).fillCircle(x - 2, y - 3, R + 9)
+    for (let i = 0; i < 40; i++) {
+      const a = i * 2.39996
+      const d = R + 3 + (i * 7 % 10)
+      g.fillStyle(i % 3 ? 0xfbe0ac : 0x9c6436, i % 3 ? 0.35 : 0.22)
+        .fillCircle(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.4 + (i % 2))
     }
-    g.fillStyle(0x2f1a0f).fillCircle(x, y, R)
-    g.fillStyle(0x5b3622, 0.8).fillCircle(x, y + R * 0.24, R * 0.7)
-    g.lineStyle(4, ink).strokeCircle(x, y, R)
+    g.fillStyle(0x8a5530, 0.5).fillCircle(x, y, R + 3)
+    g.fillStyle(0x3f2416).fillCircle(x, y, R)
+    g.fillStyle(0x5b3622, 0.75).fillCircle(x, y + R * 0.24, R * 0.7)
   }
 
   private puff() {
@@ -314,7 +346,8 @@ class House extends Phaser.Scene implements Controls {
 
   private celebrate() {
     for (const p of panes) {
-      const light = this.add.graphics().fillStyle(0xffe58a, 0.7).fillRoundedRect(p.x - 32, p.y - 25, 64, 50, 9)
+      const light = this.add.graphics().fillStyle(0xffe58a, 0.7)
+        .fillRoundedRect(p.x - pane.width / 2, p.y - pane.height / 2, pane.width, pane.height, 6)
       this.glow.add(light)
       if (!this.still) this.tweens.add({ targets: light, alpha: { from: 0, to: 1 }, duration: 500 })
     }
@@ -330,6 +363,7 @@ class House extends Phaser.Scene implements Controls {
     }
     if (!this.still) {
       this.tweens.add({ targets: this.building, y: home.y - 10, duration: 160, yoyo: true, repeat: 1, ease: 'Sine.out' })
+      this.tweens.add({ targets: this.bong, angle: -8, duration: 250, yoyo: true, repeat: 2 })
       for (let i = 0; i < 3; i++) this.time.delayedCall(i * 260, () => this.puff())
     }
   }
