@@ -3,6 +3,7 @@ import type { Camera, Palm, Stage } from '../vision/camera'
 import { createDwell, HOLD_MS, mirror, PAUSE_GAP_MS } from './dwell'
 import { createGrip } from './grip'
 import { toScene } from './pointer'
+import { createSmooth } from './smooth'
 import { createTap } from './tap'
 
 /** Cursor shape. Without one the cursor is the plain dwell ring used before play starts. */
@@ -34,6 +35,9 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   const dwell = createDwell(HOLD_MS)
   const grip = createGrip()
   const tap = createTap()
+  // Eases out fine jitter of the aim. It never eases across a loss, a pause or a change of aim source.
+  const smooth = createSmooth()
+  let aimTip = false
   let stopped = false
   let waitForLeave = false
   let first = true
@@ -56,6 +60,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     dwell.resume()
     grip.reset()
     tap.reset()
+    smooth.reset()
     pointedAt = null
     firedAt = null
     lost = null
@@ -96,6 +101,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
       // Freeze: no progress, no grab or drop, and no time credited across the gap.
       dwell.freeze()
       tap.interrupt()
+      smooth.reset()
       pointedAt = null
       const controls = port.controls()
       if (controls?.isHolding()) recheck = true
@@ -132,7 +138,11 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     // A brief uncertain frame keeps the fingertip aim. An open hand or a fist aims with the palm at once.
     if (pointing) pointedAt = ms
     else if (!tipped || palm.pose !== 'uncertain' || pointedAt === null || ms - pointedAt > POINT_AIM_MS) pointedAt = null
-    const aim = pointedAt !== null ? place(palm.tip!) : point
+    if ((pointedAt !== null) !== aimTip) {
+      aimTip = pointedAt !== null
+      smooth.reset()
+    }
+    const aim = smooth.sample(aimTip ? place(palm.tip!) : point, ms, Math.min(innerWidth, innerHeight))
     shown = aim
     const hit = document.elementFromPoint(aim.x, aim.y)
     const button = hit?.closest<HTMLButtonElement>('button[data-hand]')

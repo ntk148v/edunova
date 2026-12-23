@@ -113,6 +113,23 @@ describe('createTap', () => {
     expect(tap.sample(true, 'bubble-2', at(500), 1120)).toBe('bubble-2')
   })
 
+  it('leaves a bubble whole when a pointing finger crosses it slowly', () => {
+    const tap = createTap()
+    // 400 scene units per second across a 160-unit bubble: more than 120 ms on it, never still.
+    for (let ms = 0, x = 120; x <= 280; ms += 33, x += 13) {
+      expect(tap.sample(true, 'bubble-3', at(x), ms)).toBe(null)
+    }
+  })
+
+  it('pops when a deliberate slow finger settles on the bubble, with jitter', () => {
+    const tap = createTap()
+    let ms = 0
+    for (let x = 120; x < 200; x += 10, ms += 33) expect(tap.sample(true, 'bubble-3', at(x), ms)).toBe(null)
+    const pops: (string | null)[] = []
+    for (let i = 0; i < 6; i++, ms += 33) pops.push(tap.sample(true, 'bubble-3', at(200 + (i % 2 ? 6 : -6), 300 + (i % 3) * 4), ms))
+    expect(pops.filter(Boolean)).toEqual(['bubble-3'])
+  })
+
   it('needs a target and a fingertip position to pop', () => {
     const tap = createTap()
     expect(hold(tap, null, 200, 0, 300)).toEqual([])

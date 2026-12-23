@@ -108,3 +108,52 @@ describe('connectHand fingertip aim', () => {
     expect(selected).toEqual(['bubble-1'])
   })
 })
+
+/** One frame with the palm and the fingertip at screen points. */
+function at(pose: Palm['pose'], palm: [number, number], tip?: [number, number]) {
+  now += 33
+  send([{ ...camera(...palm), pose, ...tip ? { tip: camera(...tip) } : {} }])
+  return draws.at(-1)!.point!
+}
+
+describe('connectHand aim smoothing', () => {
+  it('holds a jittering palm aim steadier than the raw hand', async () => {
+    await start()
+    let raw = 0
+    let shown = 0
+    for (let i = 0; i < 40; i++) {
+      const dx = i % 2 ? 5 : -5
+      const dy = i % 3 ? 3 : -3
+      const p = at('open', [700 + dx, 500 + dy])
+      raw += Math.hypot(dx, dy)
+      shown += Math.hypot(p.x - 700, p.y - 500)
+    }
+    expect(shown).toBeLessThan(raw * 0.6)
+  })
+
+  it('follows a fast reach with no delayed frames', async () => {
+    await start()
+    for (let x = 100; x <= 1100; x += 50) expect(at('open', [x, 500])).toEqual({ x, y: 500 })
+  })
+
+  it('takes the fingertip at once when pointing starts and after a brief loss', async () => {
+    await start()
+    at('open', [300, 420])
+    expect(at('point', [300, 420], [320, 300])).toEqual({ x: 320, y: 300 })
+    now += 33
+    send([])
+    // Back nearby: the aim does not ease from where it was before the loss.
+    expect(at('point', [330, 420], [350, 300])).toEqual({ x: 350, y: 300 })
+  })
+
+  it('pops a bubble under a jittering fingertip, not under a slow pass', async () => {
+    await start()
+    // Cross bubble 1 slowly from left to right: 400 px per second, about 400 ms on it.
+    for (let x = 160; x <= 440; x += 13) at('point', [x, 420], [x, 300])
+    expect(selected).toEqual([])
+    at('open', [600, 420])
+    // Come back and point at it with a small tremor.
+    for (let i = 0; i < 8; i++) at('point', [300, 420], [300 + (i % 2 ? 5 : -5), 300 + (i % 3 ? 4 : -4)])
+    expect(selected).toEqual(['bubble-1'])
+  })
+})

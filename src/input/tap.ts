@@ -1,9 +1,12 @@
 /**
  * A pointing finger pops after this many frames and milliseconds on the same
- * target without interruption, so a finger passing over a bubble leaves it whole.
+ * target without interruption and within `STILL` of where the run began, so a
+ * finger passing over a bubble leaves it whole, also when it passes slowly.
  */
 export const POINT_SAMPLES = 2
 export const POINT_MS = 120
+/** Scene units the fingertip may drift during a run. More starts the run again from there. */
+export const STILL = 30
 /** Scene units the fingertip must travel from a pop before the same target can pop again. */
 export const LEAVE = 120
 
@@ -12,7 +15,8 @@ export interface Tap {
    * Feed one frame: whether the index finger points, the poppable target under
    * the pointing fingertip, and the actual fingertip in scene units whatever
    * the hand shape and also outside the board, so a flicker of the aim never
-   * counts as travel. Any other shape, or a change of target, restarts the run.
+   * counts as travel. Any other shape, a change of target or a drift past
+   * `STILL` restarts the run.
    * Returns a target at most once per place: a bubble that grows back under a
    * still finger stays whole.
    */
@@ -23,7 +27,7 @@ export interface Tap {
 }
 
 export function createTap(): Tap {
-  let run: { target: string; since: number; count: number } | null = null
+  let run: { target: string; since: number; count: number; from: readonly [number, number] | null } | null = null
   let latch: { target: string; at: readonly [number, number] } | null = null
 
   return {
@@ -35,7 +39,9 @@ export function createTap(): Tap {
         run = null
         return null
       }
-      if (run?.target !== target) run = { target, since: ms, count: 0 }
+      const drift = run?.from && at ? Math.hypot(at[0] - run.from[0], at[1] - run.from[1]) : 0
+      if (run?.target !== target || drift > STILL) run = { target, since: ms, count: 0, from: at }
+      else run.from ??= at
       run.count++
       if (run.count < POINT_SAMPLES || ms - run.since < POINT_MS) return null
       if (!at || latch) return null
