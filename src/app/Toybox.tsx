@@ -102,7 +102,10 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
               {fireflies.map((label, index) => (
                 <button type="button" key={label} className="firefly" data-hand={'firefly-' + index}
                   data-pitch={index} aria-label={label} onClick={() => sing(index as 0 | 1 | 2)}>
-                  <span key={glows[index]} data-lit={(glows[index] ?? 0) > 0 || undefined} />
+                  {/* The button stays still so a finger or a hand always finds it; only the light drifts. */}
+                  <span className="firefly-drift">
+                    <span key={glows[index]} className="firefly-light" data-lit={(glows[index] ?? 0) > 0 || undefined} />
+                  </span>
                 </button>
               ))}
               <button type="button" className="daybreak" data-hand="day" onClick={() => setNight(false)}>

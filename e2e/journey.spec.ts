@@ -149,8 +149,20 @@ test('a hand resting in the middle picks nothing, then plays the fireflies with 
 
   await point(page, '[data-hand=night]')
   await expect(page.locator('main')).toHaveAttribute('data-night', 'true', { timeout: 4000 })
+  // A selection latches until the hand passes over empty space, as a real hand does between targets.
+  await point(page, 'html')
+  await page.waitForTimeout(150)
   await point(page, '[data-hand=firefly-1]')
   await expect(page.locator('[data-hand=firefly-1] span[data-lit]')).toHaveCount(1, { timeout: 4000 })
+
+  // Neighbouring lights leave real space between them, so a hand can glide to the next one.
+  const [one, two] = [(await page.locator('[data-hand=firefly-1]').boundingBox())!, (await page.locator('[data-hand=firefly-2]').boundingBox())!]
+  const gap = two.x - (one.x + one.width)
+  expect(gap).toBeGreaterThanOrEqual(24)
+  await point(page, '[data-hand=firefly-1]', 1 + gap / 2 / one.width, 0.5)
+  await page.waitForTimeout(150)
+  await point(page, '[data-hand=firefly-2]')
+  await expect(page.locator('[data-hand=firefly-2] span[data-lit]')).toHaveCount(1, { timeout: 4000 })
   await point(page, 'html')
   await button(page, 'Trời sáng').click()
   await expect(page.locator('main')).not.toHaveAttribute('data-night')

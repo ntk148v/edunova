@@ -205,7 +205,8 @@
 .welcome .bonus[data-state="night"] {
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5em 0.8em;
+  /* Clear space between lights: a hand moving across must pass over nothing to choose the next one. */
+  gap: 0.9em max(1.5rem, 2em);
   padding: 0;
 }
 .welcome .firefly {
@@ -213,15 +214,21 @@
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.firefly span {
+.firefly-drift {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.firefly-light {
   width: 46%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--firefly);
   box-shadow: 0 0 0.6em 0.25em var(--firefly-glow);
 }
-.firefly[data-pitch="0"] span { width: 54%; }
-.firefly[data-pitch="2"] span { width: 38%; }
+.firefly[data-pitch="0"] .firefly-light { width: 54%; }
+.firefly[data-pitch="2"] .firefly-light { width: 38%; }
 .welcome .daybreak {
   min-height: 44px;
   padding: 0.4em 1.1em 0.4em 0.7em;
@@ -269,7 +276,7 @@
   outline: 4px solid var(--color-focus);
   outline-offset: 3px;
 }
-.journey-map .firefly:active span { scale: 1.25; }
+.journey-map .firefly:active .firefly-light { scale: 1.25; }
 
 @keyframes stop-bob { 50% { transform: translateY(18%); } }
 @keyframes star-pop {
@@ -288,15 +295,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .stop-hint { animation: stop-bob 1.4s ease-in-out infinite; }
   [data-star="fresh"] .stop-star { animation: star-pop 700ms var(--ease-out) both; }
-  .firefly { animation: firefly-drift 5s ease-in-out infinite; }
-  .firefly:nth-child(2) { animation-delay: -1.7s; }
-  .firefly:nth-child(3) { animation-delay: -3.4s; }
-  .firefly span[data-lit] { animation: firefly-flash 600ms var(--ease-out); }
+  .firefly-drift { animation: firefly-drift 5s ease-in-out infinite; }
+  .firefly:nth-child(2) .firefly-drift { animation-delay: -1.7s; }
+  .firefly:nth-child(3) .firefly-drift { animation-delay: -3.4s; }
+  .firefly-light[data-lit] { animation: firefly-flash 600ms var(--ease-out); }
 }
 @media (prefers-reduced-motion: reduce) {
   .journey-map::before { transition: none; }
   /* Still a clear answer to each tap: the lit firefly holds a brighter ring. */
-  .firefly span[data-lit] { box-shadow: 0 0 0 0.25em var(--night-star), 0 0 0.6em 0.4em var(--firefly-glow); }
+  .firefly-light[data-lit] { box-shadow: 0 0 0 0.25em var(--night-star), 0 0 0.6em 0.4em var(--firefly-glow); }
 }
 
 @media (max-width: 42rem) {
