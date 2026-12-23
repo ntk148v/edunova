@@ -175,7 +175,7 @@ export function Play({ game, tip, exit, report, cue, effect, note, onReady, onSt
             <button type="button" className="level-close" data-hand="levels-close" aria-label="Đóng" onClick={closePicker}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
             </button>
-            {/* Two columns around an empty middle, so re-centering a hand never lands on a choice. */}
+            {/* Two columns with a gap at the screen centre, where a hand re-centers. */}
             <div className="level-grid">
               {levelLabels[game.id]!.map((label, i) => (
                 <button type="button" key={i} data-hand={`level-${i + 1}`} aria-label={`Màn ${i + 1}`}

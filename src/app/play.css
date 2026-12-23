@@ -243,11 +243,11 @@ main[data-family="true"] .play::before { opacity: 0.55; }
   padding: 0;
 }
 
-/* The empty middle column keeps a choice off the screen centre, where a hand re-centers. */
+/* The gap between the two columns keeps the exact screen centre, where a hand re-centers, off a choice. */
 .level-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: max(1rem, 26vmin);
+  column-gap: max(1rem, 8vmin);
   row-gap: clamp(0.45rem, 1.8vmin, 0.9rem);
 }
 
@@ -276,6 +276,12 @@ main[data-family="true"] .play::before { opacity: 0.55; }
 
 .play .level-grid [aria-current] { box-shadow: 0 0 0 0.2em var(--color-gold), 0 0.18em var(--color-crust); }
 
+/* Short landscape screens put the number beside its label, so all six fit without scrolling. */
+@media (max-height: 28rem) {
+  .play .level-grid button { flex-direction: row; gap: 0.5em; text-align: start; }
+}
+
+.game-loading {
   position: absolute;
   inset: 0;
   display: grid;
