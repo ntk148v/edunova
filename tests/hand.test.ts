@@ -19,6 +19,7 @@ let selected: string[]
 let actions: Action[]
 let trackingAt: number | null
 let resize: () => void
+let swapped: Controls | null
 
 beforeEach(() => {
   now = 0
@@ -26,6 +27,7 @@ beforeEach(() => {
   selected = []
   actions = []
   trackingAt = null
+  swapped = null
   const board = new Board()
   vi.stubGlobal('HTMLCanvasElement', Board)
   vi.stubGlobal('innerWidth', 1200)
@@ -44,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function start(hitTest: Controls['hitTest'] = (x, y) => Math.hypot(x - 300, y - 300) < 80 ? 'bubble-1' : null, hold = true) {
+async function start(hitTest: Controls['hitTest'] = (x, y) => Math.hypot(x - 300, y - 300) < 80 ? 'bubble-1' : null, hold = true, extra: Partial<Controls> = {}) {
   const { connectHand } = await import('../src/input/hand')
   const controls: Controls = {
     // One bubble around (300, 300); the palm below it at (300, 420) is over nothing.
@@ -57,10 +59,11 @@ async function start(hitTest: Controls['hitTest'] = (x, y) => Math.hypot(x - 300
     isHolding: () => false,
     preview() {},
     next() {},
+    ...extra,
   }
   const fake: Camera = { start: async frame => { send = frame }, stop() {} }
   connectHand(fake, {
-    controls: () => controls,
+    controls: () => swapped ?? controls,
     drawProgress: (point, _progress, look) => draws.push({
       point: point && { x: Math.round(point.x), y: Math.round(point.y) }, look,
     }),
@@ -91,6 +94,13 @@ describe('connectHand fingertip aim', () => {
     // Past 150 ms of uncertain frames the aim returns to the palm.
     expect(frame('uncertain')).toMatchObject({ point: { x: 300, y: 420 } })
     expect(frame('uncertain').look).not.toBe('point')
+    expect(selected).toEqual([])
+  })
+
+  it('keeps fingertip aim through a fleeting silk shape outside silk practice', async () => {
+    await start()
+    frame('point')
+    expect(frame('silk')).toMatchObject({ look: 'point', point: { x: 300, y: 300 } })
     expect(selected).toEqual([])
   })
 
@@ -243,5 +253,125 @@ describe('connectHand pause reasons', () => {
     send([])
     at('open', [1100, 100])
     expect(pauses()).toEqual([{ kind: 'pause' }])
+  })
+})
+
+describe('connectHand silk', () => {
+  let hovers: (string | null)[]
+  const web = (x: number, y: number) => Math.hypot(x - 300, y - 300) < 80 ? 'web' : null
+  const silkControls = (): Partial<Controls> => ({
+    isSilkTarget: target => target === 'web',
+    // A silk target that is also tappable must still never tap.
+    isTappable: target => target === 'web',
+    hover: target => { hovers.push(target) },
+  })
+  const hover = () => hovers.at(-1)
+  const hold = (pose: Palm['pose'], count: number, palm: [number, number] = [300, 300], tip?: [number, number]) => {
+    for (let i = 0; i < count; i++) at(pose, palm, tip)
+  }
+  /** Rest an open palm long enough to arm. */
+  const arm = () => hold('open', 12)
+
+  beforeEach(() => { hovers = [] })
+
+  it('arms after a still open palm, then fires one select on a stable silk pose', async () => {
+    await start(web, true, silkControls())
+    hold('open', 4)
+    expect(hover()).toBe(null)
+    hold('open', 8)
+    expect(hover()).toBe('web')
+    expect(selected).toEqual([])
+    hold('uncertain', 3)
+    expect(hover()).toBe('web')
+    expect(selected).toEqual([])
+    hold('silk', 6)
+    expect(selected).toEqual(['web'])
+    expect(hover()).toBe(null)
+    // The same pose never repeats, and a held open palm without a silk pose never fires.
+    hold('silk', 30)
+    expect(selected).toEqual(['web'])
+    // Reopen and rearm shoots again.
+    hold('open', 4)
+    hold('silk', 6)
+    expect(selected).toEqual(['web'])
+    arm()
+    hold('silk', 6)
+    expect(selected).toEqual(['web', 'web'])
+  })
+
+  it('never selects a silk target by dwell or tap', async () => {
+    await start(web, true, silkControls())
+    for (const pose of ['open', 'point', 'closed'] as const) hold(pose, 40, [300, 420], [300, 300])
+    hold('open', 40)
+    hold('point', 40, [300, 420], [300, 300])
+    expect(selected).toEqual([])
+  })
+
+  it('fires nothing without the arming rest', async () => {
+    await start(web, true, silkControls())
+    hold('silk', 30)
+    hold('open', 4)
+    hold('silk', 10)
+    expect(selected).toEqual([])
+  })
+
+  it('cancels the lock when the aim leaves the target', async () => {
+    await start(web, true, silkControls())
+    arm()
+    expect(hover()).toBe('web')
+    hold('open', 1, [800, 300])
+    expect(hover()).toBe(null)
+    hold('silk', 8)
+    expect(selected).toEqual([])
+  })
+
+  it('cancels on even a one frame loss, a resize and a pause', async () => {
+    await start(web, true, silkControls())
+    arm()
+    now += 33
+    send([])
+    expect(hover()).toBe(null)
+    hold('silk', 8)
+    expect(selected).toEqual([])
+
+    arm()
+    expect(hover()).toBe('web')
+    resize()
+    expect(hover()).toBe(null)
+    expect(actions.filter(a => a.kind === 'pause').length).toBe(1)
+    expect(selected).toEqual([])
+  })
+
+  it('cancels on a frame gap', async () => {
+    await start(web, true, silkControls())
+    arm()
+    now += 900
+    hold('silk', 8)
+    expect(selected).toEqual([])
+  })
+
+  it('cancels when the controls are replaced', async () => {
+    await start(web, true, silkControls())
+    arm()
+    expect(hover()).toBe('web')
+    const other: Controls = {
+      hitTest: web, dispatch: a => { if (a.kind === 'select') selected.push(`other:${a.target}`) },
+      isHolding: () => false, preview() {}, next() {}, isSilkTarget: t => t === 'web',
+    }
+    swapped = other
+    hold('silk', 8)
+    expect(hover()).toBe(null)
+    expect(selected).toEqual([])
+    // The new controls arm from nothing.
+    arm()
+    hold('silk', 6)
+    expect(selected).toEqual(['other:web'])
+  })
+
+  it('leaves controls without isSilkTarget unchanged', async () => {
+    await start()
+    hold('open', 12, [300, 300])
+    hold('silk', 8, [300, 300])
+    expect(selected).toEqual([])
   })
 })

@@ -10,7 +10,13 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
   const { signal } = listeners
   let active: { id: number; x: number; y: number; target: string | null; grabbed: boolean; moved: boolean } | null = null
 
+  // A short press previews the route on touch. Mouse hover does the same without firing.
+  function aim(target: string | null) {
+    if (controls.isSilkTarget) controls.hover?.(target && controls.isSilkTarget(target) ? target : null)
+  }
+
   function cancel() {
+    aim(null)
     active = null
     if (controls.isHolding()) controls.dispatch({ kind: 'cancel' })
   }
@@ -24,6 +30,7 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     if (e.button !== 0) return
     const [x, y] = position(e)
     const target = controls.hitTest(x, y)
+    aim(target)
     const grabbed = target !== null && controls.isGrabbable?.(target) === true
     if (grabbed && target) controls.dispatch({ kind: 'grab', target })
     active = { id: e.pointerId, x, y, target, grabbed, moved: false }
@@ -33,7 +40,9 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
   canvas.addEventListener('pointermove', e => {
     const [x, y] = position(e)
     if (!active) {
-      canvas.style.cursor = controls.hitTest(x, y) ? 'pointer' : 'default'
+      const target = controls.hitTest(x, y)
+      aim(target)
+      canvas.style.cursor = target ? 'pointer' : 'default'
       return
     }
     if (e.pointerId !== active.id) return
@@ -49,6 +58,7 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     const [endX, endY] = position(e)
     if (grabbed && !moved && Math.hypot(endX - x, endY - y) <= 16) return
     const target = controls.hitTest(endX, endY)
+    aim(null)
     if (!target) return cancel()
     if (controls.isHolding()) {
       // A second tap has no pointermove. Free placement needs the final coordinates.
@@ -57,6 +67,7 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     } else if (pressed === target) controls.dispatch({ kind: 'select', target })
   }, { signal })
 
+  canvas.addEventListener('pointerleave', () => aim(null), { signal })
   canvas.addEventListener('pointercancel', cancel, { signal })
   canvas.addEventListener('lostpointercapture', e => {
     if (e.pointerId === active?.id) cancel()

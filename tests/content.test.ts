@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi as vitest } from 'vitest'
 import { defaultLanguages, resolveCue } from '../src/content/catalog'
 import type { Languages } from '../src/content/catalog'
-import { games } from '../src/app/games'
+import { adventures, games } from '../src/app/games'
 import { cues } from '../src/content/vi'
 import { playCue, playEffect, setVolume, stopCue } from '../src/app/audio'
 import type { Cue } from '../src/content/catalog'
@@ -20,7 +20,7 @@ describe('content catalog', () => {
   })
 
   it('ships all assets declared by the registered games', () => {
-    const missing = games.flatMap(game => game.assets).filter(path => !existsSync(resolve('public', path)))
+    const missing = [...games, ...adventures].flatMap(game => game.assets).filter(path => !existsSync(resolve('public', path)))
     expect(missing).toEqual([])
   })
 

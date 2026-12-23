@@ -1,0 +1,64 @@
+/* Hallmark · shape: app screen · genre: playful · theme: EduNova · signature: Tơ and the painted star lantern */
+/* Keep the map centre clear for camera alignment, with one large picture to its left. */
+/* Hallmark · waive 39b · No forms on the title or play screens · Keep the large picnic controls for touch and camera play. */
+.hand-cursor[data-look='silk'] .hand-silk { display: block; }
+
+.age-choice {
+  display: flex;
+  padding: 0.22em;
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0.18em var(--color-crust), var(--shadow-card);
+}
+.age-choice button {
+  padding: 0.4em 1em;
+  box-shadow: none;
+}
+.age-choice button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.age-choice button:focus-visible { z-index: 1; }
+
+.journey[data-adventure] .toy-chest button[data-toy='silk'] {
+  --x: 26%;
+  --y: 50%;
+  --size: min(43cqw, 78cqh, 23rem);
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 11/10) {
+  .welcome-stage:has(.age-choice) .welcome-title {
+    font-size: min(10cqw, 14dvh);
+    margin-top: 18dvh;
+  }
+  .welcome-actions:has(.age-choice) { gap: 0.55rem; margin-top: 3dvh; }
+}
+.age-choice button:active { transform: scale(0.97); }
+[data-adventure] .stop-star { left: 0; right: auto; width: 21%; }
+[data-adventure] .stop-hint { bottom: 88%; }
+
+.route-tools {
+  position: absolute;
+  inset: 3% auto auto 2%;
+  display: flex;
+  align-items: center;
+  gap: max(0.55rem, 1.2cqw);
+  font: 800 clamp(1rem, 2.4cqw, 2rem)/1.1 var(--font-display);
+}
+.play .route-tools button {
+  padding: 0;
+  min-width: max(44px, 2.25em);
+  min-height: max(44px, 2.25em);
+}
+.route-tools strong {
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  padding: 0.35em 0.6em;
+  pointer-events: none;
+}
+.route-tools button[data-hint] { outline: 0.2em solid var(--color-gold); }
+@container (max-width: 40rem) and (min-aspect-ratio: 1/1) {
+  .route-tools { inset: 1% auto auto 1%; gap: 0.4rem; }
+}
+@media (max-aspect-ratio: 4/5) and (min-height: 35rem) {
+  .route-tools { inset: calc(100% + 1.25rem) 0 auto; justify-content: center; }
+}

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import type { Game } from '../runtime/contract'
 import { asset } from '../runtime/registry'
-import { games } from './games'
+import { adventures, games } from './games'
 import { MapDefs, Vignette } from './mapArt'
 import './toybox.css'
 
 interface Props {
+  older?: boolean
   back(): void
   play(game: Game): void
   /** Toy ids that earned their star. */
@@ -20,11 +21,12 @@ const STAR = 'm12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8Z'
 const MOON = 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'
 const fireflies = ['Đom đóm trầm', 'Đom đóm vừa', 'Đom đóm cao'] as const
 
-export function Toybox({ play, back, stars, fresh, note, children }: Props) {
+export function Toybox({ older, play, back, stars, fresh, note, children }: Props) {
   const [night, setNight] = useState(false)
   // Each tap restarts the firefly's glow, so the same light can shine again and again.
   const [glows, setGlows] = useState([0, 0, 0])
-  const next = games.find(toy => !stars.includes(toy.id))?.id
+  const stops = older ? adventures : games
+  const next = stops.find(toy => !stars.includes(toy.id))?.id
   const bonus = stars.length > 0
 
   function sing(index: 0 | 1 | 2) {
@@ -34,7 +36,7 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
 
   return (
     <main className="welcome journey-map" data-night={night || undefined}
-      style={{ backgroundImage: `url(${asset('art/common/valley.png')})` }}>
+      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.webp' : 'art/common/valley.png')})` }}>
       <div className="welcome-stage toy-room">
         <header className="welcome-bar">
           <button type="button" data-hand="back" aria-label="Quay lại" onClick={back}>
@@ -44,10 +46,10 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
           {children}
         </header>
         <h1>Hộp đồ chơi</h1>
-        <div className="journey">
+        <div className="journey" data-adventure={older || undefined}>
           <MapDefs />
           {/* The trail winds around the middle; no stop sits there, so a hand fresh from the center selects nothing. */}
-          {([
+          {!older && ([
             ['wide', 'M-3 87C2 83 5 75 9 75C17 75 17 25 25 25C33 25 31 75 39 75C51 75 52 25 64 25C77 25 80 75 90 75C95 75 98 67 103 61'],
             ['tall', 'M14 -3C18 6 20 14 26 14C46 14 74 8 74 25C74 42 26 33 26 50C26 67 74 58 74 75C74 90 26 80 26 92'],
           ] as const).map(([shape, d]) => (
@@ -58,7 +60,7 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
             </svg>
           ))}
           <div className="toy-chest">
-            {games.map(toy => {
+            {stops.map(toy => {
               const earned = stars.includes(toy.id)
               return (
                 <button type="button" key={toy.id} data-hand={toy.id} data-toy={toy.id}
@@ -79,8 +81,8 @@ export function Toybox({ play, back, stars, fresh, note, children }: Props) {
           <span id="journey-earned" hidden>Đã nhận ngôi sao</span>
         </div>
         <div className="journey-foot">
-          <p className="journey-stars" role="img" aria-label={`Bé có ${stars.length} trên ${games.length} ngôi sao`}>
-            {games.map(toy => (
+          <p className="journey-stars" role="img" aria-label={`Bé có ${stars.length} trên ${stops.length} ngôi sao`}>
+            {stops.map(toy => (
               <svg key={toy.id} viewBox="0 0 24 24" data-on={stars.includes(toy.id) || undefined} aria-hidden="true">
                 <path d={STAR} />
               </svg>

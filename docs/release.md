@@ -1,6 +1,6 @@
 # Kiểm tra bản web EduNova
 
-Bản năm trò là bản thử kỹ thuật. Từ trang chính, **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
+Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ Biệt đội Tơ hoặc dùng `?ban-to` để vào thẳng trò chơi. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
 
 ## Kiểm tra trước khi triển khai
 
@@ -16,7 +16,7 @@ npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable -
 npm run test:e2e
 for base in /edunova/ /; do
   npm run build -- --base="$base"
-  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts
+  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts
 done
 ```
 
@@ -95,3 +95,12 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 - Playwright trên máy chủ phát triển có 111 ca đạt ngay, 16 ca bỏ qua theo cấu hình và 3 ca cần kiểm tra lại. Hai ca thoát khi đang cầm cà rốt còn đòi lưu kết quả dở dang. Đã sửa kỳ vọng trong `0e4bc7b`. Một ca vào Ngôi nhà chờ quá 12 giây khi chạy song song. Chạy lại hai tình huống trên cả cấu hình chuột và chạm với một worker, cả bốn ca đạt, không tăng giới hạn chờ.
 - Bản tĩnh tại `/` và `/edunova/` chạy các bộ preview, release, loading, journey, levels và picnic. Mỗi bản đạt 38 ca, bỏ qua 6 ca theo cấu hình. Hallmark vẫn ghi nhận nút lớn ở trang chính, không báo lỗi.
 - Các ca điều khiển bằng tay dùng dữ liệu mô phỏng. Kiểm tra thiết bị thật và đánh giá độ khó theo độ tuổi vẫn cần gia đình và giáo viên.
+
+### Biệt đội Tơ trên bản thử riêng ngày 23/12/2026
+
+- Xem [ảnh đối chiếu](concepts/edunova-silk.jpg) và phần cuối [bàn giao](handoff.md) để biết URL, phạm vi bản chạy và cách khôi phục. Bản thử dựa trên 4845e78 kèm tệp chưa commit. Khi kiểm tra lại, sao chép cả tệp chưa theo dõi. Dùng thư mục mới có node_modules riêng. Tránh chạy npm ci nếu node_modules là liên kết tới workspace, vì npm có thể xóa nội dung đích trước khi gỡ liên kết.
+- Node 24.24.0. Đã đối chiếu 6/6 tệp vision, kiểm tra kiểu ứng dụng và Playwright, 243/243 unit. Một lần phép đo trong camera.test.ts nhận 33.000000000000114 thay cho 33 ms. Chỉ sửa phép so sánh số thực trong kiểm thử. Không đổi phần đo hay ngưỡng cử chỉ.
+- Playwright dev lần đầu kiểm tra cả ứng dụng có 119 đạt, 18 bỏ qua và một lỗi do tay mô phỏng chưa rời tâm sau khi tạm dừng. Sau chỉnh sửa đã thử riêng lại luồng đó. Các ca mô phỏng bàn tay chỉ chạy trên dev, bộ bản tĩnh dùng video từ canvas cho các ca kiểm tra MediaPipe.
+- Bản tĩnh ở /tap-to/ và /edunova/ đạt 67 ca, bỏ qua 23 ca mỗi lần. Sau lượt /tap-to/ đã chuyển vị trí gà được cứu về bờ và dọn phần vẽ của riêng Biệt đội Tơ. Bản /tap-to/ cập nhật đạt cả bốn ca tĩnh trong silk.spec.ts, bốn ca dùng tay mô phỏng chỉ chạy ở dev. Chrome Linux đã kiểm tra thêm trên HTTPS riêng. Lần dựng sạch kế tiếp chỉ khác chú thích Hallmark trong CSS và tên tệp có mã băm.
+- Lượt đầu ở / bị gián đoạn do cài lại phụ thuộc qua thư mục có liên kết tới workspace. Đã khôi phục theo package-lock.json và chạy lại với node_modules riêng. Hai máy chủ đã có trước vẫn giữ PID. Không đổi cấu hình Serve.
+- Kết quả chạy lại toàn bộ dev trên cổng 5194 đạt 120, bỏ qua 18. Cổng 5186 kiểm tra riêng bản cuối silk.spec.ts đạt 7, bỏ qua 3, bao gồm ca bổ sung điều khiển toàn bộ màn 6 bằng tay mô phỏng. Bản tĩnh ở / chạy lại bằng ba worker đạt 67, bỏ qua 25. Hai lượt bỏ qua thêm so với hai base trước là ca mới yêu cầu detector mô phỏng trên dev. Không còn ca thất bại sau chạy lại.

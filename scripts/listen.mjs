@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { cues } from '../src/content/vi.ts'
 
-const toybox = (id) => id === 'common.toys' || /^(bubbles|house|bridge|music)\./.test(id)
+const toybox = (id) => id === 'common.toys' || /^(bubbles|house|bridge|music|silk)\./.test(id)
 const ids = Object.keys(cues)
 const main = ids.filter((id) => !toybox(id))
 const toys = ids.filter(toybox)
-if (main.length !== 15 || toys.length !== 30) {
-  throw new Error(`Cần 15 câu chung và cà rốt và 30 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
+if (main.length !== 15 || toys.length !== 39) {
+  throw new Error(`Cần 15 câu chung và cà rốt và 39 câu Hộp đồ chơi, có ${main.length} và ${toys.length}`)
 }
 
 const escape = (s) =>
@@ -95,7 +95,7 @@ ${main.map(item).join('\n')}
 </section>
 <section aria-labelledby="toys-title">
 <h2 id="toys-title">Hộp đồ chơi</h2>
-<p class="note">${toys.length} câu cho bản đồ và bốn trò chơi.</p>
+<p class="note">${toys.length} câu cho bản đồ và năm trò chơi.</p>
 <ol>
 ${toys.map(item).join('\n')}
 </ol>

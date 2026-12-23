@@ -102,7 +102,27 @@ function GestureDemo() {
   )
 }
 
-export function useCamera(introduction: string) {
+const silkHand = (
+  <>
+    <path d="M16 36 10 10q0-8 8-4l8 20h15l6-13q7-5 8 3l-4 26c-3 21-26 24-36 9L3 34q-1-9 7-4Z" />
+    <rect x="24" y="23" width="10" height="18" rx="5" fill="var(--color-gold)" />
+    <rect x="34" y="24" width="10" height="18" rx="5" fill="var(--color-gold)" />
+  </>
+)
+
+function SilkDemo() {
+  return <div className="gesture-demo" aria-hidden="true">
+    <svg viewBox="0 0 166 64" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round">
+      <path d={openHand} />
+      <path d="M64 32h29m-9-9 9 9-9 9" fill="none" />
+      <g transform="translate(105)">
+        {silkHand}
+      </g>
+    </svg>
+  </div>
+}
+
+export function useCamera(introduction: string, silk = false) {
   const intro = useRef(introduction)
   useEffect(() => { intro.current = introduction }, [introduction])
   const [phase, setPhase] = useState<Phase>('off')
@@ -261,13 +281,14 @@ export function useCamera(introduction: string) {
           ref={element => { element?.showModal() }} onCancel={stop}>
           {nova}
           <h2 id="camera-title">Chơi bằng một tay</h2>
-          <GestureDemo />
+          {silk ? <SilkDemo /> : <GestureDemo />}
           <p>Đưa một tay vào giữa màn hình để bắt đầu.</p>
-          <ul>
+          {silk ? <p>Xòe tay ngắm đèn hoặc giỏ. Khi vòng vàng hiện ra, gập ngón giữa và ngón áp út.
+            Giữ ngón trỏ và ngón út duỗi để bắn tơ. Xòe tay lại để bắn tiếp. Giữ yên trên nút để chọn.</p> : <ul>
             <li><strong>Cầm và thả:</strong> xòe tay chỉ vào đồ vật, nắm tay để cầm, di chuyển rồi xòe tay để thả.</li>
             <li><strong>Bong bóng và trống:</strong> chỉ ngón trỏ để chọc bong bóng hoặc gõ trống.</li>
             <li><strong>Chuông và nút:</strong> xòe tay, giữ yên đến khi vòng tròn đầy.</li>
-          </ul>
+          </ul>}
           <p>EduNova chỉ xử lý hình ảnh trên thiết bị này. Không dùng micro, không lưu hay gửi hình ảnh và vị trí tay.</p>
           <p>Tắt camera bất cứ lúc nào để chơi bằng chuột hoặc chạm.</p>
           <div>
@@ -282,8 +303,8 @@ export function useCamera(introduction: string) {
             <path d={openHand} />
           </svg>
           {nova}
-          <GestureDemo />
-          <p>Đưa một tay vào giữa và giữ yên nhé!<br />Rồi nắm tay để cầm, xòe tay để thả.</p>
+          {silk ? <SilkDemo /> : <GestureDemo />}
+          <p>Đưa một tay vào giữa và giữ yên nhé!<br />{silk ? 'Rồi xòe tay ngắm đèn nhé!' : 'Rồi nắm tay để cầm, xòe tay để thả.'}</p>
         </div>
       )}
       {summary && (
@@ -307,6 +328,7 @@ export function useCamera(introduction: string) {
         <svg className="hand-open" viewBox="0 0 64 64" aria-hidden="true">
           <path d={openHand} />
         </svg>
+        {silk && <svg className="hand-silk" viewBox="0 0 64 64" aria-hidden="true">{silkHand}</svg>}
         <svg className="hand-closed" viewBox="0 0 64 64" aria-hidden="true">{fist}</svg>
         {/* The fingertip touches the top center, where the aim dot sits. */}
         <svg className="hand-point" viewBox="0 0 44 40" aria-hidden="true">

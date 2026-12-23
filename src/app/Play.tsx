@@ -155,6 +155,22 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
       <div className="play-board" inert={open}>
         <div className="play-frame">
           <div className="stage" ref={host} />
+          {state?.route && !failed && (
+            <div className="route-tools">
+              {state.route.canUndo && <>
+                <button type="button" data-hand="undo" aria-label="Hoàn tác" data-hint={state.route.stuck || undefined}
+                  onClick={() => controls.current?.dispatch({ kind: 'select', target: 'undo' })}>
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5 4 13l8 8M5 13h13q10 0 10 13" /></svg>
+                </button>
+                <button type="button" data-hand="retry" aria-label="Làm lại từ đầu"
+                  onClick={() => controls.current?.dispatch({ kind: 'select', target: 'retry' })}>
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5v9h9M4 14a12 12 0 1 1 1 8" /></svg>
+                </button>
+              </>}
+              {state.route.stuck ? <strong>Lùi một bước nhé!</strong> : state.route.remaining !== null &&
+                <strong>Còn {state.route.remaining} sợi tơ</strong>}
+            </div>
+          )}
           {!prompt && (
             <div className="game-loading">
               {failed ? (

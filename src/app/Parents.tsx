@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { firstGame, games, toys } from './games'
+import { adventure, firstGame, games, toys } from './games'
 import type { Progress, Settings } from '../learning/store'
 import type { Outcome } from '../runtime/contract'
 import { asset } from '../runtime/registry'
@@ -55,6 +55,7 @@ export function FamilyTip({ dismiss, tips = [firstGame.tip] }: TipProps) {
 }
 
 interface Props {
+  older?: boolean
   expanded?: boolean
   progress: Progress
   settings: Settings
@@ -63,9 +64,10 @@ interface Props {
   back: () => void
 }
 
-export function Parents({ expanded, progress, settings, configure, reset, back }: Props) {
+export function Parents({ older, expanded, progress, settings, configure, reset, back }: Props) {
   const confirmation = useRef<HTMLDialogElement>(null)
   const [cleared, setCleared] = useState<boolean>()
+  const showSilk = expanded && (older || progress.latest(adventure.id, adventure.task))
   const volume = Math.round(100 * settings.volume)
 
   return (
@@ -87,7 +89,7 @@ export function Parents({ expanded, progress, settings, configure, reset, back }
                 ? 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Khi bé dừng giữa lượt chơi lại, kết quả đã hoàn thành trước đó vẫn được giữ. Cả nhà dùng chung một tiến trình trong trình duyệt.'
                 : 'Kết quả gần nhất của từng hoạt động trên thiết bị này. Cả nhà dùng chung một tiến trình trong trình duyệt.'}</p>
               <dl>
-                {[...(expanded ? activities : pilotActivities).map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : [])].map(({ id, task, title, detail }) => {
+                {[...(expanded ? activities : pilotActivities).map(item => ({ ...item, id: 'picnic' })), ...(expanded ? toys : []), ...(showSilk ? [adventure] : [])].map(({ id, task, title, detail }) => {
                   const result = progress.latest(id, task)
                   return (
                     <div key={task}>
@@ -118,7 +120,7 @@ export function Parents({ expanded, progress, settings, configure, reset, back }
               {!progress.persistent && <p role="alert">Trình duyệt không lưu được thay đổi. Cả nhà vẫn có thể chơi trong phiên này.</p>}
             </section>
           </div>
-          <FamilyTip tips={expanded ? games.map(game => game.tip) : undefined} />
+          <FamilyTip tips={expanded ? (showSilk ? [...games, adventure] : games).map(game => game.tip) : undefined} />
         </div>
       </div>
       <dialog ref={confirmation} aria-labelledby="reset-title" aria-describedby="reset-detail">

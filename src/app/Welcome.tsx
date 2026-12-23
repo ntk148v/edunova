@@ -1,10 +1,13 @@
 import { asset } from '../runtime/registry'
 import './theme.css'
+import './silk.css'
 
 interface WelcomeProps {
   onPlay: () => void
   /** The picnic-only trial keeps its original heading. */
   pilot?: boolean
+  older?: boolean
+  chooseAge?(older: boolean): void
   onParents: () => void
   onSound: () => void
   onHint: () => void
@@ -30,11 +33,11 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onPlay, pilot, onParents, onSound, onHint, muted }: WelcomeProps) {
+export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, onHint, muted }: WelcomeProps) {
   return (
     <main
       className="welcome"
-      style={{ backgroundImage: `url(${asset('art/common/valley.png')})` }}
+      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.webp' : 'art/common/valley.png')})` }}
     >
       <div className="welcome-stage">
         <header className="welcome-bar">
@@ -63,13 +66,17 @@ export function Welcome({ onPlay, pilot, onParents, onSound, onHint, muted }: We
         </header>
 
         <h1 className="welcome-title">
-          <span>{pilot ? 'Bữa tiệc' : 'Chơi cùng'}</span>{' '}
-          <span>{pilot ? 'thỏ con' : 'Bông'}</span>
+          <span>{pilot ? 'Bữa tiệc' : older ? 'Biệt đội' : 'Chơi cùng'}</span>{' '}
+          <span>{pilot ? 'thỏ con' : older ? 'Tơ' : 'Bông'}</span>
           <Sparkles />
           <Sparkles />
         </h1>
 
         <div className="welcome-actions">
+          {!pilot && <div className="age-choice" role="group" aria-label="Chọn nhóm tuổi">
+            <button type="button" aria-pressed={!older} onClick={() => chooseAge?.(false)}>3–5 tuổi</button>
+            <button type="button" aria-pressed={!!older} onClick={() => chooseAge?.(true)}>6–8 tuổi</button>
+          </div>}
           <button type="button" className="welcome-play" onClick={onPlay}>
             <svg viewBox="0 0 32 32" aria-hidden="true">
               <path fill="currentColor" stroke="none"
@@ -80,8 +87,8 @@ export function Welcome({ onPlay, pilot, onParents, onSound, onHint, muted }: We
         </div>
 
         <div className="welcome-friends">
-          <button type="button" data-hand="bong" aria-label="Chơi cùng Bông" onClick={onPlay}>
-            <img src={asset('art/common/bong.png')} width="1312" height="1199" alt="" draggable="false" />
+          <button type="button" data-hand="bong" aria-label={older ? "Chơi cùng Tơ" : "Chơi cùng Bông"} onClick={onPlay}>
+            <img src={asset(older ? 'art/silk/hero.webp' : 'art/common/bong.png')} width="1312" height="1199" alt="" draggable="false" />
           </button>
           <button type="button" data-hand="nova" aria-label="Nghe Nova hướng dẫn" onClick={onHint}>
             <Nova />

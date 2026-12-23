@@ -46,6 +46,8 @@ export interface PlayState {
   level?: number
   /** Full cue key for the heading and Nghe lại in the current state, e.g. 'music.echo.3'. Also set on done when it differs. */
   prompt?: string
+  /** Route puzzle controls. A null budget means unlimited shots. */
+  route?: { remaining: number | null; canUndo: boolean; stuck: boolean }
 }
 
 export interface Controls {
@@ -54,6 +56,12 @@ export interface Controls {
   isGrabbable?(target: string): boolean
   /** Opt-in for webcam play: a pointing index fingertip selects this target at once, without a hold. */
   isTappable?(target: string): boolean
+  /**
+   * Opt-in for webcam play: this target is shot with silk. An open palm held still over it arms it
+   * (see `hover`), then folding to index and little finger out dispatches one `select`.
+   * It never selects by dwell or tap.
+   */
+  isSilkTarget?(target: string): boolean
   isHolding(): boolean
   /** Webcam aim over a grabbable item, or null. Only a highlight: it never changes the board. */
   hover?(target: string | null): void

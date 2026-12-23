@@ -1,3 +1,4 @@
+import type { Pose } from '../src/input/grip'
 import { expect, type Page } from '@playwright/test'
 
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -27,7 +28,7 @@ export async function prepare(page: Page, path = './') {
   await page.goto(path)
 }
 
-export type Pose = 'open' | 'closed' | 'uncertain' | 'point'
+export type { Pose } from '../src/input/grip'
 type Spot = { x: number, y: number }
 
 /** Open the camera consent dialog from a screen header. It offers no grab choice. */

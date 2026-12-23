@@ -118,6 +118,13 @@ const scenes: Record<string, ReactNode> = {
       <path d="M44 115v13M74 115v13M104 115v13M134 115v13M164 115v13" stroke="#a4683c" strokeWidth="2" />
     </Paper>
   </>,
+  silk: <>
+    <Ground />
+    <Paper>
+      <image href={asset('art/silk/hero.webp')} x="0" y="8" width="142" height="142" />
+      <image href={asset('art/silk/lantern.webp')} x="125" y="0" width="73" height="73" />
+    </Paper>
+  </>,
   music: <>
     <Ground rx={90} />
     <Paper>

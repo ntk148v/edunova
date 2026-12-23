@@ -1,8 +1,20 @@
 # EduNova
 
-EduNova có năm trò chơi tiếng Việt cho trẻ 3–5 tuổi và gia đình. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
+EduNova có năm trò cho trẻ 3–5 tuổi và Biệt đội Tơ cho trẻ 6–8 tuổi. Chọn nhóm trên trang đầu rồi bấm **Chơi ngay**. Nếu bỏ qua, bé vào nhóm 3–5 tuổi. Nhấn **Quay lại** trên bản đồ để đổi nhóm. Lựa chọn chỉ có hiệu lực trong tab hiện tại cho đến khi tải lại trang. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
 
-## Hộp đồ chơi
+## Biệt đội Tơ cho nhóm 6–8 tuổi
+
+[Xem giao diện trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-silk.jpg)
+
+Chọn **6–8 tuổi**, **Chơi ngay**, rồi **Biệt đội Tơ**. Dùng `?ban-to` để vào thẳng. Thử thắp ba đèn trong chơi tự do. Nhấn **Thử thách** để bắt đầu từ màn 1 hoặc **Chọn màn** để vào bất kỳ màn nào.
+
+- Nhấp hoặc chạm một đích. Với camera, đưa một tay vào giữa rồi xòe tay ngắm. Khi có vòng vàng, duỗi ngón trỏ và út, gập ngón giữa và áp út. Thả lỏng ngón cái. Xòe tay lại sau mỗi lần bắn và sau khi mất dấu. Giữ yên trên nút để chọn.
+- Màn 1 thắp đèn. Màn 2 bắn vào đèn để đu. Màn 3 đu tới gần rồi kéo giỏ gà. Màn 4 nối ba nhịp đu. Màn 5 cứu cả hai bạn. Màn 6 chỉ có năm sợi tơ. Có nhiều đường đi và không giới hạn thời gian.
+- Vòng sáng đánh dấu đích trong tầm. Mỗi đèn trong thử thách dùng được một lần. Bắn quá xa không tốn tơ. Dùng mũi tên cong để lùi một bước hoặc mũi tên tròn để làm lại từ đầu.
+
+Hai bản đồ tính sao riêng. Cả nhà dùng chung kết quả trên thiết bị. Không hỏi ngày sinh hay lưu nhóm tuổi. `?pilot` vẫn vào bản quan sát riêng của Bữa tiệc thỏ con.
+
+## Hộp đồ chơi cho nhóm 3–5 tuổi
 
 ![Bản đồ năm trò trong Hộp đồ chơi](docs/concepts/edunova-journey.jpg)
 
@@ -79,10 +91,10 @@ Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca đi
 
 ```sh
 npm run build -- --base=/
-PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts
+PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts
 
 npm run build -- --base=/edunova/
-PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts
+PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts
 ```
 
 Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/edunova/` khi GitHub Pages phục vụ dưới tên repo đó. Không mở trực tiếp index.html bằng file://. Kiểm tra hai đường dẫn cục bộ chưa xác nhận một lần phát hành công khai.

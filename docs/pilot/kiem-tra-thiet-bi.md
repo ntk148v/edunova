@@ -53,6 +53,12 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Hoàn thành một thử thách rồi thoát về bản đồ. Một ngôi sao mở **Bầu trời đêm**. Chạm từng đom đóm, chọn **Trời sáng**. Chơi lại cùng trò không nhân đôi sao.
 - [ ] Kiểm tra sao sau khi tải lại trang. Lượt bị gián đoạn và chơi tự do không thêm sao. Thử xóa tiến trình trong một hồ sơ trình duyệt dành riêng cho người lớn.
 
+## Biệt đội Tơ
+
+- [ ] Chọn 6–8 tuổi, mở bản đồ và thử giữ tay ở giữa. Vào trò, thử cả hai tay lần lượt. Xòe tay ngắm, duỗi trỏ và út, gập giữa và áp út. Giữ lâu chỉ bắn một lần.
+- [ ] Thử gập chậm, đổi đích, che tay rồi đưa về khi đang gập. Kiểm tra vòng vàng mất ngay khi mất dấu và không bắn trước khi xòe tay ngắm lại.
+- [ ] Thử kéo giỏ, đu qua sông, đi vòng ở màn 6 rồi hoàn tác. Thử giảm chuyển động. Kiểm tra tắt camera khi thoát, sao riêng và đổi lại nhóm 3–5 tuổi.
+
 ## Lời hướng dẫn
 
 Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng.
@@ -67,7 +73,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 30 câu cho bản đồ và bốn trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 39 câu cho bản đồ và năm trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -120,5 +126,14 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [music.retry](../../public/audio/vi/music/retry.wav) | Mình thử lại nhé! |
 | ☐ | [music.reverse](../../public/audio/vi/music/reverse.wav) | Con gõ ngược lại, từ tiếng cuối về tiếng đầu nhé! |
 | ☐ | [music.success](../../public/audio/vi/music/success.wav) | Con gõ đúng rồi! |
+| ☐ | [silk.intro](../../public/audio/vi/silk/intro.wav) | Con chọn Tơ để cùng đi cứu bạn nhé! |
+| ☐ | [silk.free](../../public/audio/vi/silk/free.wav) | Bắn tơ vào đèn lồng nhé! |
+| ☐ | [silk.1](../../public/audio/vi/silk/1.wav) | Bắn tơ thắp một đèn nhé! |
+| ☐ | [silk.2](../../public/audio/vi/silk/2.wav) | Bắn vào đèn để đu sang bên kia! |
+| ☐ | [silk.3](../../public/audio/vi/silk/3.wav) | Đu tới gần rồi kéo giỏ gà con! |
+| ☐ | [silk.4](../../public/audio/vi/silk/4.wav) | Đu qua sông bằng ba chiếc đèn! |
+| ☐ | [silk.5](../../public/audio/vi/silk/5.wav) | Cứu cả hai bạn gà con nhé! |
+| ☐ | [silk.6](../../public/audio/vi/silk/6.wav) | Cứu hai bạn chỉ với năm sợi tơ! |
+| ☐ | [silk.success](../../public/audio/vi/silk/success.wav) | Tuyệt lắm! Con làm được rồi! |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

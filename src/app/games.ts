@@ -1,3 +1,4 @@
+import { silk } from '../games/silk'
 import { bridge } from '../games/bridge'
 import { bubbles } from '../games/bubbles'
 import { house } from '../games/house'
@@ -37,3 +38,12 @@ export const toys = [
   },
 ]
 export const games = [firstGame, ...toys]
+
+export const adventure = {
+  ...silk, title: 'Biệt đội Tơ', task: 'rescue', detail: 'Chọn đường đu dây và kéo giỏ cứu bạn',
+  tip: {
+    title: 'Tìm đường cứu bạn',
+    text: 'Đặt vài chiếc gối làm đảo và hai bạn thú bông làm khách chờ đón. Con thử tìm đường đi qua ít đảo nhất để đón cả hai nhé!',
+  },
+}
+export const adventures = [adventure]

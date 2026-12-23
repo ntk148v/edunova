@@ -88,6 +88,33 @@ describe('classifyPose', () => {
     expect(classifyPose(hand([0.05, 0.05, 1.45, 1.45]))).toBe('uncertain')
   })
 
+  it('recognizes silk: index and little finger out, middle and ring curled, at any size and rotation', () => {
+    const silk = hand([0.05, 1.45, 1.45, 0.1])
+    for (const angle of [0, 0.8, Math.PI / 2, Math.PI, -2.2]) {
+      for (const scale of [0.06, 0.15, 0.3]) {
+        for (const aspect of [1, 4 / 3, 16 / 9]) {
+          expect(classifyPose(view(silk, { angle, scale, aspect }), aspect)).toBe('silk')
+        }
+      }
+    }
+    expect(classifyPose(view(silk, { tilt: 0.7 }))).toBe('silk')
+    // The thumb does not vote.
+    for (const thumb of [{ x: -0.2, y: -1.2 }, { x: 0.1, y: -0.5 }, { x: -1, y: 0 }]) {
+      expect(classifyPose(silk.map((p, i) => i >= 1 && i <= 4 ? { ...thumb, z: 0 } : p))).toBe('silk')
+    }
+  })
+
+  it('keeps silk apart from a fist, a point, an open palm and other mixed shapes', () => {
+    expect(classifyPose(open)).toBe('open')
+    expect(classifyPose(fist)).toBe('closed')
+    expect(classifyPose(point)).toBe('point')
+    // Little finger alone, index and middle, middle and ring, or one half-curled finger are not silk.
+    for (const curl of [[1.45, 1.45, 1.45, 0.1], [0.05, 0.05, 1.45, 1.45], [1.45, 0.05, 0.05, 1.45],
+      [0.05, 0.6, 1.45, 0.1], [0.05, 1.45, 0.6, 0.1], [0.05, 1.45, 1.45, 0.6], [0.05, 0.05, 1.45, 0.1]]) {
+      expect(classifyPose(hand(curl))).toBe('uncertain')
+    }
+  })
+
   it('reports missing, invalid or collapsed landmarks as uncertain', () => {
     expect(classifyPose([])).toBe('uncertain')
     expect(classifyPose(open.map((p, i) => i === 8 ? { x: NaN, y: 0 } : p))).toBe('uncertain')

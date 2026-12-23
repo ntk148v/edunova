@@ -7,8 +7,8 @@ const state = (change: Partial<PlayState>): PlayState => ({
 })
 
 describe('levels', () => {
-  it('lists six short, distinct labels for each of the five games', () => {
-    for (const game of ['picnic', 'bubbles', 'house', 'bridge', 'music']) {
+  it('lists six short, distinct labels for each game', () => {
+    for (const game of ['picnic', 'bubbles', 'house', 'bridge', 'music', 'silk']) {
       expect(hasLevels(game)).toBe(true)
       expect(levelLabels[game]).toHaveLength(LEVELS)
       for (const label of levelLabels[game]!) expect(label.length).toBeGreaterThan(0)

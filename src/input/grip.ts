@@ -1,8 +1,9 @@
 /**
  * Hand shape read from one frame. 'uncertain' never changes what the child holds.
  * 'point' is the index finger alone: only a scene that opts in pops with it.
+ * 'silk' is the index and little finger out, the middle and ring finger curled: only a scene that opts in shoots with it.
  */
-export type Pose = 'open' | 'closed' | 'point' | 'uncertain'
+export type Pose = 'open' | 'closed' | 'point' | 'silk' | 'uncertain'
 
 /** One MediaPipe hand landmark in normalized image coordinates. */
 export interface Landmark {
@@ -33,6 +34,8 @@ export function classifyPose(points: readonly Landmark[], aspect = 1): Pose {
   let extended = 0
   let curled = 0
   let index = false
+  // Per finger, index first: true extended, false curled, null in between.
+  const shape: (boolean | null)[] = []
   for (const [base, middle, last, tip] of fingers) {
     // An extended tip lies far beyond its base. A folded tip comes back towards the wrist.
     const reach = distance(0, tip) / Math.max(1e-4, distance(0, base))
@@ -43,11 +46,16 @@ export function classifyPose(points: readonly Landmark[], aspect = 1): Pose {
     if (reach > 1.5 && bend > 0.7) {
       extended++
       if (tip === 8) index = true
-    } else if (reach < 1.25 || bend < -0.2) curled++
+      shape.push(true)
+    } else if (reach < 1.25 || bend < -0.2) {
+      curled++
+      shape.push(false)
+    } else shape.push(null)
   }
   if (extended >= 3 && curled === 0) return 'open'
   if (curled >= 3 && extended === 0) return 'closed'
   if (index && extended === 1 && curled === 3) return 'point'
+  if (shape[0] === true && shape[1] === false && shape[2] === false && shape[3] === true) return 'silk'
   return 'uncertain'
 }
 

@@ -3,11 +3,12 @@ import type { Camera, Palm, Stage } from '../vision/camera'
 import { createDwell, HOLD_MS, mirror, PAUSE_GAP_MS } from './dwell'
 import { createGrip } from './grip'
 import { toScene } from './pointer'
+import { createSilk } from './silk'
 import { createSmooth } from './smooth'
 import { createTap } from './tap'
 
 /** Cursor shape. Without one the cursor is the plain dwell ring used before play starts. */
-export type Look = 'open' | 'closed' | 'point' | 'lost'
+export type Look = 'open' | 'closed' | 'point' | 'silk' | 'lost'
 
 export interface HandPort {
   controls(): Controls | null
@@ -37,6 +38,9 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   const dwell = createDwell(HOLD_MS)
   const grip = createGrip()
   const tap = createTap()
+  const silk = createSilk()
+  // The controls the silk state belongs to. Other controls start from nothing.
+  let silkFor: Controls | null = null
   // Eases out fine jitter of the aim. It never eases across a loss, a pause or a change of aim source.
   const smooth = createSmooth()
   let aimTip = false
@@ -68,6 +72,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     dwell.resume()
     grip.reset()
     tap.reset()
+    silk.reset()
     smooth.reset()
     pointedAt = null
     firedAt = null
@@ -112,6 +117,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
       // Freeze: no progress, no grab or drop, and no time credited across the gap.
       dwell.freeze()
       tap.interrupt()
+      silk.reset()
       smooth.reset()
       pointedAt = null
       const controls = port.controls()
@@ -147,8 +153,9 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     const tipped = tracking && palm.tip !== undefined && controls?.isTappable !== undefined && !controls.isHolding()
     const pointing = tipped && palm.pose === 'point'
     // A brief uncertain frame keeps the fingertip aim. An open hand or a fist aims with the palm at once.
+    const unclear = palm.pose === 'uncertain' || (palm.pose === 'silk' && !controls?.isSilkTarget)
     if (pointing) pointedAt = ms
-    else if (!tipped || palm.pose !== 'uncertain' || pointedAt === null || ms - pointedAt > POINT_AIM_MS) pointedAt = null
+    else if (!tipped || !unclear || pointedAt === null || ms - pointedAt > POINT_AIM_MS) pointedAt = null
     if ((pointedAt !== null) !== aimTip) {
       aimTip = pointedAt !== null
       smooth.reset()
@@ -158,6 +165,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     const hit = document.elementFromPoint(aim.x, aim.y)
     const button = hit?.closest<HTMLButtonElement>('button[data-hand]')
     let target: string | null = null
+    let silkTarget: string | null = null
     let scene: [number, number] | null = null
     let kind: 'select' | 'grab' | 'drop' = 'select'
     if (!tracking) {
@@ -175,6 +183,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
         if (grip.confirmed()) controls.preview(...scene)
         kind = 'drop'
       } else if (target && controls.isGrabbable?.(target)) kind = 'grab'
+      else if (target && controls.isSilkTarget?.(target)) silkTarget = target
     }
 
     // Actual fingertip in the scene, in any hand shape and off the board, so a pop rearms only on real travel.
@@ -189,7 +198,15 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
 
     let look: Look | undefined
     if (tracking) {
-      const tappable = target !== null && !controls?.isHolding() && controls?.isTappable?.(target) === true
+      // New controls never inherit an armed target, and the old ones lose their lock.
+      if (controls !== silkFor) {
+        if (silk.armed() !== null) silkFor?.hover?.(null)
+        silk.reset()
+        silkFor = controls
+      }
+      const step = silk.sample(palm.pose, silkTarget, ms)
+      if (step.fire !== null) controls!.dispatch({ kind: 'select', target: step.fire })
+      const tappable = silkTarget === null && target !== null && !controls?.isHolding() && controls?.isTappable?.(target) === true
       const popped = tap.sample(pointing, pointing && tappable && centeredAt === null ? target : null, tipAt, ms)
       if (popped) controls!.dispatch({ kind: 'select', target: popped })
       const holding = controls?.isHolding() ?? false
@@ -207,11 +224,12 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
         controls!.dispatch({ kind: 'grab', target })
         if (controls!.isHolding()) port.sound?.('pick')
       }
-      controls?.hover?.(!controls.isHolding() && kind === 'grab' ? target : null)
+      controls?.hover?.((!controls.isHolding() && kind === 'grab' ? target : null) ?? step.armed)
       // Pointing never holds, so it wins over a fist that was stable before it.
       look = pointedAt !== null ? 'point' : controls?.isHolding() || grip.stable() === 'closed' ? 'closed' : 'open'
+      if (controls?.isSilkTarget && palm.pose === 'silk') look = 'silk'
       // Picking up, dropping and popping belong to the hand shape. The dwell only selects.
-      if (kind !== 'select' || tappable) target = null
+      if (kind !== 'select' || tappable || silkTarget !== null) target = null
     }
 
     // A fast movement between distant targets can skip the empty region
@@ -242,6 +260,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
     camera.stop()
     port.drawProgress(null, 0)
     const controls = port.controls()
+    silk.reset()
     controls?.hover?.(null)
     if (tracking || controls?.isHolding()) controls?.dispatch({ kind: 'pause' })
     tracking = false

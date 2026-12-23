@@ -6,32 +6,37 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { firstGame, games, pilotGame } from './games'
+import { adventure, adventures, firstGame, games, pilotGame } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
 
 type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
-/** Free-play headings while the camera is on, for toys played with the index fingertip. */
+/** Free-play headings while the camera is on, for games with special gestures. */
 const cameraTips: Record<string, string> = {
+  silk: 'Xòe tay ngắm đèn, rồi gập hai ngón để bắn!',
   bubbles: 'Giơ ngón trỏ chạm vào bong bóng để làm vỡ nhé!',
   music: 'Con chỉ ngón trỏ vào từng chiếc trống để gõ nhé!',
 }
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('welcome')
+  const query = new URLSearchParams(location.search)
+  // The family trial takes precedence over the silk shortcut.
+  const expanded = !query.has('pilot')
+  const shortcut = expanded && query.has('ban-to')
+  const [older, setOlder] = useState(shortcut)
+  const stops = older ? adventures : games
+  const [screen, setScreen] = useState<Screen>(shortcut ? 'play' : 'welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
-  const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro')
-  // ?pilot keeps the earlier picnic-only family trial. Everyone else plays all five games from the map.
-  const expanded = !new URLSearchParams(location.search).has('pilot')
-  const [game, setGame] = useState<Game>(firstGame)
+  const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro', older)
+  const [game, setGame] = useState<Game>(shortcut ? adventure : firstGame)
   // Stars before this round, to greet a newly earned one on the map.
-  const starsBefore = useRef<string[]>([])
+  const starsBefore = useRef(journey(progress.all(), stops).stars)
   const [fresh, setFresh] = useState<string | null>(null)
-  const stars = () => journey(progress.all(), games).stars
+  const stars = () => journey(progress.all(), stops).stars
   function start(selected: Game) {
     starsBefore.current = stars()
     setGame(selected)
@@ -77,6 +82,11 @@ export function App() {
   /** Thoát goes straight back to the map. The pilot still ends on the family tip. */
   function finish() {
     if (!expanded) return navigate('finished')
+    if (shortcut) {
+      const url = new URL(location.href)
+      url.searchParams.delete('ban-to')
+      history.replaceState(history.state, '', url)
+    }
     camera.stop()
     navigate('toys')
     setFresh(stars().find(id => !starsBefore.current.includes(id)) ?? null)
@@ -90,13 +100,13 @@ export function App() {
   }
 
   if (screen === 'parents') {
-    return <Parents expanded={expanded} progress={progress} settings={settings} configure={configure}
+    return <Parents older={older} expanded={expanded} progress={progress} settings={settings} configure={configure}
       reset={reset} back={() => navigate('welcome')} />
   }
 
   if (screen === 'toys') {
     return <>
-      <Toybox play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
+      <Toybox older={older} play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
       {camera.overlay}
       {camera.notice}
     </>
@@ -122,9 +132,10 @@ export function App() {
       {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
       <Welcome
         onPlay={expanded ? openMap : () => start(pilotGame)}
+        older={older} chooseAge={setOlder}
         pilot={!expanded}
         onParents={() => navigate('parents')}
-        onHint={() => void playCue(resolveCue('common.intro'))}
+        onHint={() => void playCue(resolveCue(older ? 'silk.intro' : 'common.intro'))}
         muted={settings.volume === 0}
         onSound={() => configure({ volume: settings.volume ? 0 : lastVolume.current })}
       />

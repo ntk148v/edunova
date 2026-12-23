@@ -227,4 +227,49 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/music/success.wav',
     visualHint: 'Các bạn trống cùng mừng bé hoàn thành.',
   },
+  'silk.intro': {
+    text: 'Con chọn Tơ để cùng đi cứu bạn nhé!',
+    file: 'audio/vi/silk/intro.wav',
+    visualHint: 'Thỏ Tơ khoác áo choàng bên cạnh nút Chơi ngay.',
+  },
+  'silk.free': {
+    text: 'Bắn tơ vào đèn lồng nhé!',
+    file: 'audio/vi/silk/free.wav',
+    visualHint: 'Ba đèn lồng treo trên suối.',
+  },
+  'silk.1': {
+    text: 'Bắn tơ thắp một đèn nhé!',
+    file: 'audio/vi/silk/1.wav',
+    visualHint: 'Chọn một trong hai đèn lồng.',
+  },
+  'silk.2': {
+    text: 'Bắn vào đèn để đu sang bên kia!',
+    file: 'audio/vi/silk/2.wav',
+    visualHint: 'Đường đu nối hai bờ.',
+  },
+  'silk.3': {
+    text: 'Đu tới gần rồi kéo giỏ gà con!',
+    file: 'audio/vi/silk/3.wav',
+    visualHint: 'Ngắm đèn trước, rồi ngắm giỏ.',
+  },
+  'silk.4': {
+    text: 'Đu qua sông bằng ba chiếc đèn!',
+    file: 'audio/vi/silk/4.wav',
+    visualHint: 'Các đèn sáng lần lượt theo tầm với.',
+  },
+  'silk.5': {
+    text: 'Cứu cả hai bạn gà con nhé!',
+    file: 'audio/vi/silk/5.wav',
+    visualHint: 'Kéo giỏ gần nhất trước khi đu tiếp.',
+  },
+  'silk.6': {
+    text: 'Cứu hai bạn chỉ với năm sợi tơ!',
+    file: 'audio/vi/silk/6.wav',
+    visualHint: 'Chọn đường đu sao cho còn đủ tơ kéo hai giỏ.',
+  },
+  'silk.success': {
+    text: 'Tuyệt lắm! Con làm được rồi!',
+    file: 'audio/vi/silk/success.wav',
+    visualHint: 'Tơ ăn mừng và nút chơi tiếp hiện ra.',
+  },
 }
