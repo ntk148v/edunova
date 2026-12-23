@@ -73,3 +73,17 @@ Lần đầu ở `/` có 34 ca đạt, 15 bỏ qua và một ca hết thời gia
 Đã kiểm tra bản đồ ngày và đêm trong Chrome ở 320×568, 360×800, 568×320, 844×390, 768×1024, 1024×768 và 1280×800. Đã kiểm tra hình mẫu cử chỉ, chế độ giảm chuyển động, thử thách cầu và trống. Hallmark không báo lỗi khi đọc bản dựng. Bước dựng ảnh của công cụ thiếu puppeteer-core, đã xem ảnh và kiểm tra vùng bấm bằng Playwright.
 
 Trên HTTPS riêng trong Tailscale, Chrome Linux với nguồn video giả đã mở hai thử thách mới, nghe lại lời mẫu trống, nạp MediaPipe khi được phép, xử lý hơn 15 khung hình và dừng luồng khi thoát. Không có yêu cầu ra ngoài nguồn trang. `?pilot` vẫn ẩn Hộp đồ chơi. Chưa xác minh trên thiết bị thật hoặc dịch vụ công khai.
+
+### Kiểm tra 24 màn
+
+Ngày 23/12/2026, kiểm tra bản sao sạch `c86fd60` và `d0c13e9`. Cả hai bản dựng ở mỗi đường dẫn giống nhau từng byte. Sáu tệp nhận diện khớp checksum. TypeScript ứng dụng và kiểm thử trình duyệt đạt. Vitest đạt 212/212.
+
+Lượt đầu có bốn ca Ngôi nhà thất bại ở mỗi cấu hình vì kiểm thử đòi lưu nhiều kết quả cùng hoạt động. Sau khi sửa kỳ vọng ở `74dd7b6`, đã chạy lại toàn bộ bốn ca đó ở cả ba cấu hình. Kết quả gộp như sau.
+
+| Cấu hình | Đạt ban đầu | Đạt khi chạy lại | Bỏ qua theo cấu hình |
+|---|---:|---:|---:|
+| Máy chủ phát triển | 103 | 4 | 15 |
+| Tĩnh tại `/` | 51 | 4 | 17 |
+| Tĩnh tại `/edunova/` | 51 | 4 | 17 |
+
+Chrome chơi liên tục từ màn 1 đến 6 trong cả bốn trò, nhận đúng bốn sao. Một phép thử tay mô phỏng giữ trên quả sai trong 1,6 giây ở màn 4 rồi chọc đúng và rung chuông vẫn cho kết quả tự làm. Đã kiểm tra bảng chọn ở 320 × 568, 568 × 320 và 1280 × 800, đóng bằng Escape và chọn màn bằng tay mô phỏng. Hallmark ghi nhận nút **Chơi ngay** cao 96 px, giữ nguyên kích thước lớn cho trẻ. Chưa thử bằng tay thật hoặc nghe trên loa thiết bị.
