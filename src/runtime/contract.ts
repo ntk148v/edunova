@@ -44,10 +44,12 @@ export interface PlayState {
   done: boolean
   /** Challenge level 1..6, also while done. Omitted in free play and in games without levels. */
   level?: number
+  /** The optional extra challenge is on. It has no level and no record. */
+  bonus?: boolean
   /** Full cue key for the heading and Nghe lại in the current state, e.g. 'music.echo.3'. Also set on done when it differs. */
   prompt?: string
   /** Route puzzle controls. A null budget means unlimited shots. */
-  route?: { remaining: number | null; canUndo: boolean; stuck: boolean }
+  route?: { remaining: number | null; canUndo: boolean; stuck: boolean; /** Friends rescued so far, in the extra challenge. */ saved?: number }
 }
 
 export interface Controls {
@@ -71,6 +73,8 @@ export interface Controls {
    * and act only from free play or a finished round.
    */
   next(level?: number): void
+  /** Start the game's extra challenge. Like `next`, it acts only from free play or a finished round. */
+  startBonus?(): void
 }
 
 /** SceneFactory tạo một Phaser.Scene mới từ cổng phiên. */

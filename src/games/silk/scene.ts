@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
 import { preloadArt, prepareArt } from '../art'
-import { clamp, FREE, levelAt, shoot, solve, start, won, type Level, type Point, type State, type Target } from './rules'
+import { clamp, FREE, levelAt, shoot, solve, start, TRIO, won, type Level, type Point, type State, type Target } from './rules'
 
 const W = 1200
 const H = 720
@@ -11,7 +11,42 @@ const gold = 0xffd76a
 const cream = 0xfffadd
 const shade = 0x5e3b25
 
-type Prop = { body: Phaser.GameObjects.Container; cord: Phaser.GameObjects.Graphics }
+type Prop = {
+  body: Phaser.GameObjects.Container
+  cord: Phaser.GameObjects.Graphics
+  /** The timber gate of a locked target, and the key mark on it. */
+  gate?: { timber: Phaser.GameObjects.Graphics; mark: Phaser.GameObjects.Graphics }
+}
+
+/** A large golden key on a cream disc, the same on the gate and on its basket. */
+function drawKey(g: Phaser.GameObjects.Graphics) {
+  g.fillStyle(shade).fillCircle(0, 0, 49)
+  g.fillStyle(cream).fillCircle(0, 0, 44)
+  g.lineStyle(20, shade).strokeCircle(-19, 0, 14)
+  g.fillStyle(shade).fillRect(-7, -10, 47, 20).fillRect(12, 0, 16, 28).fillRect(27, 0, 15, 22)
+  g.lineStyle(11, gold).strokeCircle(-19, 0, 14)
+  g.fillStyle(gold).fillRect(-7, -5, 43, 10).fillRect(16, 0, 8, 24).fillRect(31, 0, 7, 18)
+}
+
+/** Painted timber around a lantern. Closed leaves bar the way; open ones fold against the posts. */
+function drawGate(g: Phaser.GameObjects.Graphics, open: boolean) {
+  const plank = (x: number, y: number, w: number, h: number, paint = 0xb8703f) => {
+    g.fillStyle(shade).fillRoundedRect(x - 3, y - 3, w + 6, h + 6, 8)
+    g.fillStyle(paint).fillRoundedRect(x, y, w, h, 6)
+    g.fillStyle(0xe6b276).fillRoundedRect(x + 3, y + 3, Math.max(4, w * 0.25), Math.max(4, h * 0.25), 2)
+  }
+  g.clear()
+  if (open) {
+    for (const x of [-86, -72, 58, 72]) plank(x, -78, 12, 164)
+  } else {
+    for (const x of [-74, -44, -14, 16, 46]) plank(x, -78, 24, 164)
+    plank(-82, -56, 164, 18, 0x9c5a32)
+    plank(-82, 46, 164, 18, 0x9c5a32)
+  }
+  plank(-106, -90, 22, 186, 0x9c5a32)
+  plank(84, -90, 22, 186, 0x9c5a32)
+  plank(-114, -108, 228, 26)
+}
 
 const bend = (a: Point, c: Point, b: Point, t: number): Point => ({
   x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t ** 2 * b.x,
@@ -27,6 +62,10 @@ const dip = (from: Point, lantern: Point, to: Point): Point => ({
 class Silk extends Phaser.Scene implements Controls {
   private task: 'free' | 'rescue' = 'free'
   private level = 1
+  /** The extra "three friends" challenge, outside the levels. */
+  private get bonus() { return this.board === TRIO }
+  /** The last blocked shot hit a locked gate; its prompt stays until a shot lands or is undone. */
+  private locked = false
   private board: Level = FREE
   private state: State = start(FREE)
   private history: State[] = []
@@ -90,7 +129,11 @@ class Silk extends Phaser.Scene implements Controls {
     this.stop()
     this.layer.removeAll(true)
     this.props.clear()
-    for (const t of this.board.targets) this.props.set(t.id, t.kind === 'lantern' ? this.lantern(t) : this.nest(t))
+    // In the extra challenge the long basket cords pass behind the lanterns.
+    const targets = this.bonus
+      ? [...this.board.targets].sort((a, b) => Number(a.kind === 'lantern') - Number(b.kind === 'lantern'))
+      : this.board.targets
+    for (const t of targets) this.props.set(t.id, t.kind === 'lantern' ? this.lantern(t) : this.nest(t))
     this.settle()
   }
 
@@ -101,7 +144,11 @@ class Silk extends Phaser.Scene implements Controls {
     face.setScale(178 / face.width)
     const body = this.add.container(t.x, t.y, [cord, this.add.ellipse(10, 82, 100, 18, shade, 0.18), face])
     this.layer.add(body)
-    return { body, cord }
+    if (!t.key) return { body, cord }
+    const gate = { timber: this.add.graphics(), mark: this.add.graphics() }
+    drawKey(gate.mark)
+    body.add([gate.timber, gate.mark])
+    return { body, cord, gate }
   }
 
   private nest(t: Target): Prop {
@@ -112,6 +159,11 @@ class Silk extends Phaser.Scene implements Controls {
     const front = this.add.image(0, 32, 'toys', 'basket')
     front.setScale(140 / front.width)
     const body = this.add.container(t.x, t.y, [cord, this.add.ellipse(0, 82, 120, 20, shade, 0.2), chick, front])
+    if (this.board.targets.some(q => q.key === t.id)) {
+      const tag = this.add.graphics().setPosition(0, 46)
+      drawKey(tag)
+      body.add(tag)
+    }
     this.layer.add(body)
     return { body, cord }
   }
@@ -152,6 +204,11 @@ class Silk extends Phaser.Scene implements Controls {
       // A pull hides the basket's cords; undo and retry hang them again.
       prop.cord.setVisible(true)
       prop.body.setAlpha(used && this.task !== 'free' && !this.done ? 0.48 : 1)
+      if (prop.gate) {
+        const open = this.state.used.includes(t.key!)
+        drawGate(prop.gate.timber, open)
+        prop.gate.mark.setVisible(!open)
+      }
     }
     this.saved(pulling)
     this.drawGlows()
@@ -164,7 +221,8 @@ class Silk extends Phaser.Scene implements Controls {
     const baskets = this.board.targets.filter(t =>
       t.kind === 'basket' && t.id !== pulling && this.state.used.includes(t.id))
     baskets.forEach((_, i) => {
-      const chick = this.add.image(72 + i * 75, 699, 'playthings', 'chick').setOrigin(0.5, 1)
+      // The extra challenge has its low perches on the left, so its friends wait on the right.
+      const chick = this.add.image((this.bonus ? 994 : 72) + i * 75, 699, 'playthings', 'chick').setOrigin(0.5, 1)
       chick.setScale(64 / chick.width)
       this.rescued.add(chick)
     })
@@ -182,7 +240,8 @@ class Silk extends Phaser.Scene implements Controls {
         if (this.state.used.includes(t.id)) halo(t, 100)
       } else if ('state' in shoot(this.board, this.state, t.id)) halo(t, 84)
     }
-    if (this.task === 'free' || this.done || !this.hinted) return
+    // The extra challenge never gives the answer away.
+    if (this.task === 'free' || this.bonus || this.done || !this.hinted) return
     const step = solve(this.board, this.state)?.[0]
     const next = this.board.targets.find(t => t.id === step)
     if (next) g.lineStyle(10, gold).strokeCircle(next.x, next.y, 102)
@@ -217,7 +276,7 @@ class Silk extends Phaser.Scene implements Controls {
     if (shot?.kind === 'swing') {
       const to = this.board.perches[shot.state.at]!
       this.dots(g, from, dip(from, t, to), to)
-    } else this.dots(g, hand, middle, t, shot?.kind === 'far' ? 0.5 : 1)
+    } else this.dots(g, hand, middle, t, shot?.kind === 'far' || shot?.kind === 'locked' ? 0.5 : 1)
   }
 
   private thread(a: Point, b: Point, sag = 30) {
@@ -253,20 +312,35 @@ class Silk extends Phaser.Scene implements Controls {
   private publish() {
     const free = this.task === 'free'
     const stuck = !free && !this.done && !solve(this.board, this.state)
-    let text = free ? 'Chơi tự do. Chọn một đèn lồng' : this.done ? 'Giỏi quá, làm được rồi' : [
-      'Thử thách ' + this.level,
-      this.state.silk === null ? '' : `Còn ${this.state.silk} sợi tơ`,
+    const saved = this.board.targets.filter(t => t.kind === 'basket' && this.state.used.includes(t.id)).length
+    const silk = this.state.silk === null ? '' : `Còn ${this.state.silk} sợi tơ`
+    const count = this.bonus ? `Đã cứu ${saved}/3` : ''
+    let text = free ? 'Chơi tự do. Chọn một đèn lồng' : (this.done ? [
+      'Giỏi quá, làm được rồi', count, this.bonus ? silk : '',
+    ] : [
+      this.bonus ? 'Cứu ba bạn' : 'Thử thách ' + this.level,
+      count,
+      silk,
       stuck ? 'Hết đường rồi. Chọn nút hoàn tác hoặc làm lại' : this.note,
-    ].filter(Boolean).join('. ')
+    ]).filter(Boolean).join('. ')
     text += `. Đã bắn ${this.shots} lần`
     if (this.aim !== null) text += '. Đã ngắm'
     else if (this.lostAim) text += '. Xòe tay ngắm lại'
     this.port.onState?.({
       task: this.task, skill: 'planning', status: text,
       hinted: this.hinted, interrupted: this.interrupted, done: this.done,
-      ...!free && !this.done && { route: { remaining: this.state.silk, canUndo: this.history.length > 0, stuck } },
-      ...!free && { level: this.level, prompt: this.done ? 'silk.success' : `silk.${this.level}` },
+      ...!free && !this.done && {
+        route: { remaining: this.state.silk, canUndo: this.history.length > 0, stuck, ...this.bonus && { saved } },
+      },
+      ...!free && {
+        ...(this.bonus ? { bonus: true } : { level: this.level }),
+        prompt: this.done ? 'silk.success' : this.locked ? 'silk.locked' : this.cueId(),
+      },
     })
+  }
+
+  private cueId() {
+    return this.bonus ? 'silk.trio' : `silk.${this.level}`
   }
 
   hitTest(x: number, y: number) {
@@ -318,6 +392,7 @@ class Silk extends Phaser.Scene implements Controls {
     if (id === 'undo' || id === 'retry') {
       this.state = id === 'undo' ? this.history.pop()! : start(this.board)
       if (id === 'retry') this.history = []
+      this.locked = false
       return this.settle()
     }
     this.settle()
@@ -338,19 +413,27 @@ class Silk extends Phaser.Scene implements Controls {
     if (shot.kind === 'closed') return
     this.shots++
     this.port.effect?.('pop')
-    if (shot.kind === 'far') {
-      this.hinted = true
-      this.note = 'Tơ chưa tới. Hãy nhìn vòng vàng'
-      this.drawGlows()
+    if (shot.kind === 'far' || shot.kind === 'locked') {
+      if (shot.kind === 'far') {
+        this.locked = false
+        this.hinted = !this.bonus
+        this.note = 'Tơ chưa tới. Hãy nhìn vòng vàng'
+        this.drawGlows()
+      } else {
+        this.locked = true
+        this.note = 'Cần chìa khóa để mở cổng!'
+        this.port.cue?.('silk.locked')
+      }
       const hand = paw(this.hero)
       return this.animate(bend(hand, hand, t, 0.6))
     }
+    this.locked = false
     const before = this.state
     const from = this.board.perches[before.at]!
     this.history.push(before)
     this.state = shot.state
     this.done = won(this.board, this.state)
-    if (!this.done && !solve(this.board, this.state)) this.hinted = true
+    if (!this.bonus && !this.done && !solve(this.board, this.state)) this.hinted = true
     this.settle(shot.kind === 'pull' && !this.still ? id : undefined)
     if (shot.kind === 'swing') {
       const to = this.board.perches[this.state.at]!
@@ -394,9 +477,19 @@ class Silk extends Phaser.Scene implements Controls {
   /** A fresh challenge at the level the child picked (1..6). Only from free play or a finished round. */
   next(level = 1) {
     if (this.task === 'rescue' && !this.done) return
-    this.task = 'rescue'
     this.level = clamp(level)
-    this.board = levelAt(this.level)
+    this.begin(levelAt(this.level))
+  }
+
+  startBonus() {
+    if (this.task === 'rescue' && !this.done) return
+    this.begin(TRIO)
+  }
+
+  private begin(board: Level) {
+    this.task = 'rescue'
+    this.board = board
+    this.locked = false
     this.state = start(this.board)
     this.history = []
     this.shots = 0
@@ -408,7 +501,7 @@ class Silk extends Phaser.Scene implements Controls {
       star.destroy()
     }
     this.layout()
-    this.port.cue?.(`silk.${this.level}`)
+    this.port.cue?.(this.cueId())
     this.publish()
   }
 }

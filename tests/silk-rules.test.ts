@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, FREE, levelAt, LEVELS, shoot, solve, start, won, type Level, type State } from '../src/games/silk/rules'
+import { clamp, FREE, TRIO, levelAt, LEVELS, shoot, solve, start, won, type Level, type State } from '../src/games/silk/rules'
 
 function play(level: Level, ids: string[]) {
   let state: State = start(level)
@@ -52,5 +52,39 @@ describe('silk rules', () => {
 
   it('keeps the level within 1..6', () => {
     expect([clamp(0), clamp(9), clamp(NaN)]).toEqual([1, 6, 1])
+  })
+})
+
+describe('Cứu ba bạn', () => {
+  it('has just two winning paths and both cost all six threads', () => {
+    function paths(state: State): string[] {
+      if (won(TRIO, state)) return [state.used.join(' ')]
+      return TRIO.targets.flatMap(({ id }) => {
+        const step = shoot(TRIO, state, id)
+        return 'state' in step ? paths(step.state) : []
+      })
+    }
+    expect(paths(start(TRIO)).sort()).toEqual(['a k1 c k3 b k2', 'b k2 a k1 c k3'])
+    expect(solve(TRIO, { ...start(TRIO), silk: 5 })).toBeNull()
+    expect(LEVELS).toBe(6)
+  })
+
+  it('opens C only with basket one and re-locks it when the pull is undone', () => {
+    const a = play(TRIO, ['a'])
+    expect(shoot(TRIO, a, 'c')).toEqual({ kind: 'locked' })
+    expect(shoot(TRIO, a, 'k3')).toEqual({ kind: 'far' })
+    expect(shoot(TRIO, a, 'a')).toEqual({ kind: 'closed' })
+    const withKey = play(TRIO, ['a', 'k1'])
+    expect(shoot(TRIO, withKey, 'c').kind).toBe('swing')
+    expect(shoot(TRIO, a, 'c').kind).toBe('locked')
+    expect(a.silk).toBe(5)
+    expect(withKey.silk).toBe(4)
+  })
+
+  it('detects a dead end even when a basket can still be pulled', () => {
+    const stuck = play(TRIO, ['a', 'b'])
+    expect(solve(TRIO, stuck)).toBeNull()
+    expect(shoot(TRIO, stuck, 'k2').kind).toBe('pull')
+    expect(solve(TRIO, play(TRIO, ['a']))).toHaveLength(5)
   })
 })

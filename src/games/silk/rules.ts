@@ -6,6 +6,8 @@ export interface Target extends Point {
   kind: 'lantern' | 'basket'
   /** The perch where a swing on this lantern lands. */
   to?: string
+  /** The basket that must be pulled in before the silk can take this target. */
+  key?: string
 }
 
 export interface Perch extends Point {
@@ -90,6 +92,22 @@ const levels: Level[] = [
 ]
 export const LEVELS = levels.length
 
+/**
+ * Optional extra, outside the six levels: three chicks, six threads, two good routes.
+ * The golden key in basket k1 opens the gate over lantern c.
+ */
+export const TRIO: Level = {
+  silk: 6, goal: { kind: 'rescue' },
+  perches: {
+    start: perch(130, 630, 'a', 'b'), p1: perch(320, 635, 'k1', 'b', 'c'),
+    p2: perch(700, 640, 'k2', 'a'), p3: perch(890, 640, 'k3', 'b'),
+  },
+  targets: [
+    lamp('a', 325, 210, 'p1'), lamp('b', 600, 165, 'p2'), { ...lamp('c', 890, 200, 'p3'), key: 'k1' },
+    basket('k1', 130, 345), basket('k2', 510, 390), basket('k3', 1070, 380),
+  ],
+}
+
 /** A requested level, kept within 1..6. */
 export function clamp(n: number) {
   return Math.min(LEVELS, Math.max(1, Math.trunc(n) || 1))
@@ -109,6 +127,8 @@ export function won(level: Level, s: State) {
 export type Shot =
   /** Nothing happens: the target is spent, the silk is gone or the round is over. */
   | { kind: 'closed' }
+  /** Its key is still in a basket. It costs no silk. */
+  | { kind: 'locked' }
   /** Too far from this perch. It costs no silk. */
   | { kind: 'far' }
   | { kind: 'light' | 'swing' | 'pull'; state: State }
@@ -116,6 +136,7 @@ export type Shot =
 export function shoot(level: Level, s: State, id: string): Shot {
   const target = level.targets.find(t => t.id === id)
   if (!target || s.used.includes(id) || s.silk === 0 || won(level, s)) return { kind: 'closed' }
+  if (target.key && !s.used.includes(target.key)) return { kind: 'locked' }
   if (!level.perches[s.at]!.reach.includes(id)) return { kind: 'far' }
   const state = { at: target.to ?? s.at, used: [...s.used, id], silk: s.silk === null ? null : s.silk - 1 }
   return { kind: target.kind === 'basket' ? 'pull' : target.to ? 'swing' : 'light', state }
