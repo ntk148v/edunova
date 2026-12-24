@@ -1,10 +1,18 @@
 # Kiểm tra bản web EduNova
 
-Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ bốn trò. Mở `?ban-to` để vào thẳng Biệt đội Tơ hoặc `?tham-tu` để vào Thám tử Nova. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
+Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ bảy trò trên cùng một màn hình. Mở `?ban-to` để vào thẳng Biệt đội Tơ hoặc `?tham-tu` để vào Thám tử Nova. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
 
 ## Kiểm tra trước khi triển khai
 
-Máy kiểm tra dùng Node 24. Khi đang phục vụ một bản từ `dist/`, hãy chạy các lệnh này trong thư mục tạm chứa bản sao sạch từ `git archive HEAD`. Các kiểm thử chỉ dùng video mô phỏng. Không bật thu hình, chụp tự động hoặc trace trong buổi thử với người thật.
+Máy kiểm tra dùng Node 24. Từ gốc repo, tạo bản sao tạm để giữ nguyên máy chủ và `dist/` đang phục vụ. Lệnh dưới lấy cả sửa đổi chưa commit và tệp mới trong các thư mục nguồn. Kiểm tra `git status -sb` để bổ sung đầu vào mới nếu cần. `git archive HEAD` chỉ phù hợp khi muốn thử riêng nội dung đã commit.
+
+```sh
+scratch=$(mktemp -d) &&
+  cp -R src public tests e2e scripts index.html package.json package-lock.json tsconfig.json vite.config.ts playwright.config.ts "$scratch/" &&
+  cd "$scratch"
+```
+
+Chạy các lệnh dưới đây trong bản sao vừa tạo. Các kiểm thử chỉ dùng video mô phỏng. Không bật thu hình, chụp tự động hoặc trace trong buổi thử với người thật.
 
 ```sh
 set -e
