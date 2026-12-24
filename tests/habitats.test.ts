@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { habitats, meetCue, whereCue } from '../src/content/habitats'
@@ -18,8 +18,24 @@ describe('habitats', () => {
         expect(existsSync(resolve('public', cues[id]!.file)), id).toBe(true)
       }
     }
-    expect(cues['tiny.chicken_meet']!.text).toBe('Con gà. Ò ó o!')
+    expect(cues['tiny.chicken_meet']!.text).toBe('Con gà, ò ó o!')
     expect(cues['tiny.pig_where']!.text).toBe('Con lợn đâu?')
+  })
+  it('reads each short toddler line in one breath, with no long silence inside', () => {
+    const short = habitats.flatMap(h => h.animals).flatMap(a => [meetCue(a), whereCue(a)]).concat('tiny.peek', 'tiny.found')
+    for (const id of short) {
+      const wav = readFileSync(resolve('public', cues[id]!.file))
+      // Mono 16-bit PCM at 22050 Hz: mark 10 ms windows with speech, then find the longest gap between them.
+      const step = 220
+      const speech: number[] = []
+      for (let offset = 44, frame = 0; offset + step * 2 <= wav.length; offset += step * 2, frame++) {
+        let energy = 0
+        for (let i = 0; i < step; i++) energy += wav.readInt16LE(offset + 2 * i) ** 2
+        if (Math.sqrt(energy / step) >= 500) speech.push(frame)
+      }
+      const gap = Math.max(0, ...speech.slice(1).map((frame, i) => frame - speech[i]!))
+      expect(gap * 10, id).toBeLessThan(250)
+    }
   })
   it('ships real art for every released habitat', () => {
     for (const h of habitats) {

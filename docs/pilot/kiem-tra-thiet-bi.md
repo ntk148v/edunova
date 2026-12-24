@@ -263,13 +263,13 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [garden.6](../../public/audio/vi/garden/6.wav) | Giúp cả vườn nở hoa nhé! |
 | ☐ | [garden.over](../../public/audio/vi/garden/over.wav) | Thừa nước rồi. Bấm lùi nhé! |
 | ☐ | [garden.success](../../public/audio/vi/garden/success.wav) | Cả vườn nở hoa rồi! |
-| ☐ | [tiny.chicken_meet](../../public/audio/vi/tiny/chicken_meet.wav) | Con gà. Ò ó o! |
+| ☐ | [tiny.chicken_meet](../../public/audio/vi/tiny/chicken_meet.wav) | Con gà, ò ó o! |
 | ☐ | [tiny.chicken_where](../../public/audio/vi/tiny/chicken_where.wav) | Con gà đâu? |
-| ☐ | [tiny.duck_meet](../../public/audio/vi/tiny/duck_meet.wav) | Con vịt. Cạp cạp! |
+| ☐ | [tiny.duck_meet](../../public/audio/vi/tiny/duck_meet.wav) | Con vịt, cạp cạp! |
 | ☐ | [tiny.duck_where](../../public/audio/vi/tiny/duck_where.wav) | Con vịt đâu? |
-| ☐ | [tiny.cow_meet](../../public/audio/vi/tiny/cow_meet.wav) | Con bò. Ò ò! |
+| ☐ | [tiny.cow_meet](../../public/audio/vi/tiny/cow_meet.wav) | Con bò, ò ò! |
 | ☐ | [tiny.cow_where](../../public/audio/vi/tiny/cow_where.wav) | Con bò đâu? |
-| ☐ | [tiny.pig_meet](../../public/audio/vi/tiny/pig_meet.wav) | Con lợn. Ụt ịt! |
+| ☐ | [tiny.pig_meet](../../public/audio/vi/tiny/pig_meet.wav) | Con lợn, ụt ịt! |
 | ☐ | [tiny.pig_where](../../public/audio/vi/tiny/pig_where.wav) | Con lợn đâu? |
 | ☐ | [tiny.peek](../../public/audio/vi/tiny/peek.wav) | Ú òa! |
 | ☐ | [tiny.found](../../public/audio/vi/tiny/found.wav) | Đây rồi! |

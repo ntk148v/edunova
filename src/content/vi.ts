@@ -688,7 +688,7 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
   },
   'tiny.chicken_meet': {
-    text: 'Con gà. Ò ó o!',
+    text: 'Con gà, ò ó o!',
     file: 'audio/vi/tiny/chicken_meet.wav',
     visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
   },
@@ -698,7 +698,7 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
   'tiny.duck_meet': {
-    text: 'Con vịt. Cạp cạp!',
+    text: 'Con vịt, cạp cạp!',
     file: 'audio/vi/tiny/duck_meet.wav',
     visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
   },
@@ -708,7 +708,7 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
   'tiny.cow_meet': {
-    text: 'Con bò. Ò ò!',
+    text: 'Con bò, ò ò!',
     file: 'audio/vi/tiny/cow_meet.wav',
     visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
   },
@@ -718,7 +718,7 @@ export const cues: Record<string, CueSource> = {
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
   'tiny.pig_meet': {
-    text: 'Con lợn. Ụt ịt!',
+    text: 'Con lợn, ụt ịt!',
     file: 'audio/vi/tiny/pig_meet.wav',
     visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
   },
