@@ -167,3 +167,9 @@ Ngày 24/12/2026, bản `4429b14` qua TypeScript cho ứng dụng và kiểm th�
 - Đối chiếu [chi tiết ở tỉ lệ 100%](concepts/edunova-density.jpg) của màn chào và cả bảy trò. Đã xem ảnh trình duyệt ở 1440 × 960 (2×), 820 × 1180 (2×), 390 × 844 (3×) và 1200 × 900 (1×). Ở 1440 × 960 (2×), canvas ngang tăng từ 1200 × 720 lên 2400 × 1440.
 - `e2e/density.spec.ts` kiểm tra bảy trò và đối chiếu Bữa tiệc thỏ con. Đã thử đổi kích thước và xoay khi đang chơi màn 1 đường ray, giữ được tiến trình và hoàn thành bằng chuột hoặc cảm ứng mô phỏng.
 - Trên Tailscale, Chrome mở và thoát cả bảy trò ở `/tap-to/` (820 × 1180, cảm ứng mô phỏng) và `/` (1440 × 960, chuột), xác nhận chiều rộng canvas 1580 và 2400 px tương ứng. Quay lại nhóm 3–5 thấy đủ năm trò. Các lượt chơi tự do này không phát sinh lỗi, yêu cầu ra ngoài hoặc dữ liệu trong localStorage và sessionStorage. Cần thử tốc độ tải lần đầu, độ mượt và cử chỉ camera trên thiết bị thật.
+
+## Lời đọc tên tranh
+
+Ngày 24/12/2026, bản `9488616` qua TypeScript, 375 kiểm thử đơn vị và hai bản dựng. Mười ca mới trong `tests/content.test.ts` đo các đoạn có tiếng trong WAV, khoảng ngắt và đệm cuối. Playwright qua sáu màn Đảo chữ bí mật bằng chuột và cảm ứng mô phỏng. Cập nhật trang nghe ngoại tuyến và phiếu bảy trang, giải mã đủ 137 tệp WAV.
+
+Trên Tailscale, Chrome đã nhận sự kiện kết thúc cho cả mười lời đọc ở Chơi tự do, Nghe lại từ “nhà” và nghe từ “lá” khi chọn chữ trong màn 1. Thử ở `/tap-to/` với cảm ứng mô phỏng 390 × 844 và `/` với chuột 1200 × 900. Kiểm tra tự động xác nhận tệp được phát đến cuối. Phát âm và âm lượng vẫn cần người nghe trên loa thật.
