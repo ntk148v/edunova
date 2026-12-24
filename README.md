@@ -1,10 +1,22 @@
 # EduNova
 
-EduNova có năm trò cho trẻ 3–5 tuổi và ba trò cho trẻ 6–8 tuổi. Chọn nhóm trên trang đầu rồi bấm **Chơi ngay**. Nếu bỏ qua, bé vào nhóm 3–5 tuổi. Nhấn **Quay lại** trên bản đồ để đổi nhóm. Lựa chọn chỉ có hiệu lực trong tab hiện tại cho đến khi tải lại trang. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
+EduNova có năm trò cho trẻ 3–5 tuổi và bốn trò cho trẻ 6–8 tuổi. Chọn nhóm trên trang đầu rồi bấm **Chơi ngay**. Nếu bỏ qua, bé vào nhóm 3–5 tuổi. Nhấn **Quay lại** trên bản đồ để đổi nhóm. Lựa chọn chỉ có hiệu lực trong tab hiện tại cho đến khi tải lại trang. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
 
-## Ba trò cho nhóm 6–8 tuổi
+## Bốn trò cho nhóm 6–8 tuổi
 
-[Xem bản đồ và hai trò mới trên ba cỡ màn hình](docs/concepts/edunova-adventures.jpg)
+### Thám tử Nova
+
+Chọn **6–8 tuổi**, **Chơi ngay**, rồi **Thám tử Nova** hoặc mở `?tham-tu`. Ở Chơi tự do, chọn Bông hay vịt con rồi thử hỏi cùng một câu về cả hai.
+
+- Trong sáu màn thử thách, Nova chọn một bạn bí mật. Chọn thẻ có dấu hỏi bằng chuột, chạm hoặc giữ tay. Nova trả lời bằng lời và hình. Nét gạch chéo có nghĩa là “không”.
+- Úp từng hình không khớp. Nếu Nova bảo “Không có chuông”, hãy úp các bạn có chuông. Khi chỉ còn một hình, chọn bạn ấy để xác nhận.
+- Chọn lại một thẻ đã hỏi để nghe câu trả lời miễn phí. Dùng **Lùi** để lấy lại một lượt và những hình đã úp sau câu hỏi đó. Nova vẫn giữ nguyên bạn bí mật.
+
+[Xem bản đồ và các bước suy luận trên ba cỡ màn hình](docs/concepts/edunova-detective.jpg)
+
+### Cân bằng cà rốt và Ếch con tìm đường
+
+[Xem hai trò trên ba cỡ màn hình](docs/concepts/edunova-adventures.jpg)
 
 - **Cân bằng cà rốt**. Số trên giỏ cho biết số cà rốt, mũi tên chỉ đĩa cân. Chọn lại giỏ để bỏ xuống. Khi hết chỗ, giỏ mới thay giỏ đã chọn đầu tiên trên đĩa đó. Rung chuông để kiểm tra. Màn cuối cần hai cặp khác nhau có cùng tổng.
 - **Ếch con tìm đường**. Khi chơi tự do, mỗi mũi tên cho ếch nhảy một bước. Trong thử thách, xếp tối đa tám lệnh rồi bấm **Đi**. Tránh chỗ trống, gom các đom đóm và về hoa sen. Dùng **Bớt 1** để sửa lệnh cuối. Màn 6 có sẵn một đường đi sai để bé chạy thử và sửa.

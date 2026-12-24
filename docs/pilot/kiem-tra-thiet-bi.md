@@ -79,6 +79,13 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Chọn Lá chìm. Đi sang phải rồi quay trái. Kiểm tra lá nổi lại, hai lệnh vẫn còn và bước rơi có viền đỏ. Tắt camera giữa lần chạy tiếp theo, sửa lệnh rồi thử lại.
 - [ ] Nghe lại cả hai lời mới. Thử Chơi lại, quay về màn chính và kiểm tra sao, kết quả cũ.
 
+## Thám tử Nova
+
+- [ ] Mở Chơi tự do. Hỏi về chuông khi chọn Bông rồi hỏi lại khi chọn vịt con. Nghe cả câu hỏi và câu trả lời.
+- [ ] Chọn màn 6. Khi tắt tiếng, thử phân biệt cầu với thảm, lá với hoa, chuông với cà rốt trên cả hai chú vịt. Thử xoay điện thoại.
+- [ ] Hỏi về chuông ở màn 2 rồi lùi. Giữ tay trên một thẻ chỉ chọn một lần. Thử úp nhầm, nghe lại, lùi sau khi đã úp nhiều hình và hỏi lại cùng câu.
+- [ ] Mất tay giữa lượt rồi hoàn thành. Kiểm tra không thêm sao. Chơi lại một lượt trọn vẹn, kiểm tra bạn bí mật thay đổi và camera tắt khi thoát.
+
 ## Lời hướng dẫn
 
 Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng.
@@ -93,7 +100,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 59 câu cho bản đồ và bảy trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 83 câu cho bản đồ và tám trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -175,5 +182,29 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [frog.6](../../public/audio/vi/frog/6.wav) | Sửa đường đi để gom hai đom đóm rồi về hoa sen! |
 | ☐ | [frog.sink](../../public/audio/vi/frog/sink.wav) | Gom hai đom đóm rồi về sen. Rời lá là lá chìm! |
 | ☐ | [frog.success](../../public/audio/vi/frog/success.wav) | Giỏi quá! Ếch con về nhà rồi! |
+| ☐ | [detective.free](../../public/audio/vi/detective/free.wav) | Chọn một bạn rồi hỏi Nova nhé! |
+| ☐ | [detective.ask](../../public/audio/vi/detective/ask.wav) | Hỏi Nova để tìm bạn bí mật! |
+| ☐ | [detective.more](../../public/audio/vi/detective/more.wav) | Hỏi thêm một câu nhé! |
+| ☐ | [detective.pick](../../public/audio/vi/detective/pick.wav) | Chọn bạn còn lại nhé! |
+| ☐ | [detective.wrong](../../public/audio/vi/detective/wrong.wav) | Bạn này khớp rồi. Giữ lại nhé! |
+| ☐ | [detective.stuck](../../public/audio/vi/detective/stuck.wav) | Hết lượt hỏi. Lùi một câu nhé! |
+| ☐ | [detective.same](../../public/audio/vi/detective/same.wav) | Chưa loại được bạn nào! |
+| ☐ | [detective.hint](../../public/audio/vi/detective/hint.wav) | So sánh các bạn còn lại nhé! |
+| ☐ | [detective.success](../../public/audio/vi/detective/success.wav) | Con tìm đúng bạn bí mật rồi! |
+| ☐ | [detective.bridge](../../public/audio/vi/detective/bridge.wav) | Bạn ấy đứng trên cầu không? |
+| ☐ | [detective.bridgeYes](../../public/audio/vi/detective/bridgeYes.wav) | Có, bạn đứng trên cầu! |
+| ☐ | [detective.bridgeNo](../../public/audio/vi/detective/bridgeNo.wav) | Không, bạn đứng trên thảm! |
+| ☐ | [detective.bell](../../public/audio/vi/detective/bell.wav) | Bạn ấy có chuông không? |
+| ☐ | [detective.bellYes](../../public/audio/vi/detective/bellYes.wav) | Có chuông! |
+| ☐ | [detective.bellNo](../../public/audio/vi/detective/bellNo.wav) | Không có chuông! |
+| ☐ | [detective.leaf](../../public/audio/vi/detective/leaf.wav) | Bạn ấy đội lá không? |
+| ☐ | [detective.leafYes](../../public/audio/vi/detective/leafYes.wav) | Có, bạn đội lá! |
+| ☐ | [detective.leafNo](../../public/audio/vi/detective/leafNo.wav) | Không, bạn đội hoa! |
+| ☐ | [detective.frog](../../public/audio/vi/detective/frog.wav) | Bạn ấy là ếch phải không? |
+| ☐ | [detective.frogYes](../../public/audio/vi/detective/frogYes.wav) | Đúng là ếch! |
+| ☐ | [detective.frogNo](../../public/audio/vi/detective/frogNo.wav) | Không phải ếch! |
+| ☐ | [detective.hide](../../public/audio/vi/detective/hide.wav) | Úp những hình không khớp nhé! |
+| ☐ | [detective.back](../../public/audio/vi/detective/back.wav) | Chưa loại được ai. Lùi một câu nhé! |
+| ☐ | [detective.earlier](../../public/audio/vi/detective/earlier.wav) | Thử lùi thêm để so sánh các bạn nhé! |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

@@ -47,7 +47,7 @@ Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp 
 
 ## Giọng hướng dẫn thử nghiệm
 
-74 câu tiếng Việt (15 câu dùng chung và trong Bữa tiệc thỏ con, 30 câu cho bản đồ và bốn trò cũ, 11 câu của Biệt đội Tơ và 9 câu cho mỗi trò Cân bằng cà rốt, Ếch con tìm đường) được tổng hợp ngoại tuyến bằng Piper 1.9.2, giọng [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), tham số length_scale 1.23. Tên Nova được đọc là “Nô Va”. Kịch bản nằm ở `src/content/vi.ts`. Ứng dụng chỉ tải WAV mono 22.050 Hz theo từng câu. Hai tệp picnic/success và picnic/retry có thêm tiếng chuông tổng hợp từ ba âm sin giảm dần.
+98 câu tiếng Việt (15 câu dùng chung và trong Bữa tiệc thỏ con, 30 câu cho bản đồ và bốn trò cũ, 11 câu của Biệt đội Tơ, 9 câu cho mỗi trò Cân bằng cà rốt, Ếch con tìm đường và 24 câu của Thám tử Nova) được tổng hợp ngoại tuyến bằng Piper 1.9.2, giọng [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium), tham số length_scale 1.23. Tên Nova được đọc là “Nô Va”. Kịch bản nằm ở `src/content/vi.ts`. Ứng dụng chỉ tải WAV mono 22.050 Hz theo từng câu. Hai tệp picnic/success và picnic/retry có thêm tiếng chuông tổng hợp từ ba âm sin giảm dần.
 
 [Thẻ model](https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD) ghi bộ dữ liệu [VAIS-1000 Vietnamese Speech Synthesis Corpus](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đây là giọng thử nghiệm. Trước phát hành cần rà soát quyền sử dụng, lời đọc, dấu tiếng Việt, nhịp, độ lớn và khả năng nghe trên thiết bị thật. Có thể thay từng tệp bằng bản thu đã duyệt mà không đổi luật chơi.
 
@@ -70,3 +70,7 @@ Nhiệm vụ phụ dùng lại tranh của Biệt đội Tơ. Phaser vẽ cổng
 ### Ghép ba cặp và Lá chìm
 
 Hai nhiệm vụ dùng lại tranh cân và ao sen. `scale.pairs` và `frog.sink` được tổng hợp ngày 24/12/2026 bằng cùng giọng Piper và tốc độ như 72 câu trước. Đã kiểm tra giải mã cả 74 WAV trên trình duyệt, còn chờ nghe duyệt trên loa thật.
+
+## Thám tử Nova
+
+Dùng lại tranh thung lũng, hai bộ hình `toys` và `playthings` cùng hoa sen của trò Ếch. Phaser vẽ cầu, lá, mặt sau thẻ và các ký hiệu trả lời. Hai chú vịt dùng chung tranh với kích thước và đồ cầm khác nhau. Có 24 câu Piper trong `public/audio/vi/detective/`, cùng giọng và tốc độ như 74 câu trước.

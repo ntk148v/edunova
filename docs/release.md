@@ -1,6 +1,6 @@
 # Kiểm tra bản web EduNova
 
-Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ ba trò hoặc dùng `?ban-to` để vào thẳng Biệt đội Tơ. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
+Trang đầu mặc định chọn 3–5 tuổi. **Chơi ngay** mở **Hộp đồ chơi** với năm trò. Chọn 6–8 tuổi để mở bản đồ bốn trò. Mở `?ban-to` để vào thẳng Biệt đội Tơ hoặc `?tham-tu` để vào Thám tử Nova. Nút **Thoát** trong mỗi trò quay về bản đồ. Đường dẫn cũ `?toybox` vẫn dùng được. Thêm `?pilot` cho buổi quan sát một trò hoặc `?kiem-tra-camera` để người lớn đo thời gian xử lý. Hai bản dùng chung tiến trình trên cùng trình duyệt và cùng origin. Dùng hồ sơ trình duyệt riêng cho buổi quan sát nếu đã chơi thử trước đó.
 
 ## Kiểm tra trước khi triển khai
 
@@ -137,3 +137,11 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 - Lần đầu, hai ca cảm ứng quay về đầu lượt ngay sau khi thắng. Ở 480 × 320, sự kiện nhấp do trình duyệt tạo sau khi nhấc ngón tay đã kích hoạt nút Chơi lại vừa xuất hiện. Đã chặn nhấp phát sinh trên canvas riêng của Tơ. Chạy lại ba bộ `silk`, `trio`, `adventures` trên dev đạt 25, bỏ qua 9 theo cấu hình. Trên bản tĩnh `/`, thêm `preview` và `release` đạt 22, bỏ qua 16. Không thay thời gian chờ.
 - [Ảnh ba trò](concepts/edunova-reach.jpg) ở 1200 × 900, 820 × 1180, 390 × 844 và 568 × 320. Kiểm tra thêm bảng chọn và ngõ cụt của màn 6 và Cứu ba bạn ở 30 kích thước, bật và tắt chế độ gia đình. Hallmark kiểm tra CSS và 10 ảnh trang đầu cùng `?ban-to`, không có lỗi hay cảnh báo, giữ hai ngoại lệ 39b cho nút lớn.
 - [Phiếu kiểm tra](pilot/kiem-tra-thiet-bi.md) đã đổi hướng dẫn qua đèn phải, thêm thử chạm giỏ cuối, đom đóm và phép tính. PDF riêng năm trang, trang nghe giải mã đủ 74 bản ghi. Cần kiểm tra tay thật, chạm trên thiết bị thật và loa trước khi kết luận về trải nghiệm của trẻ.
+
+## Thám tử Nova ngày 24/12/2026
+
+- Mã `88b06d9` có chín trò và 54 màn chính. Đã kiểm tra 6/6 tệp mô hình và WASM, TypeScript cho ứng dụng và e2e, 317/317 kiểm thử đơn vị. Kiểm tra các câu mở đầu, 24 trường hợp bạn bí mật, ngân sách câu hỏi, lùi sau khi mới úp một phần, chọn lại, hoán đổi vị trí và đổi bạn khi chơi lại.
+- Lần thử đầu, kịch bản Playwright hỏi Cầu trước ở màn 4. Với Bông hoặc Gà, sau khi hỏi tiếp Chuông vẫn còn hai hình và hết lượt đúng như thiết kế. Đã dùng Chuông rồi Lá cho đường thắng. Bài kiểm tra riêng ở màn 2 thử câu không loại được ai, lùi, úp sai, xem lại và xoay máy sau khi thoát. Bổ sung thử giữ tay, mất tay, chọn bằng camera mô phỏng và bản đồ điện thoại ngang.
+- Bốn bộ dev `detective`, `silk`, `trio` và `adventures` đạt 33 ca, bỏ qua 11 theo cấu hình. Trước lần tinh chỉnh cuối, sáu bộ tĩnh gồm bốn bộ trên cùng `preview` và `release` đạt 26 ca, bỏ qua 18. Sau khi sửa cầu và điều kiện giữ tay, chạy lại `detective` trên dev đạt 8 ca, bỏ qua 2. Bản tĩnh cuối chạy `detective`, `preview`, `release` đạt 10 ca, bỏ qua 4. Các ca camera giả lập mốc tay chỉ chạy trên dev Chromium. Đây là kiểm thử theo phạm vi thay đổi.
+- [Ảnh đối chiếu](concepts/edunova-detective.jpg) và kiểm tra thêm ở 320 × 568, 480 × 320. Bố cục bản đồ và nút Thử thách đã được kiểm tra ở 30 kích thước với cả hai chế độ gia đình. Hallmark kiểm tra CSS và 10 ảnh trang đầu cùng `?tham-tu`. Không có lỗi hay cảnh báo, giữ hai ngoại lệ 39b cho nút lớn. Trang nghe giải mã 98 WAV. Phiếu thiết bị riêng có sáu trang.
+- Dựng trong thư mục riêng cho `/` và `/tap-to/`, Vite còn cảnh báo gói Phaser lớn. Không dựng đè `dist/` của máy chủ 5173. Cần kiểm tra lời trên loa, tay và cảm ứng thật, khả năng phân biệt cầu, thảm và hai chú vịt khi chơi với gia đình.
