@@ -57,7 +57,7 @@ Hai hiệu ứng `bubbles/pop.wav` và `bubbles/bell.wav` được tổng hợp 
 
 ### Biệt đội Tơ
 
-Ba tranh trong `public/art/silk/` tạo bằng công cụ tạo ảnh của OpenAI ngày 23/12/2026 theo ảnh chụp EduNova. Thỏ áo choàng sao vàng và đèn lồng dùng ảnh Bữa tiệc thỏ con làm mẫu. Nền sông dùng ảnh thử của Biệt đội Tơ làm mẫu. Hai hình trong suốt mã hóa WebP 512 × 512. Gà con và giỏ lấy từ hai bộ tranh sẵn có. Rà soát quyền sử dụng trước khi phát hành công khai.
+Ba tranh trong `public/art/silk/` tạo bằng công cụ tạo ảnh của OpenAI ngày 23/12/2026 theo ảnh chụp EduNova. Thỏ áo choàng sao vàng và đèn lồng dùng ảnh Bữa tiệc thỏ con làm mẫu. Nền sông dùng ảnh thử của Biệt đội Tơ làm mẫu. Màn chào nhóm 6–8 dùng tranh gốc `hero.png` 1254 × 1254. Màn chào, Hộp đồ chơi nhóm này và Biệt đội Tơ dùng nền gốc `river.png` 1619 × 971. Giữ hai hình trong suốt `hero.webp` và `lantern.webp` 512 × 512 cho các vị trí nhỏ. Gà con và giỏ lấy từ hai bộ tranh sẵn có. Rà soát quyền sử dụng trước khi phát hành công khai.
 
 ### Cân bằng cà rốt và Ếch con tìm đường
 

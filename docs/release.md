@@ -159,3 +159,11 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 Ngày 24/12/2026, bản `68f011b` đã qua TypeScript, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 16 ca trên dev, 15 ca trên bản tĩnh, bỏ qua lần lượt 4 và 3 ca theo cấu hình. Hallmark không có lỗi hoặc cảnh báo, giữ ngoại lệ 39b trên trang đầu. Kiểm tra [ảnh màn ngang, dọc và ban đêm](concepts/edunova-seven.jpg) cùng 126 tổ hợp kích thước và trạng thái bản đồ. Đã sửa trường hợp đom đóm xuống dòng làm nút Đảo chữ chạm tâm camera trên màn hình nhỏ.
 
 Chrome mở và thoát cả bảy trò từ cùng một bản đồ, chuyển về năm trò nhóm 3–5. Đã thử cảm ứng mô phỏng trên `/tap-to/` ở 320 × 568 và chuột trên `/` ở 1200 × 900. Không có lỗi, yêu cầu ra ngoài hay dữ liệu được lưu khi chơi tự do trong các lượt này. Chưa thử bằng tay thật.
+
+## Hiển thị mật độ cao
+
+Ngày 24/12/2026, bản `4429b14` qua TypeScript cho ứng dụng và kiểm thử trình duyệt, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 13 ca trên dev và 22 ca trên bản tĩnh, bỏ qua lần lượt 7 và 8 ca theo cấu hình. Hallmark không có lỗi hay cảnh báo, giữ ngoại lệ 39b cho nút lớn trên trang đầu.
+
+- Đối chiếu [chi tiết ở tỉ lệ 100%](concepts/edunova-density.jpg) của màn chào và cả bảy trò. Đã xem ảnh trình duyệt ở 1440 × 960 (2×), 820 × 1180 (2×), 390 × 844 (3×) và 1200 × 900 (1×). Ở 1440 × 960 (2×), canvas ngang tăng từ 1200 × 720 lên 2400 × 1440.
+- `e2e/density.spec.ts` kiểm tra bảy trò và đối chiếu Bữa tiệc thỏ con. Đã thử đổi kích thước và xoay khi đang chơi màn 1 đường ray, giữ được tiến trình và hoàn thành bằng chuột hoặc cảm ứng mô phỏng.
+- Trên Tailscale, Chrome mở và thoát cả bảy trò ở `/tap-to/` (820 × 1180, cảm ứng mô phỏng) và `/` (1440 × 960, chuột), xác nhận chiều rộng canvas 1580 và 2400 px tương ứng. Quay lại nhóm 3–5 thấy đủ năm trò. Các lượt chơi tự do này không phát sinh lỗi, yêu cầu ra ngoài hoặc dữ liệu trong localStorage và sessionStorage. Cần thử tốc độ tải lần đầu, độ mượt và cử chỉ camera trên thiết bị thật.
