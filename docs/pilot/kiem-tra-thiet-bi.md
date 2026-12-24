@@ -59,6 +59,13 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Thử gập chậm, đổi đích, che tay rồi đưa về khi đang gập. Kiểm tra vòng vàng mất ngay khi mất dấu và không bắn trước khi xòe tay ngắm lại.
 - [ ] Thử kéo giỏ, đu qua sông, đi vòng ở màn 6 rồi hoàn tác. Thử giảm chuyển động. Kiểm tra tắt camera khi thoát, sao riêng và đổi lại nhóm 3–5 tuổi.
 
+### Nhiệm vụ Cứu ba bạn
+
+- [ ] Trong Chọn màn, giữ tay giữa màn hình rồi chọn nút ba gà con. Kiểm tra cả khi bật chế độ gia đình và cầm điện thoại ngang.
+- [ ] Bắn thử cổng khóa. Nghe lời báo và thử Nghe lại. Bắn hụt không tốn tơ. Tắt tiếng rồi tìm giỏ có dấu chìa khóa.
+- [ ] Từ đèn trái, kéo giỏ chìa khóa. Thử hoàn tác để kiểm tra cổng đóng lại. Từ đèn trái, đi thẳng sang đèn giữa để thử nút lùi ở ngõ cụt.
+- [ ] Cứu đủ ba bạn. Thử Chơi lại, Chọn màn, Thoát và xác nhận sao cùng kết quả cũ không đổi. Kiểm tra camera đã tắt.
+
 ## Cân bằng cà rốt và Ếch con tìm đường
 
 - [ ] Thử từng trò bằng chạm và camera. Giữ tay trên một giỏ hoặc mũi tên chỉ chọn một lần. Rời khỏi rồi quay lại để chọn lần nữa.
@@ -80,7 +87,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 55 câu cho bản đồ và bảy trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 57 câu cho bản đồ và bảy trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -141,6 +148,8 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [silk.4](../../public/audio/vi/silk/4.wav) | Đu qua sông bằng ba chiếc đèn! |
 | ☐ | [silk.5](../../public/audio/vi/silk/5.wav) | Cứu cả hai bạn gà con nhé! |
 | ☐ | [silk.6](../../public/audio/vi/silk/6.wav) | Cứu hai bạn chỉ với năm sợi tơ! |
+| ☐ | [silk.trio](../../public/audio/vi/silk/trio.wav) | Cứu ba bạn bằng sáu sợi tơ nhé! |
+| ☐ | [silk.locked](../../public/audio/vi/silk/locked.wav) | Cần chìa khóa để mở cổng! |
 | ☐ | [silk.success](../../public/audio/vi/silk/success.wav) | Tuyệt lắm! Con làm được rồi! |
 | ☐ | [scale.free](../../public/audio/vi/scale/free.wav) | Chọn giỏ để đặt lên cân hoặc lấy ra. |
 | ☐ | [scale.1](../../public/audio/vi/scale/1.wav) | Chọn một giỏ cho cân bằng rồi rung chuông! |

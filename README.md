@@ -21,6 +21,10 @@ Chọn **6–8 tuổi**, **Chơi ngay**, rồi **Biệt đội Tơ**. Dùng `?ba
 - Màn 1 thắp đèn. Màn 2 bắn vào đèn để đu. Màn 3 đu tới gần rồi kéo giỏ gà. Màn 4 nối ba nhịp đu. Màn 5 cứu cả hai bạn. Màn 6 chỉ có năm sợi tơ. Có nhiều đường đi và không giới hạn thời gian.
 - Vòng sáng đánh dấu đích trong tầm. Mỗi đèn trong thử thách dùng được một lần. Bắn quá xa không tốn tơ. Dùng mũi tên cong để lùi một bước hoặc mũi tên tròn để làm lại từ đầu.
 
+**Cứu ba bạn** là nhiệm vụ tự chọn trong **Chọn màn**. Bé có sáu sợi tơ. Kéo giỏ có chìa khóa để vừa cứu gà con vừa mở cổng. Nếu đi vào ngõ cụt, bé có thể lùi từng bước hoặc làm lại. Chơi nhiệm vụ này không thay đổi sao và kết quả đã lưu.
+
+[Xem bảng chọn và nhiệm vụ trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-trio.jpg)
+
 Hai bản đồ tính sao riêng. Cả nhà dùng chung kết quả trên thiết bị. Không hỏi ngày sinh hay lưu nhóm tuổi. `?pilot` vẫn vào bản quan sát riêng của Bữa tiệc thỏ con.
 
 ## Hộp đồ chơi cho nhóm 3–5 tuổi
@@ -103,10 +107,10 @@ Playwright dùng Chromium với chuột và cảm ứng mô phỏng. Các ca đi
 
 ```sh
 npm run build -- --base=/
-PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts
+PREVIEW_BASE=/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts e2e/trio.spec.ts
 
 npm run build -- --base=/edunova/
-PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts
+PREVIEW_BASE=/edunova/ npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts e2e/trio.spec.ts
 ```
 
 Thư mục đầu ra là `dist/`. Dùng bản gốc cho Vercel và bản `/edunova/` khi GitHub Pages phục vụ dưới tên repo đó. Không mở trực tiếp index.html bằng file://. Kiểm tra hai đường dẫn cục bộ chưa xác nhận một lần phát hành công khai.

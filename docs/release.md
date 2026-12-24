@@ -16,7 +16,7 @@ npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM,DOM.Iterable -
 npm run test:e2e
 for base in /edunova/ /; do
   npm run build -- --base="$base"
-  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts
+  PREVIEW_BASE="$base" npx playwright test e2e/preview.spec.ts e2e/release.spec.ts e2e/toybox.spec.ts e2e/loading.spec.ts e2e/bridge.spec.ts e2e/music.spec.ts e2e/journey.spec.ts e2e/levels.spec.ts e2e/bubble-levels.spec.ts e2e/house-levels.spec.ts e2e/picnic.spec.ts e2e/silk.spec.ts e2e/adventures.spec.ts e2e/trio.spec.ts
 done
 ```
 
@@ -110,3 +110,11 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 - Dev chạy toàn bộ trên bản sao với ba worker đạt 125 ca, bỏ qua 20. Một ca chuột của `?pilot` hết 30 giây lúc bấm Thoát. Chạy lại với hai worker trên mã cuối cùng cho ca này, Biệt đội Tơ và hai trò mới, gồm cả ca giữ tay trên giỏ vừa thêm, đạt 15, bỏ qua 5. Ca chuột hoàn tất trong 18,6 giây.
 - Bản tĩnh `/tap-to/` chạy các bộ adventures, silk, journey, preview và release với chuột và cảm ứng mô phỏng đạt 28 ca, bỏ qua 10. Cả hai trò mới đã đi hết sáu màn. Hai base `/` và `/edunova/` chỉ kiểm tra build trong đợt này. Khi thư mục tạm hết hạn mức trong lúc sao chép WASM, đã chuyển đầu ra build sang bộ nhớ đệm trên đĩa và dựng lại thành công. Vite còn cảnh báo kích thước gói Phaser.
 - Chrome trên HTTPS riêng mở màn 6 của năm trò gốc trước khi đổi nhóm tuổi và không tải tài nguyên riêng của ba trò mới. Đã mở màn 6 và phát lại lời của hai trò mới, thử đu, kéo và kiểm tra sao của Tơ. Video mô phỏng, mô hình thật. Dừng luồng khi thoát. Không gặp lỗi tải hay yêu cầu ngoài nguồn trang. Chưa thử camera hay cảm ứng trên thiết bị thật.
+
+### Cứu ba bạn ngày 24/12/2026
+
+- Kiểm tra `041cbdc` và `f03415c`. TypeScript ứng dụng và e2e đạt. Vitest đạt 254/254, gồm duyệt hết các đường giải, giới hạn sáu sợi và hoàn tác qua cổng. Dựng `/tap-to/` thành công với cảnh báo kích thước gói Phaser.
+- Playwright trên dev với hai worker đạt ngay 132 ca, bỏ qua 24 theo cấu hình. Hai ca Chromium quá thời gian khi đợi chuyển sang đêm ở `journey.spec.ts:220` và kiểm tra bố cục ở `layout.spec.ts:3`. Cả hai đạt khi chạy riêng trên cổng 5185 và khi chạy lại bằng `CI=1 npx playwright test --last-failed --workers=1` trên cổng 5174 (7,1 và 24,2 giây). Giữ nguyên giới hạn chờ.
+- Bản tĩnh `/tap-to/` chạy các bộ trio, silk, adventures, preview và release với một worker đạt 18 ca, bỏ qua 14 theo cấu hình. Các ca cần mô phỏng điểm tay chỉ chạy trên dev. Đã thử cả hai đường thắng, cổng đóng lại khi lùi, nhắc hết đường, giảm chuyển động, chơi lại và giữ kết quả cũ.
+- Hallmark kiểm tra CSS và hai trang với 10 ảnh. Không có lỗi hay cảnh báo. Giữ hai ngoại lệ 39b cho nút lớn. Đo bảng chọn và trạng thái hết đường trên 30 kích thước ở cả hai chế độ gia đình. Sau rà soát độc lập, thêm kiểm tra thanh nút tránh các vòng ngắm ở 480, 568 và 896 × 320. [Ảnh từ HTTPS riêng](concepts/edunova-trio.jpg) lấy từ lượt kiểm tra bảy kích thước trình duyệt trên Linux từ điện thoại đến desktop.
+- Đối chiếu index và hai WAV mới trên HTTPS với bản dựng. Chrome phát lại được lời Piper, tải mô hình tay thật với video giả, tắt camera rồi hoàn thành và chơi lại mà không ghi thêm kết quả. Không thấy lỗi tải hay yêu cầu khác nguồn. Kiểm tra ưu tiên `?pilot`, giải mã 72 WAV và cập nhật trang nghe cùng phiếu 5 trang trong `docs/pilot/private/`. Chưa kiểm tra tay, loa hay cảm ứng trên thiết bị thật, chưa đánh giá độ khó với trẻ.
