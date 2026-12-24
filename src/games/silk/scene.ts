@@ -23,9 +23,9 @@ function drawKey(g: Phaser.GameObjects.Graphics) {
   g.fillStyle(shade).fillCircle(0, 0, 49)
   g.fillStyle(cream).fillCircle(0, 0, 44)
   g.lineStyle(20, shade).strokeCircle(-19, 0, 14)
-  g.fillStyle(shade).fillRect(-7, -10, 47, 20).fillRect(12, 0, 16, 28).fillRect(27, 0, 15, 22)
+  g.fillStyle(shade).fillRect(-7, -10, 43, 20).fillRect(9, 0, 15, 26).fillRect(23, 0, 14, 20)
   g.lineStyle(11, gold).strokeCircle(-19, 0, 14)
-  g.fillStyle(gold).fillRect(-7, -5, 43, 10).fillRect(16, 0, 8, 24).fillRect(31, 0, 7, 18)
+  g.fillStyle(gold).fillRect(-7, -5, 39, 10).fillRect(13, 0, 7, 22).fillRect(27, 0, 6, 16)
 }
 
 /** Painted timber around a lantern. Closed leaves bar the way; open ones fold against the posts. */
@@ -314,7 +314,7 @@ class Silk extends Phaser.Scene implements Controls {
     const stuck = !free && !this.done && !solve(this.board, this.state)
     const saved = this.board.targets.filter(t => t.kind === 'basket' && this.state.used.includes(t.id)).length
     const silk = this.state.silk === null ? '' : `Còn ${this.state.silk} sợi tơ`
-    const count = this.bonus ? `Đã cứu ${saved}/3` : ''
+    const count = this.bonus ? `Đã cứu ${saved} trên 3 bạn gà con` : ''
     let text = free ? 'Chơi tự do. Chọn một đèn lồng' : (this.done ? [
       'Giỏi quá, làm được rồi', count, this.bonus ? silk : '',
     ] : [
@@ -417,7 +417,7 @@ class Silk extends Phaser.Scene implements Controls {
       if (shot.kind === 'far') {
         this.locked = false
         this.hinted = !this.bonus
-        this.note = 'Tơ chưa tới. Hãy nhìn vòng vàng'
+        this.note = this.bonus ? 'Tơ chưa tới. Hãy chọn đích có vòng sáng' : 'Tơ chưa tới. Hãy nhìn vòng vàng'
         this.drawGlows()
       } else {
         this.locked = true

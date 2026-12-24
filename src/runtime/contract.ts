@@ -49,7 +49,13 @@ export interface PlayState {
   /** Full cue key for the heading and Nghe lại in the current state, e.g. 'music.echo.3'. Also set on done when it differs. */
   prompt?: string
   /** Route puzzle controls. A null budget means unlimited shots. */
-  route?: { remaining: number | null; canUndo: boolean; stuck: boolean; /** Friends rescued so far, in the extra challenge. */ saved?: number }
+  route?: {
+    remaining: number | null
+    canUndo: boolean
+    stuck: boolean
+    /** Friends rescued so far, in the extra challenge. */
+    saved?: number
+  }
 }
 
 export interface Controls {

@@ -267,6 +267,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/silk/6.wav',
     visualHint: 'Chọn đường đu sao cho còn đủ tơ kéo hai giỏ.',
   },
+  'silk.trio': {
+    text: 'Cứu ba bạn bằng sáu sợi tơ nhé!',
+    file: 'audio/vi/silk/trio.wav',
+    visualHint: 'Ba giỏ gà con và số tơ còn lại.',
+  },
+  'silk.locked': {
+    text: 'Cần chìa khóa để mở cổng!',
+    file: 'audio/vi/silk/locked.wav',
+    visualHint: 'Cổng và giỏ có cùng dấu chìa khóa vàng.',
+  },
   'silk.success': {
     text: 'Tuyệt lắm! Con làm được rồi!',
     file: 'audio/vi/silk/success.wav',

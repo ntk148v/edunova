@@ -75,3 +75,63 @@
 @media (max-aspect-ratio: 4/5) and (min-height: 35rem) {
   .route-tools { inset: calc(100% + 1.25rem) 0 auto; justify-content: center; }
 }
+
+/* A separate invitation leaves the numbered steps and central camera gap intact. */
+.play .trio-choice {
+  display: flex;
+  margin: clamp(0.75rem, 2.5vmin, 1.3rem) auto 0;
+  padding: 0.25em 1.25em 0.25em 0.8em;
+  background: var(--color-gold);
+  font: 800 clamp(1.125rem, 3.3vmin, 1.6rem)/1.1 var(--font-display);
+}
+.play .trio-choice > .chicks { width: 3.8em; height: 1.95em; }
+.play .trio-choice[aria-current] { outline: 0.15em solid var(--color-accent); }
+.play .trio-choice:focus-visible { outline: 0.18em solid var(--color-ink); outline-offset: 0.15em; }
+@media (max-height: 23rem) {
+  .play .level-sheet:has(.trio-choice) { --control: 44px; --sheet-pad: 0.5rem; }
+  .play .trio-choice { margin-top: 0.5rem; padding-block: 0.15em; }
+}
+.saved-count {
+  display: inline-flex;
+  gap: 0.25em;
+  align-items: center;
+  line-height: 1;
+}
+.saved-count > .chicks { width: 1.15em; height: 1.5em; margin-block: -0.2em; }
+.route-tools[data-trio] { font-size: clamp(1rem, 2cqw, 1.55rem); }
+.route-tools[data-trio] strong { line-height: 1.1; white-space: nowrap; }
+@media (max-aspect-ratio: 4/5), (max-width: 28rem) {
+  .play:has(.route-tools[data-trio]) { padding-bottom: max(7.5rem, env(safe-area-inset-bottom)); }
+  .route-tools[data-trio] {
+    inset: calc(100% + 1.25rem) 0 auto;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+/* Short, wide phones have room beside the river. Keep the upper lanterns clear. */
+@media (aspect-ratio > 4/5) and (width > 28rem) {
+  @container (height < 25rem) {
+    .play-frame:has(.route-tools[data-trio]) { width: min(100cqw - 10rem, 100cqh * 5 / 3); }
+    .route-tools[data-trio] {
+      inset: 0 max(-5.5rem, 50% - 50cqw);
+      display: grid;
+      grid-template-columns: 4.25rem 1fr 4.25rem;
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      justify-items: center;
+      gap: 0.65rem;
+      pointer-events: none;
+    }
+    .route-tools[data-trio] button { grid-column: 1; pointer-events: auto; }
+    .route-tools[data-trio] strong {
+      grid-column: 1;
+      max-width: 100%;
+      text-align: center;
+      white-space: normal;
+      border-radius: 1em;
+      padding: 0.38em;
+    }
+    .route-tools[data-trio] .silk-count { grid-area: 1 / 3; }
+    .route-tools[data-trio] .saved-count { grid-area: 2 / 3; }
+  }
+}

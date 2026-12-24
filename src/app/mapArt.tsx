@@ -20,6 +20,19 @@ function Cut({ atlas, frame, x, bottom, width, turn = 0 }: {
   )
 }
 
+/** Reuse the painted chick from the hanging baskets in the level picker and counter. */
+export function Chicks({ trio = false }: { trio?: boolean }) {
+  return (
+    <svg className="chicks" viewBox={trio ? '0 0 152 78' : '0 0 60 78'} aria-hidden="true">
+      {trio && <>
+        <Cut atlas="playthings" frame="chick" x={28} bottom={73} width={49} turn={-9} />
+        <Cut atlas="playthings" frame="chick" x={124} bottom={73} width={49} turn={9} />
+      </>}
+      <Cut atlas="playthings" frame="chick" x={trio ? 76 : 30} bottom={76} width={60} />
+    </svg>
+  )
+}
+
 /** Paper cutouts get a cream edge and a soft shadow, like stickers on the valley. */
 const Paper = ({ children }: { children: ReactNode }) => <g filter="url(#map-cutout)">{children}</g>
 const Ground = ({ rx = 84 }: { rx?: number }) => <ellipse cx="100" cy="143" rx={rx} ry="8" fill="url(#map-ground)" />

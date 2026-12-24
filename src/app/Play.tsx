@@ -4,6 +4,7 @@ import { assess } from '../learning/assess'
 import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract'
 import { mount } from '../runtime/host'
 import { hasLevels, LEVELS, levelLabels, nextStep } from './levels'
+import { Chicks } from './mapArt'
 import './play.css'
 
 type Props = SessionPort & { game: Game; tip?: string; camera?: boolean; children?: ReactNode }
@@ -13,12 +14,14 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   const controls = useRef<Controls | null>(null)
   const [state, setState] = useState<PlayState>()
   const [failed, setFailed] = useState(false)
+  const [hasBonus, setHasBonus] = useState(false)
   const [picking, setPicking] = useState(false)
   const opener = useRef<HTMLButtonElement>(null)
   // Set when the picker closes without a choice, so focus goes back to "Chọn màn".
   const refocus = useRef(false)
 
   function recordRound(round: PlayState, end: 'done' | 'stop') {
+    if (round.bonus) return
     const { task, skill, hinted, interrupted } = round
     const mode = task === 'demo' || task === 'free' ? task : 'guided'
     const outcome = assess(mode, interrupted ? 'interrupted' : end, hinted)
@@ -58,6 +61,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
       note: sound,
       onReady(input) {
         controls.current = input
+        setHasBonus(!!input?.startBonus)
         ready(input)
       },
       onState(value) {
@@ -79,12 +83,17 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   const replay = step ? step.label === 'Chơi lại' : game.invitationOnly || state?.hinted || state?.task === 'share'
   // The picker opens only between challenges, so it never interrupts a scored round.
   // A finished round without a level (the pilot picnic) keeps the old buttons only.
-  const choosing = levelled && !failed && (invite || (state?.done === true && state.level !== undefined))
+  const choosing = levelled && !failed && (invite || (state?.done === true && (state.level !== undefined || state.bonus)))
   const open = picking && choosing
 
   function start(level?: number) {
     setPicking(false)
     controls.current?.next(level)
+  }
+
+  function startBonus() {
+    setPicking(false)
+    controls.current?.startBonus?.()
   }
 
   function openPicker() {
@@ -156,7 +165,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
         <div className="play-frame">
           <div className="stage" ref={host} />
           {state?.route && !failed && (
-            <div className="route-tools">
+            <div className="route-tools" data-trio={state.bonus || undefined}>
               {state.route.canUndo && <>
                 <button type="button" data-hand="undo" aria-label="Hoàn tác" data-hint={state.route.stuck || undefined}
                   onClick={() => controls.current?.dispatch({ kind: 'select', target: 'undo' })}>
@@ -167,8 +176,11 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
                   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5v9h9M4 14a12 12 0 1 1 1 8" /></svg>
                 </button>
               </>}
-              {state.route.stuck ? <strong>Lùi một bước nhé!</strong> : state.route.remaining !== null &&
-                <strong>Còn {state.route.remaining} sợi tơ</strong>}
+              {state.route.stuck && <strong>Lùi một bước nhé!</strong>}
+              {state.route.remaining !== null && (!state.route.stuck || state.bonus) &&
+                <strong className="silk-count">Còn {state.route.remaining} sợi tơ</strong>}
+              {state.route.saved !== undefined &&
+                <strong className="saved-count"><Chicks />{state.route.saved}/3</strong>}
             </div>
           )}
           {!prompt && (
@@ -184,7 +196,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
             </div>
           )}
           {(state?.done || invite) && !failed && (
-            <button type="button" data-hand="next" className={invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite') : undefined} onClick={() => start(step?.level)}>
+            <button type="button" data-hand="next" className={invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite') : undefined} onClick={state?.bonus ? startBonus : () => start(step?.level)}>
               {invite ? 'Thử thách' : step ? step.label : replay ? 'Chơi lại' : 'Chơi tiếp'}
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d={!invite && replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
@@ -211,6 +223,12 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
                 </button>
               ))}
             </div>
+            {hasBonus && (
+              <button type="button" className="trio-choice" data-hand="bonus" aria-current={state?.bonus}
+                onClick={startBonus}>
+                <Chicks trio /> Cứu ba bạn
+              </button>
+            )}
           </div>
         </div>
       )}
