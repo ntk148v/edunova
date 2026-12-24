@@ -114,8 +114,8 @@ class Scale extends Phaser.Scene implements Controls {
       // The arrow shows the pan this basket goes to.
       const s = b.pan === 'left' ? -1 : 1
       const arrow = this.add.graphics().fillStyle(teal)
-      arrow.fillTriangle(x + s * 66, rowY - 58, x + s * 44, rowY - 74, x + s * 44, rowY - 42)
-      arrow.fillRect(x + s * 44 - (s > 0 ? 22 : 0), rowY - 64, 22, 12)
+      arrow.fillPoints([[66, 0], [44, -16], [44, -6], [22, -6], [22, 6], [44, 6], [44, 16]]
+        .map(([dx, dy]) => ({ x: x + s * dx!, y: rowY - 58 + dy! })), true)
       this.ui.add(arrow)
     })
     if (challenge) {

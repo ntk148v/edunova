@@ -1,3 +1,4 @@
+import { returnArrow, tick } from '../marks'
 import Phaser from 'phaser'
 import { has, LEVELS, phase, type Friend, type Question, type State } from './rules'
 
@@ -133,7 +134,7 @@ export class Board {
     const badge = yes === false ? coral : ink
     g.fillStyle(badge).fillCircle(70, -40, 31)
     if (yes === undefined) this.label(box, 70, -41, '?', 42, 56, '#fffdf4')
-    else if (yes) g.lineStyle(9, white).lineBetween(53, -39, 66, -26).lineBetween(66, -26, 87, -54)
+    else if (yes) tick(g, 70, -40, white)
     else g.lineStyle(9, white).lineBetween(54, -40, 86, -40)
     this.label(box, 0, 48, labels[q], 40, 180)
     if (tried && yes === undefined) {
@@ -164,8 +165,7 @@ export class Board {
       const back = this.group(x, top, this.tall ? 1.42 : 1)
       const w = this.tall ? 136 : 180
       const g = this.paper(back, w, 80, step === 'stuck' ? gold : cream, white)
-      g.lineStyle(8, ink).beginPath().moveTo(-35, 19).lineTo(-27, 19).arc(-27, 2, 17, Math.PI / 2, -Math.PI / 2, true).lineTo(-59, -15).strokePath()
-      g.lineBetween(-59, -15, -45, -28).lineBetween(-59, -15, -45, 0)
+      returnArrow(g, -35, 7, ink)
       this.label(back, 24, 0, 'Lùi', 38, 75)
       this.spots.push({ id: 'undo', x, y: top, w: w * back.scaleX, h: 90 * back.scaleY })
     }

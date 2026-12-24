@@ -1,3 +1,4 @@
+import { returnArrow } from '../marks'
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
@@ -225,8 +226,7 @@ class Frog extends Phaser.Scene implements Controls {
       else if (id === 'run') g.fillStyle(ink).fillTriangle(b.x - 22, b.y - 48, b.x - 22, b.y + 12, b.x + 32, b.y - 18)
       else if (id === 'undo') {
         // A turning-back arrow, unlike the straight left direction.
-        g.lineStyle(13, ink).beginPath().arc(b.x, b.y - 14, 26, Math.PI * 1.1, Math.PI * 2.45).strokePath()
-        g.fillStyle(ink).fillTriangle(b.x - 46, b.y - 24, b.x - 6, b.y - 20, b.x - 30, b.y + 8)
+        returnArrow(g, b.x, b.y - 9, ink, 1.42)
       } else {
         g.lineStyle(14, ink).lineBetween(b.x - 25, b.y - 43, b.x + 25, b.y + 7).lineBetween(b.x + 25, b.y - 43, b.x - 25, b.y + 7)
       }
