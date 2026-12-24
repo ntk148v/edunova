@@ -3,9 +3,11 @@ import { sceneY, waitForQuiet, type TinyPort, type TinySceneFactory } from '../.
 import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
 import { createAsker } from './ask'
 
-/** Up to four friends. Wide: one row. Tall (1500 high): a 2 × 2 grid. */
-const WIDE: Spot[] = [180, 460, 740, 1020].map(x => ({ x, y: 450, w: 280, h: 360 }))
-const TALL: Spot[] = [[330, 520], [870, 520], [330, 1060], [870, 1060]].map(([x, y]) => ({ x: x!, y: y!, w: 460, h: 460 }))
+/** Three or four friends. Wide: one centred row. Tall (1500 high): a 2 × 2 grid, or two above one for three. */
+const wide = (xs: number[]): Spot[] => xs.map(x => ({ x, y: 450, w: 280, h: 360 }))
+const tall = (points: number[][]): Spot[] => points.map(([x, y]) => ({ x: x!, y: y!, w: 460, h: 460 }))
+const WIDE = { 3: wide([300, 600, 900]), 4: wide([180, 460, 740, 1020]) }
+const TALL = { 3: tall([[330, 520], [870, 520], [600, 1060]]), 4: tall([[330, 520], [870, 520], [330, 1060], [870, 1060]]) }
 
 class Sounds extends TinyStage {
   protected readonly intro = 'tiny.sounds_intro'
@@ -27,7 +29,8 @@ class Sounds extends TinyStage {
   }
 
   private spots() {
-    return this.tall ? TALL : WIDE
+    const count = this.friends.length <= 3 ? 3 : 4
+    return (this.tall ? TALL : WIDE)[count]
   }
 
   protected layout() {

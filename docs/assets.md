@@ -86,3 +86,15 @@ Ba trò dùng 39 tệp Piper trong `public/audio/vi/{rail,words,garden}`. Mườ
 Hai tranh gốc trong `public/art/tiny/` được tạo bằng công cụ tạo ảnh của OpenAI qua Codex ngày 24/12/2026. Mẫu phong cách là thỏ, ếch, vịt và nền thung lũng sẵn có. `farm.webp` là nền nông trại. `farm-sheet.webp` (1536 × 1024, nền trong suốt) chứa gà, vịt, bò, lợn, đống rơm, chuồng và bụi cây. Máy không có `cwebp`, nên hai tệp được mã hóa bằng Pillow, chất lượng 92, `method` 6. Bản PNG gốc nằm trong `.superpowers/art/farm/`, không đưa vào Git. Rà soát quyền sử dụng trước khi phát hành công khai.
 
 Có 14 câu Piper trong `public/audio/vi/tiny/`, cùng giọng `vi_VN-vais1000-medium`. Mười câu ngắn (tên và tiếng kêu, “Con … đâu?”, “Ú òa!”, “Đây rồi!”) được đọc liền một lượt, dấu phẩy ngăn tên và tiếng kêu. Thông số: `length_scale` 1.5, `noise_scale` 0.5, `noise_w_scale` 0.333, `sentence_silence` 0. Mỗi tệp được vuốt biên 5 ms, đệm 40 ms đầu và 120 ms cuối. “Ú òa!” giảm 2 dB. Câu bắt đầu bằng nguyên âm có dấu phẩy mở đầu để giữ âm đầu. Cấu hình này theo phân tích của Codex ngày 24/12/2026: bản ghép từng câu cũ nghỉ 310–680 ms giữa tên và tiếng kêu, bản mới nghỉ 150–190 ms. Bốn câu giới thiệu và chào tạm biệt giữ bản cũ ở 1.23, đệm 70/220 ms. Cần nghe trên máy tính bảng và loa thật.
+
+## Nhóm 1–3 tuổi: Đại dương và Nhà mình
+
+Bốn tranh gốc mới trong `public/art/tiny/` được tạo bằng công cụ tạo ảnh của OpenAI qua Codex ngày 24/12/2026. Tranh theo đúng phong cách của bộ Nông trại.
+- `sea.webp` và `home.webp` là nền.
+- `sea-sheet.webp` chứa cá, cá mập, cua, rùa, rong biển, vỏ sò và tảng đá.
+- `home-sheet.webp` chứa chó, mèo, thỏ, gối, chăn và hộp.
+
+Cá mập được vẽ tròn, mắt tròn, miệng cười khép, không thấy răng. Con chó được vẽ lại một lần, vì bản đầu trông giống con bò của Nông trại. Mã hóa bằng Pillow như Nông trại. Bản PNG gốc nằm trong `.superpowers/art/{sea,home}/`, không đưa vào Git.
+
+Có 14 câu Piper mới, cùng giọng và cùng thông số với mười câu ngắn của Nông trại. Mỗi câu đọc liền một lượt, dấu phẩy ngăn tên và tiếng kêu, ví dụ “Cá mập, bơi nhanh nhanh!”. Hiệu ứng rơm, bong bóng và bông mềm do Phaser vẽ, không cần thêm tranh.
+

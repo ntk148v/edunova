@@ -11,6 +11,20 @@ describe('habitats', () => {
     expect(farm.animals.map(a => a.id)).toEqual(['chicken', 'duck', 'cow', 'pig'])
     expect(farm.hides.map(h => h.id)).toEqual(['straw', 'barn', 'bush'])
   })
+  it('adds the sea and home habitats with gentle animals and their own hides', () => {
+    expect(habitats.map(h => h.id)).toEqual(['farm', 'sea', 'home'])
+    const sea = habitats.find(h => h.id === 'sea')!
+    expect(sea.title).toBe('Đại dương')
+    expect(sea.animals.map(a => a.id)).toEqual(['fish', 'shark', 'crab', 'turtle'])
+    expect(sea.hides.map(h => h.id)).toEqual(['seaweed', 'shell', 'rock'])
+    const home = habitats.find(h => h.id === 'home')!
+    expect(home.title).toBe('Nhà mình')
+    expect(home.animals.map(a => a.id)).toEqual(['dog', 'cat', 'rabbit'])
+    expect(home.hides.map(h => h.id)).toEqual(['pillow', 'blanket', 'box'])
+    expect(cues['tiny.shark_meet']!.text).toBe('Cá mập, bơi nhanh nhanh!')
+    expect(cues['tiny.shark_where']!.text).toBe('Cá mập đâu?')
+    expect(cues['tiny.cat_meet']!.text).toBe('Con mèo, meo meo!')
+  })
   it('gives every animal a meet and a where cue with its own wav', () => {
     for (const animal of habitats.flatMap(h => h.animals)) {
       for (const id of [meetCue(animal), whereCue(animal)]) {

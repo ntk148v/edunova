@@ -25,17 +25,19 @@ async function touch(page: Page, points: [number, number][]) {
 
 type Title = 'Ú òa' | 'Chạm bạn kêu'
 
-async function start(page: Page, game: Title) {
+type Place = 'Nông trại' | 'Đại dương' | 'Nhà mình'
+
+async function start(page: Page, game: Title, place: Place = 'Nông trại') {
   await button(page, '1–3 tuổi').click()
   await button(page, 'Chơi ngay').click()
   await button(page, game).click()
-  await button(page, 'Nông trại').click()
+  await button(page, place).click()
   await button(page, 'Bắt đầu').click()
 }
 
-async function open(page: Page, game: Title) {
-  await start(page, game)
-  await expect(page.getByRole('status')).toHaveText(`${game} ở Nông trại`)
+async function open(page: Page, game: Title, place: Place = 'Nông trại') {
+  await start(page, game, place)
+  await expect(page.getByRole('status')).toHaveText(`${game} ở ${place}`)
 }
 
 test('toddler farm peekaboo plays with taps and never touches storage', async ({ page }) => {
@@ -65,6 +67,33 @@ test('toddler farm peekaboo plays with taps and never touches storage', async ({
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).toBe(before)
   expect(await page.evaluate(() => (window as unknown as { cameraCalls: number }).cameraCalls)).toBe(0)
   expect(vision).toEqual([])
+})
+
+test('the sea hides its friends behind seaweed, a shell and a rock', async ({ page }) => {
+  await page.goto('./')
+  await open(page, 'Ú òa', 'Đại dương')
+  for (const [x, id] of [[240, 'seaweed'], [600, 'shell'], [960, 'rock']] as const) {
+    await tap(page, x, 450)
+    await expect.poll(() => lastTap(page)).toBe('hide-' + id)
+  }
+})
+
+test('three friends at home stand centred, wide and tall', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Nhà mình')
+  for (const [x, id] of [[300, 'dog'], [600, 'cat'], [900, 'rabbit']] as const) {
+    await tap(page, x, 450)
+    await expect.poll(() => lastTap(page)).toBe('animal-' + id)
+  }
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect.poll(async () => {
+    const r = (await page.locator('canvas').boundingBox())!
+    return r.height > r.width
+  }).toBe(true)
+  await page.waitForTimeout(700)
+  await tap(page, 600, 1060, true)
+  await expect.poll(() => lastTap(page)).toBe('animal-rabbit')
 })
 
 test('a muted session still answers every tap', async ({ page }) => {

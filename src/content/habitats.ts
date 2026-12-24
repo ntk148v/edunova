@@ -1,3 +1,5 @@
+import type { Bits } from '../games/tiny/bits'
+
 /** A crop in a habitat sheet: x, y, width, height in sheet pixels. */
 export type Region = [x: number, y: number, w: number, h: number]
 
@@ -18,6 +20,8 @@ export interface Habitat {
   title: string
   backdrop?: string
   sheet?: string
+  /** The small effect when a friend appears. */
+  bits: Bits
   animals: Animal[]
   hides: [Hide, Hide, Hide]
 }
@@ -32,6 +36,7 @@ export const habitats: Habitat[] = [
     title: 'Nông trại',
     backdrop: 'art/tiny/farm.webp',
     sheet: 'art/tiny/farm-sheet.webp',
+    bits: 'straw',
     animals: [
       { id: 'chicken', name: 'gà', frame: [53, 50, 279, 400] },
       { id: 'duck', name: 'vịt', frame: [460, 69, 232, 381] },
@@ -42,6 +47,41 @@ export const habitats: Habitat[] = [
       { id: 'straw', name: 'đống rơm', frame: [16, 565, 481, 406] },
       { id: 'barn', name: 'cửa chuồng', frame: [525, 561, 487, 415] },
       { id: 'bush', name: 'bụi cây', frame: [1039, 578, 483, 380] },
+    ],
+  },
+  {
+    id: 'sea',
+    title: 'Đại dương',
+    backdrop: 'art/tiny/sea.webp',
+    sheet: 'art/tiny/sea-sheet.webp',
+    bits: 'bubbles',
+    animals: [
+      { id: 'fish', name: 'cá', frame: [32, 109, 320, 294] },
+      { id: 'shark', name: 'cá mập', frame: [416, 127, 320, 258] },
+      { id: 'crab', name: 'cua', frame: [800, 136, 320, 240] },
+      { id: 'turtle', name: 'rùa', frame: [1184, 138, 320, 236] },
+    ],
+    hides: [
+      { id: 'seaweed', name: 'rong biển', frame: [32, 574, 448, 388] },
+      { id: 'shell', name: 'vỏ sò', frame: [544, 583, 448, 371] },
+      { id: 'rock', name: 'tảng đá', frame: [1056, 593, 448, 351] },
+    ],
+  },
+  {
+    id: 'home',
+    title: 'Nhà mình',
+    backdrop: 'art/tiny/home.webp',
+    sheet: 'art/tiny/home-sheet.webp',
+    bits: 'fluff',
+    animals: [
+      { id: 'dog', name: 'chó', frame: [119, 101, 273, 310] },
+      { id: 'cat', name: 'mèo', frame: [642, 101, 252, 310] },
+      { id: 'rabbit', name: 'thỏ', frame: [1186, 101, 187, 310] },
+    ],
+    hides: [
+      { id: 'pillow', name: 'gối', frame: [32, 566, 448, 404] },
+      { id: 'blanket', name: 'chăn', frame: [544, 572, 448, 393] },
+      { id: 'box', name: 'hộp', frame: [1056, 593, 448, 350] },
     ],
   },
 ]

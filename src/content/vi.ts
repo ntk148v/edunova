@@ -727,6 +727,76 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/pig_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.fish_meet': {
+    text: 'Con cá, bơi bơi!',
+    file: 'audio/vi/tiny/fish_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.fish_where': {
+    text: 'Con cá đâu?',
+    file: 'audio/vi/tiny/fish_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.shark_meet': {
+    text: 'Cá mập, bơi nhanh nhanh!',
+    file: 'audio/vi/tiny/shark_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.shark_where': {
+    text: 'Cá mập đâu?',
+    file: 'audio/vi/tiny/shark_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.crab_meet': {
+    text: 'Con cua, bò ngang!',
+    file: 'audio/vi/tiny/crab_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.crab_where': {
+    text: 'Con cua đâu?',
+    file: 'audio/vi/tiny/crab_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.turtle_meet': {
+    text: 'Con rùa, bò chậm chậm.',
+    file: 'audio/vi/tiny/turtle_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.turtle_where': {
+    text: 'Con rùa đâu?',
+    file: 'audio/vi/tiny/turtle_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.dog_meet': {
+    text: 'Con chó, gâu gâu!',
+    file: 'audio/vi/tiny/dog_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.dog_where': {
+    text: 'Con chó đâu?',
+    file: 'audio/vi/tiny/dog_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.cat_meet': {
+    text: 'Con mèo, meo meo!',
+    file: 'audio/vi/tiny/cat_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.cat_where': {
+    text: 'Con mèo đâu?',
+    file: 'audio/vi/tiny/cat_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.rabbit_meet': {
+    text: 'Con thỏ, nhảy nhảy!',
+    file: 'audio/vi/tiny/rabbit_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.rabbit_where': {
+    text: 'Con thỏ đâu?',
+    file: 'audio/vi/tiny/rabbit_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
   'tiny.peek': {
     text: 'Ú òa!',
     file: 'audio/vi/tiny/peek.wav',

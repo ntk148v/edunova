@@ -3,6 +3,7 @@ import type { Habitat, Region } from '../../content/habitats'
 import { asset } from '../../runtime/registry'
 import type { TinyPort, TinyTargets } from '../../runtime/tiny'
 import { fitBoard } from '../boardDisplay'
+import { scatter } from './bits'
 
 const VALLEY = 'art/common/valley.png'
 /** Placeholder colours from theme.css (gold, carrot, accent), only until a habitat has its art. */
@@ -107,6 +108,7 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
     this.settle(figure)
     const y = figure.getData('y') as number
     const s = figure.getData('s') as number
+    this.burst(figure.x, y + 100 * s)
     if (this.still) {
       this.tweens.add({ targets: figure, scale: s * 1.06, duration: 160, yoyo: true, ease: 'Sine.easeOut' })
       return
@@ -120,12 +122,29 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
   /** A short rustle for a hide. Reduced motion: a gentle swell only. */
   protected rustle(figure: Figure) {
     this.settle(figure)
+    this.burst(figure.x, (figure.getData('y') as number) - 100 * (figure.getData('s') as number))
     if (this.still) {
       this.tweens.add({ targets: figure, scale: (figure.getData('s') as number) * 1.04, duration: 140, yoyo: true })
       return
     }
     this.tweens.add({ targets: figure, angle: { from: -4, to: 4 }, duration: 90, yoyo: true, repeat: 2,
       onComplete: () => figure.setAngle(0) })
+  }
+
+  /** The habitat's small effect at a point. Reduced motion: none. */
+  protected burst(x: number, y: number) {
+    if (this.still) return
+    for (const piece of scatter(this.habitat.bits)) {
+      const z = this.zoom
+      const bit = piece.round
+        ? this.add.ellipse(x, y, piece.w * z, piece.h * z, piece.color, piece.color === 0xffffff ? 0.7 : 0.85)
+        : this.add.rectangle(x, y, piece.w * z, piece.h * z, piece.color).setAngle(piece.angle)
+      if (piece.round && this.habitat.bits === 'bubbles') bit.setStrokeStyle(2, 0xffffff, 0.9)
+      bit.setDepth(3)
+      this.tweens.add({ targets: bit, x: x + piece.dx * z, y: y + piece.dy * z, angle: piece.angle * 1.6,
+        duration: 760, ease: 'Sine.easeOut', onComplete: () => bit.destroy() })
+      this.tweens.add({ targets: bit, alpha: 0, delay: 380, duration: 380 })
+    }
   }
 
   /** Speak only when nothing else speaks: a tap during a voice still shows and sounds. */

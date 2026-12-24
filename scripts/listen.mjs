@@ -9,8 +9,8 @@ const ids = Object.keys(cues)
 const tiny = ids.filter((id) => id.startsWith('tiny.'))
 const main = ids.filter((id) => !toybox(id) && !id.startsWith('tiny.'))
 const toys = ids.filter(toybox)
-if (main.length !== 15 || toys.length !== 122 || tiny.length !== 14) {
-  throw new Error(`Cần 15 câu chung và cà rốt, 122 câu Hộp đồ chơi và 14 câu nhóm 1–3 tuổi, có ${main.length}, ${toys.length} và ${tiny.length}`)
+if (main.length !== 15 || toys.length !== 122 || tiny.length !== 28) {
+  throw new Error(`Cần 15 câu chung và cà rốt, 122 câu Hộp đồ chơi và 28 câu nhóm 1–3 tuổi, có ${main.length}, ${toys.length} và ${tiny.length}`)
 }
 
 const escape = (s) =>

@@ -107,6 +107,22 @@ const scenes: Record<string, ReactNode> = {
       <Cut atlas="farm" frame="pig" x={138} bottom={146} width={92} />
     </Paper>
   </>,
+  'tiny-sea': <>
+    <Ground rx={80} />
+    <Paper>
+      <Cut atlas="sea" frame="seaweed" x={60} bottom={146} width={84} />
+      <Cut atlas="sea" frame="fish" x={128} bottom={110} width={80} turn={-8} />
+      <Cut atlas="sea" frame="turtle" x={150} bottom={148} width={84} />
+    </Paper>
+  </>,
+  'tiny-home': <>
+    <Ground rx={80} />
+    <Paper>
+      <Cut atlas="home" frame="pillow" x={70} bottom={148} width={100} />
+      <Cut atlas="home" frame="cat" x={64} bottom={110} width={60} turn={-6} />
+      <Cut atlas="home" frame="dog" x={146} bottom={146} width={80} />
+    </Paper>
+  </>,
   picnic: <>
     <Ground />
     <Paper>

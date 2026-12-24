@@ -33,6 +33,14 @@ export const atlases = {
     src: 'art/tiny/farm-sheet.webp', width: 1536, height: 1024,
     frames: { chicken: [53, 50, 279, 400], duck: [460, 69, 232, 381], pig: [1190, 84, 309, 366], straw: [16, 565, 481, 406] } as Record<string, Region>,
   },
+  sea: {
+    src: 'art/tiny/sea-sheet.webp', width: 1536, height: 1024,
+    frames: { fish: [32, 109, 320, 294], turtle: [1184, 138, 320, 236], seaweed: [32, 574, 448, 388] } as Record<string, Region>,
+  },
+  home: {
+    src: 'art/tiny/home-sheet.webp', width: 1536, height: 1024,
+    frames: { dog: [119, 101, 273, 310], cat: [642, 101, 252, 310], pillow: [32, 566, 448, 404] } as Record<string, Region>,
+  },
 }
 
 /**
