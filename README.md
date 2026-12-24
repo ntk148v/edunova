@@ -49,3 +49,9 @@ Mở địa chỉ localhost mà Vite in ra. Webcam cần localhost hoặc HTTPS.
 ## Trạng thái
 
 EduNova chạy công khai tại <https://ntk148v.github.io/edunova/>. Đây vẫn là bản thử nghiệm. Chưa ai thử trên webcam và máy tính bảng thật, nghe duyệt giọng tổng hợp hay quan sát trẻ tại nhà. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
+
+## Giấy phép
+
+- Mã nguồn: [MIT](LICENSE).
+- Tranh, giọng đọc, âm thanh và ảnh minh họa: [CC BY 4.0](LICENSE-ASSETS.md). Ghi nguồn khi dùng lại.
+- Phông chữ và MediaPipe giữ giấy phép riêng, xem [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
