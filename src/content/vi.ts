@@ -592,54 +592,54 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/words/success.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.leaf': {
-    text: 'Lá.',
-    file: 'audio/vi/words/leaf.wav',
+  'words.name_leaf': {
+    text: 'Đây là từ “lá”.',
+    file: 'audio/vi/words/name_leaf.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.chick': {
-    text: 'Gà.',
-    file: 'audio/vi/words/chick.wav',
+  'words.name_chick': {
+    text: 'Đây là từ “gà”.',
+    file: 'audio/vi/words/name_chick.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.duck': {
-    text: 'Vịt.',
-    file: 'audio/vi/words/duck.wav',
+  'words.name_duck': {
+    text: 'Đây là từ “vịt”.',
+    file: 'audio/vi/words/name_duck.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.frog': {
-    text: 'Ếch.',
-    file: 'audio/vi/words/frog.wav',
+  'words.name_frog': {
+    text: 'Đây là từ “ếch”.',
+    file: 'audio/vi/words/name_frog.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.bong': {
-    text: 'Thỏ.',
-    file: 'audio/vi/words/bong.wav',
+  'words.name_bong': {
+    text: 'Đây là từ “thỏ”.',
+    file: 'audio/vi/words/name_bong.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.lotus': {
-    text: 'Sen.',
-    file: 'audio/vi/words/lotus.wav',
+  'words.name_lotus': {
+    text: 'Đây là từ “sen”.',
+    file: 'audio/vi/words/name_lotus.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.buffalo': {
-    text: 'Trâu.',
-    file: 'audio/vi/words/buffalo.wav',
+  'words.name_buffalo': {
+    text: 'Đây là từ “trâu”.',
+    file: 'audio/vi/words/name_buffalo.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.bell': {
-    text: 'Chuông.',
-    file: 'audio/vi/words/bell.wav',
+  'words.name_bell': {
+    text: 'Đây là từ “chuông”.',
+    file: 'audio/vi/words/name_bell.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.basket': {
-    text: 'Giỏ.',
-    file: 'audio/vi/words/basket.wav',
+  'words.name_basket': {
+    text: 'Đây là từ “giỏ”.',
+    file: 'audio/vi/words/name_basket.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
-  'words.house': {
-    text: 'Nhà.',
-    file: 'audio/vi/words/house.wav',
+  'words.name_house': {
+    text: 'Đây là từ “nhà”.',
+    file: 'audio/vi/words/name_house.wav',
     visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
   },
   'garden.free': {

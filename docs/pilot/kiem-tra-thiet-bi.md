@@ -90,7 +90,7 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 
 - [ ] Chọn **6–8 tuổi → Chơi ngay**. Cả bảy trò vừa một màn hình khi xoay ngang và dọc. Kiểm tra tay ở giữa không chọn trò nào, kể cả khi bật Bầu trời đêm. Chọn từng trò rồi Thoát về bản đồ.
 - [ ] Thả bi trên đoạn ray đứt. Thử đường dưới ở màn 4 rồi quay lại đường có sao. Xoay thiết bị lúc bi lăn. Kiểm tra không tự nhận sao.
-- [ ] Nghe tên mười tranh. Ở màn 4 ghép “trau”, thay riêng “a” bằng “â”. Thử ghép hai tên từ trái sang phải ở màn 6 và chơi lại với cặp tranh mới.
+- [ ] Nghe cả mười tranh. Kiểm tra khoảng nghỉ sau “Đây là từ” và âm cuối của “ếch”, “vịt”, “chuông”. Ở màn 4 ghép “trau”, thay riêng “a” bằng “â”. Thử ghép hai tên từ trái sang phải ở màn 6 và chơi lại với cặp tranh mới.
 - [ ] Tưới một ô đã nở, sau đó bấm Lùi. Thử đếm giọt ở giao điểm hàng và cột, kiểm tra nút Chơi lại nằm dưới chín bông hoa khi xoay ngang điện thoại.
 
 ## Lời hướng dẫn
@@ -233,16 +233,16 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [words.short](../../public/audio/vi/words/short.wav) | Còn ô trống. Con chọn thêm chữ nhé! |
 | ☐ | [words.wrong](../../public/audio/vi/words/wrong.wav) | Chưa khớp. Nghe tên rồi thử lại nhé! |
 | ☐ | [words.success](../../public/audio/vi/words/success.wav) | Con ghép đúng rồi! |
-| ☐ | [words.leaf](../../public/audio/vi/words/leaf.wav) | Lá. |
-| ☐ | [words.chick](../../public/audio/vi/words/chick.wav) | Gà. |
-| ☐ | [words.duck](../../public/audio/vi/words/duck.wav) | Vịt. |
-| ☐ | [words.frog](../../public/audio/vi/words/frog.wav) | Ếch. |
-| ☐ | [words.bong](../../public/audio/vi/words/bong.wav) | Thỏ. |
-| ☐ | [words.lotus](../../public/audio/vi/words/lotus.wav) | Sen. |
-| ☐ | [words.buffalo](../../public/audio/vi/words/buffalo.wav) | Trâu. |
-| ☐ | [words.bell](../../public/audio/vi/words/bell.wav) | Chuông. |
-| ☐ | [words.basket](../../public/audio/vi/words/basket.wav) | Giỏ. |
-| ☐ | [words.house](../../public/audio/vi/words/house.wav) | Nhà. |
+| ☐ | [words.name_leaf](../../public/audio/vi/words/name_leaf.wav) | Đây là từ “lá”. |
+| ☐ | [words.name_chick](../../public/audio/vi/words/name_chick.wav) | Đây là từ “gà”. |
+| ☐ | [words.name_duck](../../public/audio/vi/words/name_duck.wav) | Đây là từ “vịt”. |
+| ☐ | [words.name_frog](../../public/audio/vi/words/name_frog.wav) | Đây là từ “ếch”. |
+| ☐ | [words.name_bong](../../public/audio/vi/words/name_bong.wav) | Đây là từ “thỏ”. |
+| ☐ | [words.name_lotus](../../public/audio/vi/words/name_lotus.wav) | Đây là từ “sen”. |
+| ☐ | [words.name_buffalo](../../public/audio/vi/words/name_buffalo.wav) | Đây là từ “trâu”. |
+| ☐ | [words.name_bell](../../public/audio/vi/words/name_bell.wav) | Đây là từ “chuông”. |
+| ☐ | [words.name_basket](../../public/audio/vi/words/name_basket.wav) | Đây là từ “giỏ”. |
+| ☐ | [words.name_house](../../public/audio/vi/words/name_house.wav) | Đây là từ “nhà”. |
 | ☐ | [garden.free](../../public/audio/vi/garden/free.wav) | Chọn đám mây để tưới cây nhé! |
 | ☐ | [garden.1](../../public/audio/vi/garden/1.wav) | Tưới một hàng có giọt trống nhé! |
 | ☐ | [garden.2](../../public/audio/vi/garden/2.wav) | Tưới một hàng và một cột! |

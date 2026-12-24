@@ -118,7 +118,7 @@ class Words extends Adventure {
     }
     if (Object.hasOwn(WORDS, id)) {
       this.sample = id as Word
-      return this.show(id)
+      return this.show('name_' + id)
     }
     if (id === 'check') {
       const result = check(this.state)

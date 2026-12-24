@@ -1,10 +1,11 @@
 /// <reference types="node" />
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi as vitest } from 'vitest'
 import { defaultLanguages, resolveCue } from '../src/content/catalog'
 import type { Languages } from '../src/content/catalog'
 import { adventures, games } from '../src/app/games'
+import { WORDS } from '../src/games/words/rules'
 import { cues } from '../src/content/vi'
 import { playCue, playEffect, setVolume, stopCue } from '../src/app/audio'
 import type { Cue } from '../src/content/catalog'
@@ -47,6 +48,29 @@ describe('content catalog', () => {
       (id) => !existsSync(resolve('public', cues[id]!.file)),
     )
     expect(missingFiles).toEqual([])
+  })
+
+  it.each(Object.entries(WORDS))('reads the picture name %s distinctly after a short pause', (id, word) => {
+    const cue = resolveCue('words.name_' + id)
+    expect(cue.text).toContain('“' + word + '”')
+    const wav = readFileSync(resolve('public', cue.audio.slice(1)))
+    // Piper exports mono, 16-bit PCM. Count audible 10 ms windows, excluding padding.
+    expect(wav.toString('ascii', 36, 40)).toBe('data')
+    expect(wav.readUInt16LE(20)).toBe(1)
+    expect(wav.readUInt16LE(22)).toBe(1)
+    expect(wav.readUInt32LE(24)).toBe(22050)
+    expect(wav.readUInt16LE(34)).toBe(16)
+    const step = Math.round(wav.readUInt32LE(24) / 100)
+    const speech: number[] = []
+    for (let offset = 44; offset + step * 2 <= wav.length; offset += step * 2) {
+      let energy = 0
+      for (let i = 0; i < step; i++) energy += wav.readInt16LE(offset + 2 * i) ** 2
+      if (Math.sqrt(energy / step) >= 500) speech.push((offset - 44) / (step * 2))
+    }
+    const nameStart = speech.findIndex((frame, i) => i > 0 && frame - speech[i - 1]! >= 17)
+    expect(nameStart).toBeGreaterThanOrEqual(40)
+    expect(speech.length - nameStart).toBeGreaterThanOrEqual(20)
+    expect((wav.length - 44) / (step * 2) - speech.at(-1)!).toBeGreaterThan(18)
   })
 
   it('falls back to Vietnamese when a language has no table', () => {

@@ -88,6 +88,8 @@ for (const [game, title] of [
           }
           const check = () => (tall ? hit(854, 1335) : hit(810, 625))
           if (n === 1) {
+            await hit(600, tall ? 252 : 124)
+            await expect(page.locator('h1')).toContainText('Đây là từ “lá”.')
             await pick(0)
             await pick(1)
             await check()
