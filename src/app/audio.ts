@@ -125,6 +125,11 @@ export function stopCue(): void {
   stopSpeech()
 }
 
+/** A voice is playing now. */
+export function isSpeaking(): boolean {
+  return current !== null
+}
+
 /** Stops the voice and returns its waiting callbacks without calling them. */
 function stopSpeech(): (() => void)[] {
   const playing = current
