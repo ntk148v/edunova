@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { button, enableHere, point, prepare } from './hand-fixture'
 
 const targets = {
-  a: [325, 210], b: [600, 165], c: [890, 200],
-  k1: [130, 345], k2: [510, 390], k3: [1070, 380],
+  a: [850, 365], b: [665, 302], c: [390, 270],
+  k1: [835, 115], k2: [1080, 200], k3: [120, 240],
 } as const
 type Target = keyof typeof targets
 const storage = (page: Page) => page.evaluate(() => localStorage.getItem('edunova.v1'))
@@ -87,7 +87,12 @@ test('the other route preserves a previous result and the six standard levels', 
   await button(page, 'Chọn màn').click()
   await button(page, 'Màn 1').click()
   await expect(page.locator('h1')).toContainText('Màn 1/6')
-  await controller(page, hasTouch)('a')
+  const canvas = page.locator('canvas')
+  const box = (await canvas.boundingBox())!
+  const x = box.x + box.width * 420 / 1200
+  const y = box.y + box.height * 250 / 720
+  if (hasTouch) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
   await expect(button(page, 'Màn tiếp')).toBeVisible()
   await pick(page)
   await expect(page.locator('.route-tools')).toContainText('Còn 6 sợi tơ')

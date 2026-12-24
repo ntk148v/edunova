@@ -10,10 +10,10 @@ export interface Target extends Point {
   key?: string
 }
 
-export interface Perch extends Point {
-  /** The targets the silk can reach from here. */
-  reach: string[]
-}
+/** The hand attachment in the 1200 × 720 world, shared by aiming, animation and the rules. */
+export const paw = (p: Point): Point => ({ x: p.x + 70, y: p.y - 119 })
+export const RANGE = 420
+export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
 export type Goal = { kind: 'light' } | { kind: 'reach'; perch: string } | { kind: 'rescue' }
 
@@ -21,7 +21,7 @@ export interface Level {
   /** Silk available for the whole level; null never runs out. */
   silk: number | null
   goal: Goal
-  perches: Record<string, Perch>
+  perches: Record<string, Point>
   targets: Target[]
 }
 
@@ -35,76 +35,68 @@ export interface State {
 
 const lamp = (id: string, x: number, y: number, to?: string): Target => ({ id, kind: 'lantern', x, y, ...to && { to } })
 const basket = (id: string, x: number, y: number): Target => ({ id, kind: 'basket', x, y })
-const perch = (x: number, y: number, ...reach: string[]): Perch => ({ x, y, reach })
+const perch = (x: number, y: number): Point => ({ x, y })
 
 export const FREE: Level = {
   silk: null,
   goal: { kind: 'light' },
-  perches: { start: perch(130, 620, 'left', 'middle', 'right') },
-  targets: [lamp('left', 222, 306), lamp('middle', 600, 188), lamp('right', 978, 306)],
+  perches: { start: perch(530, 620) },
+  targets: [lamp('left', 260, 306), lamp('middle', 600, 188), lamp('right', 940, 306)],
 }
 
 const levels: Level[] = [
-  // 1: either lantern will do.
   {
     silk: null, goal: { kind: 'light' },
-    perches: { start: perch(130, 620, 'a', 'b') },
+    perches: { start: perch(530, 620) },
     targets: [lamp('a', 420, 250), lamp('b', 800, 250)],
   },
-  // 2: one swing to the star.
   {
     silk: null, goal: { kind: 'reach', perch: 'ledge' },
-    perches: { start: perch(130, 620, 'a'), ledge: perch(860, 540) },
-    targets: [lamp('a', 500, 210, 'ledge')],
+    perches: { start: perch(130, 620), ledge: perch(765, 555) },
+    targets: [lamp('a', 485, 245, 'ledge')],
   },
-  // 3: swing close enough, then pull.
   {
     silk: null, goal: { kind: 'rescue' },
-    perches: { start: perch(130, 620, 'a'), ledge: perch(720, 540, 'k1') },
+    perches: { start: perch(130, 620), ledge: perch(720, 540) },
     targets: [lamp('a', 430, 210, 'ledge'), basket('k1', 1030, 340)],
   },
-  // 4: three swings across the river.
   {
     silk: null, goal: { kind: 'reach', perch: 'far' },
     perches: {
-      start: perch(130, 620, 'a'), p1: perch(430, 550, 'b'), p2: perch(720, 540, 'c'), far: perch(1080, 610),
+      start: perch(130, 620), p1: perch(430, 550), p2: perch(720, 540), far: perch(1080, 610),
     },
     targets: [lamp('a', 300, 250, 'p1'), lamp('b', 600, 200, 'p2'), lamp('c', 920, 270, 'far')],
   },
-  // 5: two chicks, either side first. Pull before swinging away.
+  // Start between the chicks. Either swing brings exactly one basket into range.
   {
     silk: null, goal: { kind: 'rescue' },
-    perches: { start: perch(130, 620, 'a', 'd'), p1: perch(360, 540, 'k1', 'd'), p2: perch(860, 560, 'k2', 'a') },
-    targets: [lamp('a', 420, 220, 'p1'), lamp('d', 760, 200, 'p2'), basket('k1', 170, 340), basket('k2', 1060, 370)],
+    perches: { start: perch(530, 650), p1: perch(285, 555), p2: perch(780, 575) },
+    targets: [lamp('a', 490, 320, 'p1'), lamp('d', 720, 295, 'p2'), basket('k1', 120, 275), basket('k2', 1080, 285)],
   },
-  // 6: five threads, two good routes. Lantern d swings back home and wastes one.
+  // Five threads for two rescues. The leftmost lantern leads to a real detour.
   {
     silk: 5, goal: { kind: 'rescue' },
     perches: {
-      start: perch(130, 620, 'a', 'b', 'd'), p1: perch(360, 560, 'k1', 'b'),
-      p2: perch(650, 590, 'c', 'a'), p3: perch(920, 580, 'k2', 'a'),
+      start: perch(315, 650), p1: perch(520, 595), p2: perch(750, 650),
+      p3: perch(945, 620), detour: perch(115, 565),
     },
     targets: [
-      lamp('a', 370, 240, 'p1'), lamp('b', 610, 190, 'p2'), lamp('c', 850, 230, 'p3'), lamp('d', 510, 395, 'start'),
-      basket('k1', 140, 330), basket('k2', 1085, 360),
+      lamp('a', 715, 340, 'p1'), lamp('b', 490, 290, 'p2'), lamp('c', 1070, 350, 'p3'), lamp('d', 125, 255, 'detour'),
+      basket('k1', 640, 120), basket('k2', 1050, 115),
     ],
   },
 ]
 export const LEVELS = levels.length
 
-/**
- * Optional extra, outside the six levels: three chicks, six threads, two good routes.
- * The golden key in basket k1 opens the gate over lantern c.
- */
+/** The golden key in basket k1 opens the gate over lantern c. */
 export const TRIO: Level = {
   silk: 6, goal: { kind: 'rescue' },
   perches: {
-    start: perch(130, 630, 'a', 'b'), p1: perch(320, 635, 'k1', 'b', 'c'),
-    p2: perch(700, 640, 'k2', 'a'), p3: perch(890, 640, 'k3', 'b'),
+    start: perch(455, 655), p1: perch(655, 610), p2: perch(925, 645), p3: perch(265, 555),
   },
   targets: [
-    lamp('a', 325, 210, 'p1'), lamp('b', 600, 165, 'p2'), { ...lamp('c', 890, 200, 'p3'), key: 'k1' },
-    basket('k1', 130, 345), basket('k2', 510, 390), basket('k3', 1070, 380),
+    lamp('a', 850, 365, 'p1'), lamp('b', 665, 302, 'p2'), { ...lamp('c', 390, 270, 'p3'), key: 'k1' },
+    basket('k1', 835, 115), basket('k2', 1080, 200), basket('k3', 120, 240),
   ],
 }
 
@@ -137,7 +129,7 @@ export function shoot(level: Level, s: State, id: string): Shot {
   const target = level.targets.find(t => t.id === id)
   if (!target || s.used.includes(id) || s.silk === 0 || won(level, s)) return { kind: 'closed' }
   if (target.key && !s.used.includes(target.key)) return { kind: 'locked' }
-  if (!level.perches[s.at]!.reach.includes(id)) return { kind: 'far' }
+  if (distance(paw(level.perches[s.at]!), target) > RANGE) return { kind: 'far' }
   const state = { at: target.to ?? s.at, used: [...s.used, id], silk: s.silk === null ? null : s.silk - 1 }
   return { kind: target.kind === 'basket' ? 'pull' : target.to ? 'swing' : 'light', state }
 }

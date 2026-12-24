@@ -48,6 +48,10 @@ export const total = (p: Pick<Puzzle, 'fixed' | 'row'>, on: ReadonlySet<number>,
 /** -1 left pan is lower, 1 right pan is lower, 0 level. */
 export const tilt = (l: number, r: number) => Math.sign(r - l)
 
+/** Keep a one-carrot difference visible, and the lower pan clear of the basket row. */
+export const beamAngle = (l: number, r: number) =>
+  tilt(l, r) * (0.045 + 0.095 * Math.min(1, Math.abs(r - l) / 10))
+
 export type Verdict = 'solved' | 'first' | 'repeat' | 'count' | 'heavy' | 'light'
 
 /**

@@ -315,7 +315,7 @@ export const cues: Record<string, CueSource> = {
   'scale.6': {
     text: 'Tìm hai cách cân bằng. Rung chuông sau mỗi cặp!',
     file: 'audio/vi/scale/6.wav',
-    visualHint: 'Cặp giỏ đầu tiên hiện trên cân để bé tìm cặp khác.',
+    visualHint: 'Phép tính đầu tiên hiện phía trên cân để bé tìm cặp khác.',
   },
   'scale.pairs': {
     text: 'Tìm ba cặp cân bằng. Chọn mỗi bên một giỏ rồi rung chuông!',

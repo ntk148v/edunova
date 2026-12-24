@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { check, clampLevel, pairKey, pairsPuzzle, puzzle, tilt, type Puzzle } from '../src/games/scale/rules'
+import { beamAngle, check, clampLevel, pairKey, pairsPuzzle, puzzle, tilt, type Puzzle } from '../src/games/scale/rules'
 
 const subsets = (p: Puzzle) => Array.from({ length: 1 << p.row.length }, (_, m) =>
   new Set(p.row.flatMap((_, i) => m & (1 << i) ? [i] : [])))
@@ -59,4 +59,12 @@ describe('Ghép ba cặp', () => {
       ? ['8+1 = 5+4', '8+4 = 5+7', '8+6 = 5+9']
       : ['6+10 = 10+6', '6+5 = 10+1', '6+7 = 10+3'])
   })
+})
+
+it('tilts toward the heavier pan, with a steeper angle for a larger difference', () => {
+  expect(beamAngle(7, 7)).toBe(0)
+  expect(beamAngle(7, 8)).toBeGreaterThan(0)
+  expect(beamAngle(7, 8)).toBeLessThan(beamAngle(7, 12))
+  expect(beamAngle(8, 7)).toBe(-beamAngle(7, 8))
+  expect(beamAngle(20, 0)).toBeCloseTo(-0.14)
 })

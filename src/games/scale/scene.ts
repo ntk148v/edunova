@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { preloadArt, prepareArt } from '../art'
-import { check, clampLevel, freeRow, pairKey, pairsPuzzle, puzzle, tilt, total, type Pan, type Puzzle, type Verdict } from './rules'
+import { check, clampLevel, freeRow, pairKey, pairsPuzzle, puzzle, beamAngle, total, type Pan, type Puzzle, type Verdict } from './rules'
 
 const PIVOT = { x: 600, y: 200 }
 const ARM = 290
@@ -151,14 +151,16 @@ class Scale extends Phaser.Scene implements Controls {
     }
     if (this.verdict === 'heavy') return 'Bên trái đang nặng hơn'
     if (this.verdict === 'light') return 'Bên phải đang nặng hơn'
-    if (this.verdict === 'repeat') return this.bonus ? 'Cặp này có rồi. Tìm cặp khác' : `Cặp này có rồi: ${this.found[0]}. Tìm cặp khác`
+    if (this.verdict === 'repeat') return this.bonus
+      ? 'Cặp này có rồi. Tìm cặp khác'
+      : `Cặp này có rồi. ${this.found[0]} = ${this.board.fixed.right[0]}`
     if (this.bonus) return this.on.size === 2 ? 'Rung chuông để kiểm tra' : this.found.length ? 'Tìm cặp khác' : ''
-    if (pairs > 1 && this.found.length) return `Đã có ${this.found[0]}. Tìm cặp khác`
+    if (pairs > 1 && this.found.length) return `Đã có ${this.found[0]} = ${this.board.fixed.right[0]}. Tìm cặp khác`
     return ''
   }
 
   private swing() {
-    const to = tilt(total(this.board, this.on, 'left'), total(this.board, this.on, 'right')) * 0.14
+    const to = beamAngle(total(this.board, this.on, 'left'), total(this.board, this.on, 'right'))
     this.tweens.killTweensOf(this.lean)
     if (this.still) {
       this.lean.value = to

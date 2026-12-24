@@ -36,10 +36,10 @@ test('balance both pans, reject a duplicate pair and earn one star', async ({ pa
     for (const x of choices) await tap(x, 625)
     await bell()
     if (index === 5) {
-      await expect(status).toContainText('Đã có 6+9')
+      await expect(status).toContainText('Đã có 6+9 = 15')
       for (const x of [510, 150]) await tap(x, 625)
       await bell()
-      await expect(status).toContainText('Cặp này có rồi')
+      await expect(status).toContainText('Cặp này có rồi. 6+9 = 15')
       for (const x of [330, 690]) await tap(x, 625)
       await bell()
       await button(page, 'Chơi lại').click()

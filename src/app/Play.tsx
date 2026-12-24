@@ -168,7 +168,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
         <div className="play-frame">
           <div className="stage" ref={host} />
           {state?.route && !failed && (
-            <div className="route-tools" data-trio={state.bonus || undefined}>
+            <div className="route-tools" data-limited={state.route.remaining !== null || undefined}>
               {state.route.canUndo && <>
                 <button type="button" data-hand="undo" aria-label="Hoàn tác" data-hint={state.route.stuck || undefined}
                   onClick={() => controls.current?.dispatch({ kind: 'select', target: 'undo' })}>

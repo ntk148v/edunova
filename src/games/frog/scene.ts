@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
 import { pondArt } from './index'
-import { clampLevel, COLS, FREE, isDir, LEVELS, MAX, onPad, ROWS, run, same, SINK, step, type Cell, type Dir, type Level } from './rules'
+import { clampLevel, COLS, FREE, hint, inPond, isDir, LEVELS, MAX, onPad, ROWS, run, same, SINK, step, type Cell, type Dir, type Level } from './rules'
 
 const W = 1200
 const H = 720
@@ -20,10 +20,6 @@ const buttons: Record<Id, Point & { label?: string }> = {
   up: { x: 960, y: 260 }, left: { x: 805, y: 420 }, down: { x: 960, y: 420 }, right: { x: 1115, y: 420 },
   run: { x: 805, y: 625, label: 'Đi' }, undo: { x: 960, y: 625, label: 'Bớt 1' }, clear: { x: 1115, y: 625, label: 'Xóa hết' },
 }
-const hints = [
-  'Sang phải hai lần', 'Sang phải hai lần rồi đi lên', 'Bắt đầu bằng mũi tên lên',
-  'Rẽ lên ở lá thứ hai', 'Ghé lá trên rồi quay xuống', 'Giữ năm bước đầu, thêm lên và phải',
-]
 const angles: Record<Dir, number> = { up: 0, right: 90, down: 180, left: 270 }
 const at = ([x, y]: Cell): Point => ({ x: 105 + x * 170, y: 140 + y * 150 })
 const slot = (i: number): Point => ({ x: 58 + i * 90, y: 630 })
@@ -45,6 +41,7 @@ class Frog extends Phaser.Scene implements Controls {
   private sunk: Cell[] = []
   private count!: Phaser.GameObjects.Text
   private board: Level = FREE
+  private get slots() { return this.board.slots ?? MAX }
   private cell: Cell = FREE.start
   private got: number[] = []
   private program: Dir[] = []
@@ -63,6 +60,7 @@ class Frog extends Phaser.Scene implements Controls {
   private mistakes = 0
   private flies!: Phaser.GameObjects.Graphics
   private panel!: Phaser.GameObjects.Graphics
+  private edge!: Phaser.GameObjects.Graphics
   private frog!: Phaser.GameObjects.Container
   private labels = new Map<Id, Phaser.GameObjects.Text>()
   private motion: Phaser.Tweens.Tween | null = null
@@ -92,6 +90,7 @@ class Frog extends Phaser.Scene implements Controls {
     }).setOrigin(0.5).setDepth(4)
     this.flies = this.add.graphics().setDepth(2)
     this.panel = this.add.graphics().setDepth(3)
+    this.edge = this.add.graphics().setDepth(6)
     for (const [id, b] of Object.entries(buttons)) {
       if (!b.label) continue
       this.labels.set(id as Id, this.add.text(b.x, b.y + 40, b.label, {
@@ -154,6 +153,16 @@ class Frog extends Phaser.Scene implements Controls {
     this.drawPond()
   }
 
+  /** A red bar on the side of the pond the frog jumped over. It stays until the next action. */
+  private markEdge([x, y]: Cell) {
+    const g = this.edge.fillStyle(red)
+    const p = at([x, y])
+    if (x < 0) g.fillRoundedRect(6, p.y - 55, 16, 150, 8)
+    else if (x >= COLS) g.fillRoundedRect(704, p.y - 55, 16, 150, 8)
+    else if (y < 0) g.fillRoundedRect(p.x - 75, 52, 150, 16, 8)
+    else g.fillRoundedRect(p.x - 75, 536, 150, 16, 8)
+  }
+
   private draw() {
     this.drawPond()
     this.drawFlies()
@@ -208,7 +217,7 @@ class Frog extends Phaser.Scene implements Controls {
       const shown = !this.done && (isDir(id) || code)
       this.labels.get(id)?.setVisible(shown)
       if (!shown) continue
-      const dim = this.current !== null || (code && (isDir(id) ? this.program.length >= MAX : !this.program.length))
+      const dim = this.current !== null || (code && (isDir(id) ? this.program.length >= this.slots : !this.program.length))
       g.fillStyle(shade, 0.3).fillRoundedRect(b.x - SIZE / 2, b.y - SIZE / 2 + 8, SIZE, SIZE, 30)
       g.fillStyle(id === 'run' ? gold : cream).fillRoundedRect(b.x - SIZE / 2, b.y - SIZE / 2, SIZE, SIZE, 30)
       g.lineStyle(6, ink).strokeRoundedRect(b.x - SIZE / 2, b.y - SIZE / 2, SIZE, SIZE, 30)
@@ -224,7 +233,7 @@ class Frog extends Phaser.Scene implements Controls {
       if (dim) g.fillStyle(cream, 0.6).fillRoundedRect(b.x - SIZE / 2 + 3, b.y - SIZE / 2 + 3, SIZE - 6, SIZE - 6, 28)
     }
     if (!code) return
-    for (let i = 0; i < MAX; i++) {
+    for (let i = 0; i < this.slots; i++) {
       const p = slot(i)
       const dir = this.program[i]
       g.fillStyle(i === this.current ? gold : cream, dir ? 1 : 0.6).fillRoundedRect(p.x - 40, p.y - 40, 80, 80, 18)
@@ -239,7 +248,7 @@ class Frog extends Phaser.Scene implements Controls {
     const goal = this.board.flies.length ? 'Gom hết đom đóm rồi về hoa sen' : 'Đưa ếch về hoa sen'
     const status = !code ? 'Chơi tự do. Chọn mũi tên để ếch nhảy'
       : this.done ? 'Giỏi quá, ếch về nhà rồi'
-      : `${this.board.sinking ? 'Thử thách thêm' : `Thử thách ${this.level}`}. ${this.note || goal}. Đã xếp ${this.program.length} trên ${MAX} mũi tên`
+      : `${this.board.sinking ? 'Thử thách thêm' : `Thử thách ${this.level}`}. ${this.note.replace(/!?\n/, '. ') || goal}. Đã xếp ${this.program.length} trên ${this.slots} mũi tên`
     this.feedback.setText(code && !this.done ? this.note : '')
     this.port.onState?.({
       task: this.task, skill: 'sequencing', status,
@@ -274,6 +283,7 @@ class Frog extends Phaser.Scene implements Controls {
         this.home()
         this.note = 'Chọn Đi để thử lại'
         this.trail = []
+        this.edge.clear()
         this.draw()
       }
     } else if (action.kind === 'select' && this.current === null) this.select(action.target)
@@ -287,7 +297,7 @@ class Frog extends Phaser.Scene implements Controls {
       return
     }
     if (isDir(id)) {
-      if (this.program.length >= MAX) {
+      if (this.program.length >= this.slots) {
         this.note = 'Hàng đã đầy. Chọn Đi hoặc Bớt 1'
         return
       }
@@ -298,6 +308,7 @@ class Frog extends Phaser.Scene implements Controls {
     this.note = ''
     this.failed = null
     this.trail = []
+    this.edge.clear()
     this.home()
     this.port.effect?.('pop')
     if (id === 'run') {
@@ -369,13 +380,17 @@ class Frog extends Phaser.Scene implements Controls {
         this.trail.push(next.cell)
         this.drawPond()
         this.port.effect?.('pop')
-      } else this.frog.setAlpha(0.45)
+      } else {
+        this.frog.setAlpha(0.45)
+        if (!inPond(next.cell)) this.markEdge(next.cell)
+      }
       // A short rest so the child can match the lit arrow with the hop.
       this.wait = this.time.delayedCall(next.water ? 800 : 220, () => this.play(i + 1, result))
     })
   }
 
-  private finish({ steps, end }: ReturnType<typeof run>) {
+  private finish(result: ReturnType<typeof run>) {
+    const { steps, end } = result
     if (end === 'home') {
       this.current = null
       this.done = true
@@ -391,7 +406,7 @@ class Frog extends Phaser.Scene implements Controls {
         : steps.at(-1) && same(steps.at(-1)!.cell, this.board.home) ? 'Còn đom đóm chưa gom' : 'Chưa tới hoa sen!'
       if (!this.board.sinking && ++this.mistakes >= 2) {
         this.hinted = true
-        this.note = hints[this.level - 1]!
+        this.note += `\n${hint(this.level, this.program, result)}`
       }
       this.home()
       this.draw()
@@ -440,6 +455,7 @@ class Frog extends Phaser.Scene implements Controls {
     this.program = [...this.board.program]
     this.failed = null
     this.trail = []
+    this.edge.clear()
     this.mistakes = 0
     this.note = this.program.length ? 'Thử Đi rồi sửa lỗi' : ''
     this.layout()

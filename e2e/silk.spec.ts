@@ -26,7 +26,7 @@ test('a stable fold fires once, and a tracking loss cancels a locked shot', asyn
   await expect(page.locator('.camera-guide')).toBeVisible()
   await point(page, 'html')
   await expect(page.locator('.camera-guide')).toBeHidden()
-  const pose = (shape: 'open' | 'silk', hands = 1) => point(page, 'canvas', 222 / 1200, 306 / 720, hands, shape)
+  const pose = (shape: 'open' | 'silk', hands = 1) => point(page, 'canvas', 260 / 1200, 306 / 720, hands, shape)
   await pose('open')
   await expect(status).toContainText('Đã ngắm')
   await page.waitForTimeout(750)
@@ -69,14 +69,14 @@ test('six river challenges, undo, star, replay and private age switch', async ({
     else await page.mouse.click(px, py)
   }
   const routes = [
-    [[420,250]], [[500,210]], [[430,210],[1030,340]],
-    [[300,250],[600,200],[920,270]], [[420,220],[170,340],[760,200],[1060,370]],
-    [[370,240],[140,330],[610,190],[850,230],[1085,360]],
+    [[420,250]], [[485,245]], [[430,210],[1030,340]],
+    [[300,250],[600,200],[920,270]], [[490,320],[120,275],[720,295],[1080,285]],
+    [[715,340],[640,120],[490,290],[1070,350],[1050,115]],
   ] as const
   for (const [i, route] of routes.entries()) {
     await expect(page.locator('h1')).toContainText('Màn ' + (i + 1) + '/6')
     if (i === 5) {
-      await fire(510,395)
+      await fire(125,255)
       await expect(page.getByRole('status')).toContainText('Hết đường')
       await click('Hoàn tác')
       await expect(page.getByRole('status')).toContainText('Còn 5 sợi')
@@ -116,9 +116,9 @@ test('camera interruption keeps a completed silk round out of progress', async (
   await page.waitForTimeout(250)
   await point(page, 'html')
   await expect(page.locator('.camera-guide')).toBeHidden()
-  await point(page, 'canvas', 500 / 1200, 210 / 720)
+  await point(page, 'canvas', 485 / 1200, 245 / 720)
   await expect(page.getByRole('status')).toContainText('Đã ngắm')
-  await point(page, 'canvas', 500 / 1200, 210 / 720, 1, 'silk')
+  await point(page, 'canvas', 485 / 1200, 245 / 720, 1, 'silk')
   await expect(button(page, 'Chơi lại')).toBeVisible()
   await button(page, 'Thoát').click()
   expect(await page.evaluate(() => localStorage.getItem('edunova.v1'))).toBeNull()
@@ -153,14 +153,14 @@ test('hand picks the adventure, undoes a detour and rescues the right chick firs
     await point(page, 'canvas', x / 1200, y / 720, 1, 'silk')
     await expect(status).toContainText(`Đã bắn ${++shots} lần`)
   }
-  await fire(510, 395)
+  await fire(125, 255)
   await hold('undo')
   await expect(status).toContainText('Còn 5 sợi')
-  await fire(610, 190)
-  await fire(850, 230)
-  await fire(1085, 360)
-  await fire(370, 240)
-  await fire(140, 330)
+  await fire(490, 290)
+  await fire(1070, 350)
+  await fire(1050, 115)
+  await fire(715, 340)
+  await fire(640, 120)
   await expect(button(page, 'Chơi lại')).toBeVisible()
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')

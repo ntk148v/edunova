@@ -2,11 +2,11 @@ import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
 import { preloadArt, prepareArt } from '../art'
-import { clamp, FREE, levelAt, shoot, solve, start, TRIO, won, type Level, type Point, type State, type Target } from './rules'
+import { clamp, distance, FREE, levelAt, paw, RANGE, shoot, solve, start, TRIO, won, type Level, type Point, type State, type Target } from './rules'
 
 const W = 1200
 const H = 720
-const REACH_RADIUS = 110
+const HIT_RADIUS = 110
 const gold = 0xffd76a
 const cream = 0xfffadd
 const shade = 0x5e3b25
@@ -52,8 +52,6 @@ const bend = (a: Point, c: Point, b: Point, t: number): Point => ({
   x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t ** 2 * b.x,
   y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t ** 2 * b.y,
 })
-/** Where the hero holds the silk, above the feet. */
-const paw = (p: Point): Point => ({ x: p.x + 70, y: p.y - 119 })
 /** The control point of a swing: it dips below the lantern. */
 const dip = (from: Point, lantern: Point, to: Point): Point => ({
   x: lantern.x, y: Math.min(700, Math.max(from.y, to.y) + 80),
@@ -129,10 +127,8 @@ class Silk extends Phaser.Scene implements Controls {
     this.stop()
     this.layer.removeAll(true)
     this.props.clear()
-    // In the extra challenge the long basket cords pass behind the lanterns.
-    const targets = this.bonus
-      ? [...this.board.targets].sort((a, b) => Number(a.kind === 'lantern') - Number(b.kind === 'lantern'))
-      : this.board.targets
+    // Hang the longest cords first, behind the chicks and key higher up.
+    const targets = [...this.board.targets].sort((a, b) => b.y - a.y)
     for (const t of targets) this.props.set(t.id, t.kind === 'lantern' ? this.lantern(t) : this.nest(t))
     this.settle()
   }
@@ -221,8 +217,7 @@ class Silk extends Phaser.Scene implements Controls {
     const baskets = this.board.targets.filter(t =>
       t.kind === 'basket' && t.id !== pulling && this.state.used.includes(t.id))
     baskets.forEach((_, i) => {
-      // The extra challenge has its low perches on the left, so its friends wait on the right.
-      const chick = this.add.image((this.bonus ? 994 : 72) + i * 75, 699, 'playthings', 'chick').setOrigin(0.5, 1)
+      const chick = this.add.image((this.bonus ? 45 : 72) + i * 72, 699, 'playthings', 'chick').setOrigin(0.5, 1)
       chick.setScale(64 / chick.width)
       this.rescued.add(chick)
     })
@@ -230,6 +225,16 @@ class Silk extends Phaser.Scene implements Controls {
 
   private drawGlows() {
     const g = this.glows.clear()
+    const hand = paw(this.board.perches[this.state.at]!)
+    if (!this.done && this.board.targets.some(t =>
+      !this.state.used.includes(t.id) && distance(hand, t) > RANGE)) {
+      // Dashed limit through the play field, centred at the same paw as the shot.
+      for (let i = 0; i < 96; i++) {
+        const angle = i * Math.PI / 48
+        g.lineStyle(7, shade, 0.24).beginPath().arc(hand.x, hand.y, RANGE, angle, angle + 0.032).strokePath()
+        g.lineStyle(4, cream, 0.94).beginPath().arc(hand.x, hand.y, RANGE, angle, angle + 0.032).strokePath()
+      }
+    }
     const halo = (p: Point, r: number) => {
       g.fillStyle(0xfff3b0, 0.28).fillCircle(p.x, p.y, r + 16)
       g.fillStyle(cream, 0.42).fillCircle(p.x, p.y, r)
@@ -237,7 +242,7 @@ class Silk extends Phaser.Scene implements Controls {
     }
     for (const t of this.board.targets) {
       if (this.task === 'free' || this.done) {
-        if (this.state.used.includes(t.id)) halo(t, 100)
+        if (t.kind === 'lantern' && this.state.used.includes(t.id)) halo(t, 100)
       } else if ('state' in shoot(this.board, this.state, t.id)) halo(t, 84)
     }
     // The extra challenge never gives the answer away.
@@ -262,8 +267,9 @@ class Silk extends Phaser.Scene implements Controls {
     if (this.aim === null) return
     const t = this.board.targets.find(q => q.id === this.aim)
     if (!t) return
+    const shot = this.task === 'free' ? null : shoot(this.board, this.state, t.id)
     const r = 96
-    this.lock.lineStyle(10, gold).strokeCircle(t.x, t.y, r)
+    this.lock.lineStyle(10, shot?.kind === 'far' || shot?.kind === 'locked' ? shade : gold).strokeCircle(t.x, t.y, r)
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2
       this.lock.lineBetween(t.x + Math.cos(a) * (r - 14), t.y + Math.sin(a) * (r - 14),
@@ -271,12 +277,19 @@ class Silk extends Phaser.Scene implements Controls {
     }
     const from = this.board.perches[this.state.at]!
     const hand = paw(from)
-    const middle = { x: (hand.x + t.x) / 2, y: (hand.y + t.y) / 2 }
-    const shot = this.task === 'free' ? null : shoot(this.board, this.state, t.id)
     if (shot?.kind === 'swing') {
       const to = this.board.perches[shot.state.at]!
       this.dots(g, from, dip(from, t, to), to)
-    } else this.dots(g, hand, middle, t, shot?.kind === 'far' || shot?.kind === 'locked' ? 0.5 : 1)
+    } else {
+      const end = this.endpoint(hand, t)
+      this.dots(g, hand, { x: (hand.x + end.x) / 2, y: (hand.y + end.y) / 2 }, end)
+    }
+  }
+
+  private endpoint(hand: Point, t: Point): Point {
+    const d = distance(hand, t)
+    if (d <= RANGE) return t
+    return { x: hand.x + (t.x - hand.x) * RANGE / d, y: hand.y + (t.y - hand.y) * RANGE / d }
   }
 
   private thread(a: Point, b: Point, sag = 30) {
@@ -347,7 +360,7 @@ class Silk extends Phaser.Scene implements Controls {
     if (this.done || x < 0 || y < 0 || x > W || y > H) return null
     const near = (p: Point) => Math.hypot(x - p.x, y - p.y)
     let target: string | null = null
-    let best = REACH_RADIUS
+    let best = HIT_RADIUS
     for (const t of this.board.targets) {
       // A rescued basket is gone. In free play every lantern stays open.
       if (this.task !== 'free' && this.state.used.includes(t.id)) continue
@@ -425,7 +438,7 @@ class Silk extends Phaser.Scene implements Controls {
         this.port.cue?.('silk.locked')
       }
       const hand = paw(this.hero)
-      return this.animate(bend(hand, hand, t, 0.6))
+      return this.animate(this.endpoint(hand, t))
     }
     this.locked = false
     const before = this.state

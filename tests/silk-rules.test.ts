@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, FREE, TRIO, levelAt, LEVELS, shoot, solve, start, won, type Level, type State } from '../src/games/silk/rules'
+import { clamp, FREE, paw, RANGE, TRIO, levelAt, LEVELS, shoot, solve, start, won, type Level, type State } from '../src/games/silk/rules'
 
 function play(level: Level, ids: string[]) {
   let state: State = start(level)
@@ -29,13 +29,62 @@ describe('silk rules', () => {
   })
 
   it('keeps targets apart and lanterns where free play expects them', () => {
-    expect(FREE.targets.map(t => [t.x, t.y])).toEqual([[222, 306], [600, 188], [978, 306]])
+    expect(FREE.targets.map(t => [t.x, t.y])).toEqual([[260, 306], [600, 188], [940, 306]])
     for (let n = 1; n <= LEVELS; n++) {
       const { targets } = levelAt(n)
       for (const a of targets) for (const b of targets) {
         if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(180)
       }
     }
+  })
+
+  it('uses the shooting hand for every distance check, including dead ends', () => {
+    for (const level of [FREE, ...solutions.map((_, i) => levelAt(i + 1)), TRIO]) {
+      function visit(state: State) {
+        if (won(level, state) || state.silk === 0) return
+        const perch = level.perches[state.at]!
+        const hand = paw(perch)
+        let closestMiss = Infinity
+        let longestHit = 0
+        for (const target of level.targets) {
+          if (state.used.includes(target.id)) continue
+          const shot = shoot(level, state, target.id)
+          if (target.key && !state.used.includes(target.key)) {
+            expect(shot.kind).toBe('locked')
+            continue
+          }
+          const d = Math.hypot(hand.x - target.x, hand.y - target.y)
+          const fromHero = Math.hypot(perch.x - target.x, perch.y - 90 - target.y)
+          // Leave a visible margin on both sides of the painted reach circle.
+          if ('state' in shot) {
+            expect(d).toBeLessThan(RANGE - 15)
+            if (shot.kind === 'swing') {
+              const landing = paw(level.perches[shot.state.at]!)
+              expect(Math.hypot(landing.x - target.x, landing.y - target.y)).toBeLessThanOrEqual(RANGE)
+            }
+            longestHit = Math.max(longestHit, fromHero)
+            visit(shot.state)
+          } else {
+            expect(shot.kind).toBe('far')
+            expect(d).toBeGreaterThan(RANGE + 15)
+            closestMiss = Math.min(closestMiss, fromHero)
+          }
+        }
+        expect(longestHit).toBeLessThan(closestMiss)
+      }
+      visit(start(level))
+    }
+  })
+
+  it('treats the boundary itself as reachable and ignores the target name', () => {
+    const original = levelAt(3)
+    const hand = paw(original.perches.start!)
+    const targets = [RANGE, RANGE + 1].map((d, i) => ({
+      id: String(i), kind: 'basket' as const, x: hand.x + d, y: hand.y,
+    }))
+    const board = { ...original, targets }
+    expect(shoot(board, start(board), '0').kind).toBe('pull')
+    expect(shoot(board, start(board), '1').kind).toBe('far')
   })
 
   it('costs no silk for a far target and allows one shot per target', () => {

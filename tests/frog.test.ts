@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampLevel, LEVELS, MAX, onPad, run, SINK, type Dir } from '../src/games/frog/rules'
+import { clampLevel, hint, inPond, LEVELS, MAX, onPad, run, SINK, type Dir } from '../src/games/frog/rules'
 
 const parse = (s: string) => [...s].map(c => ({ U: 'up', D: 'down', L: 'left', R: 'right' })[c] as Dir)
 const answers = ['RR', 'RRUU', 'URRDR', 'RURDR', 'RUDRDUR', 'UURRDUR']
@@ -27,6 +27,43 @@ describe('frog rules', () => {
     const level = LEVELS[5]!
     expect(run(level, level.program).end).toBe('water')
     expect(run(level, parse('UURDRUR')).end).toBe('home')
+  })
+
+  it('wins level 1 with exactly two commands', () => {
+    expect(LEVELS[0]!.slots).toBe(2)
+    expect(run(LEVELS[0]!, parse('RLRR')).end).toBe('short')
+    expect(run(LEVELS[0]!, parse('RRL')).steps).toHaveLength(2)
+  })
+
+  it('leaves commands after the goal unused on later levels', () => {
+    const result = run(LEVELS[1]!, parse('RRUUL'))
+    expect(result.end).toBe('home')
+    expect(result.steps).toHaveLength(4)
+  })
+
+  it('stops at the lotus while a firefly remains', () => {
+    const result = run(LEVELS[3]!, parse('RRRL'))
+    expect(result.end).toBe('short')
+    expect(result.steps).toHaveLength(3)
+  })
+
+  it('has no unreachable pad on level 6', () => {
+    expect(onPad(LEVELS[5]!, [3, 2])).toBe(false)
+  })
+
+  it('tells a jump over the pond edge from a gap', () => {
+    expect([[-1, 0], [4, 0], [0, -1], [0, 3]].some(([x, y]) => inPond([x!, y!]))).toBe(false)
+    expect(inPond([3, 2])).toBe(true)
+  })
+
+  it('hints from what the program did', () => {
+    const say = (n: number, code: string) => hint(n, parse(code), run(LEVELS[n - 1]!, parse(code)))
+    expect(say(2, 'RRUR')).toBe('Rẽ lên theo lá nhé')
+    expect(say(2, 'RU')).toBe('Đi ngang tới lá cuối')
+    expect(say(2, 'RR')).toBe('Đi tiếp theo lá nhé')
+    expect(say(4, 'RRR')).toBe('Ghé đom đóm ở trên')
+    expect(say(5, 'RU')).toBe('Gom cả 2 đom đóm nhé')
+    expect(say(6, 'UURRDUU')).toBe('Theo lá tới hoa sen')
   })
 
   it('clamps the level', () => {

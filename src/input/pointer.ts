@@ -25,6 +25,11 @@ export function connectPointer(canvas: HTMLCanvasElement, controls: Controls) {
     return toScene(e.clientX, e.clientY, canvas.getBoundingClientRect())
   }
 
+  // A last tap can put Replay under the same finger before the browser synthesizes a click.
+  if (controls.isSilkTarget) {
+    canvas.addEventListener('touchend', e => e.preventDefault(), { passive: false, signal })
+  }
+
   canvas.addEventListener('pointerdown', e => {
     if (!e.isPrimary || active) return cancel()
     if (e.button !== 0) return
