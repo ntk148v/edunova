@@ -7,3 +7,4 @@ test-results/
 playwright-report/
 .env*
 docs/pilot/private/
+docs/handoff.md

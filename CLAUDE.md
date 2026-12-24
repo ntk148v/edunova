@@ -1,6 +1,6 @@
 # EduNova
 
-Trao đổi với người dùng bằng tiếng Việt. Khi tiếp quản, đọc phần **Đọc trước khi tiếp tục** và **Bản đồ mã nguồn** trong [docs/handoff.md](docs/handoff.md), rồi đọc mốc mới nhất ở cuối tệp. Các mục lịch sử ghi lại quyết định ở thời điểm đó. Ưu tiên yêu cầu mới nhất của người dùng và kiểm tra lại trạng thái thực tế.
+Trao đổi với người dùng bằng tiếng Việt. Khi tiếp quản, đọc phần **Đọc trước khi tiếp tục** trong `docs/handoff.md` rồi đọc mốc mới nhất ở cuối tệp. Tệp này chỉ nằm trên máy, không theo dõi bằng Git. Đọc **Bản đồ mã nguồn** trong [docs/phat-trien.md](docs/phat-trien.md#bản-đồ-mã-nguồn). Các mục lịch sử ghi lại quyết định ở thời điểm đó. Ưu tiên yêu cầu mới nhất của người dùng và kiểm tra lại trạng thái thực tế.
 
 - Kiểm tra Git, cả tệp chưa theo dõi, và bản đang chạy trước khi sửa. Giữ thay đổi của người dùng. Làm việc trên `main` cục bộ, chưa push.
 - Giữ nguyên 5173, 4178, HTTPS, Tailscale Serve và `dist/` ở gốc. Dựng và kiểm thử trong bản sao tạm theo [quy trình kiểm tra](docs/release.md). Không công khai ứng dụng.

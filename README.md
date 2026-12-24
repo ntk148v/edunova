@@ -28,11 +28,11 @@ EduNova là bộ trò chơi học tập bằng tiếng Việt cho trẻ 1–8 tu
 |---|---|---|
 | **Ba mẹ, gia đình** | Cách chơi từng trò, chơi bằng camera, mục Phụ huynh | [Hướng dẫn chơi](docs/huong-dan-choi.md) |
 | **Giáo viên, người quan sát thử nghiệm** | Kiểm tra thiết bị, nghe giọng đọc, quan sát tại nhà, tổng hợp ẩn danh | [Kiểm tra thiết bị](docs/pilot/kiem-tra-thiet-bi.md) · [Phiếu quan sát](docs/pilot/quan-sat-bua-tiec-tho-con.md) · [Mẫu tổng hợp](docs/pilot/tong-hop.md) |
-| **Người phát triển** | Chạy cục bộ, kiểm thử, cấu trúc mã | [Phát triển](docs/phat-trien.md) · [Bản đồ mã nguồn](docs/handoff.md#bản-đồ-mã-nguồn) |
-| **Người phát hành, vận hành** | Kiểm tra trước khi triển khai, bản đang chạy, cách khôi phục | [Kiểm tra và phát hành](docs/release.md) · [Bàn giao](docs/handoff.md) |
+| **Người phát triển** | Chạy cục bộ, kiểm thử, cấu trúc mã | [Phát triển](docs/phat-trien.md) · [Bản đồ mã nguồn](docs/phat-trien.md#bản-đồ-mã-nguồn) |
+| **Người phát hành, vận hành** | Kiểm tra trước khi triển khai và lịch sử các lần kiểm tra | [Kiểm tra và phát hành](docs/release.md) |
 | **Người làm tranh, giọng đọc** | Nguồn tranh, thông số giọng Piper, quyền sử dụng | [Tài nguyên](docs/assets.md) |
 | **Người thiết kế sản phẩm** | Thiết kế ban đầu và các đợt mở rộng | [Thiết kế MVP](docs/superpowers/specs/2026-12-22-edunova-mvp-design.md) · [Nhóm 6–8 tuổi](docs/superpowers/specs/2026-12-24-edunova-6-8-design.md) · [Thám tử Nova](docs/superpowers/specs/2026-12-24-nova-detective.md) |
-| **Claude hoặc agent tiếp quản** | Quy tắc làm việc và trạng thái mới nhất | [`CLAUDE.md`](CLAUDE.md) · [Bàn giao](docs/handoff.md) |
+| **Claude hoặc agent tiếp quản** | Quy tắc làm việc | [`CLAUDE.md`](CLAUDE.md) |
 
 ## Chạy thử nhanh
 
