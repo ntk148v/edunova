@@ -28,11 +28,11 @@ Chọn **6–8 tuổi**, **Chơi ngay**, rồi **Biệt đội Tơ**. Dùng `?ba
 
 - Nhấp hoặc chạm một đích. Với camera, đưa một tay vào giữa rồi xòe tay ngắm. Khi có vòng vàng, duỗi ngón trỏ và út, gập ngón giữa và áp út. Thả lỏng ngón cái. Xòe tay lại sau mỗi lần bắn và sau khi mất dấu. Giữ yên trên nút để chọn.
 - Màn 1 thắp đèn. Màn 2 bắn vào đèn để đu. Màn 3 đu tới gần rồi kéo giỏ gà. Màn 4 nối ba nhịp đu. Màn 5 cứu cả hai bạn. Màn 6 chỉ có năm sợi tơ. Có nhiều đường đi và không giới hạn thời gian.
-- Vòng sáng đánh dấu đích trong tầm. Mỗi đèn trong thử thách dùng được một lần. Bắn quá xa không tốn tơ. Dùng mũi tên cong để lùi một bước hoặc mũi tên tròn để làm lại từ đầu.
+- Đường nét đứt cho biết tơ vươn tới đâu tính từ tay Tơ. Đèn và giỏ bắn được có vòng sáng. Đu sang bến mới để đưa giỏ vào tầm. Mỗi đèn trong thử thách dùng được một lần. Bắn quá xa không tốn tơ. Dùng mũi tên cong để lùi một bước hoặc mũi tên tròn để làm lại từ đầu.
 
 **Cứu ba bạn** là nhiệm vụ tự chọn trong **Chọn màn**. Bé có sáu sợi tơ. Kéo giỏ có chìa khóa để vừa cứu gà con vừa mở cổng. Nếu đi vào ngõ cụt, bé có thể lùi từng bước hoặc làm lại. Chơi nhiệm vụ này không thay đổi sao và kết quả đã lưu.
 
-[Xem bảng chọn và nhiệm vụ trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-trio.jpg)
+[Xem tầm bắn, hai bến đáp và ảnh ba trò trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-reach.jpg)
 
 Hai bản đồ tính sao riêng. Cả nhà dùng chung kết quả trên thiết bị. Không hỏi ngày sinh hay lưu nhóm tuổi. `?pilot` vẫn vào bản quan sát riêng của Bữa tiệc thỏ con.
 

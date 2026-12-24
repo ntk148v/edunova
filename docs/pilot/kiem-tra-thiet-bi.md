@@ -62,15 +62,15 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 ### Nhiệm vụ Cứu ba bạn
 
 - [ ] Trong Chọn màn, giữ tay giữa màn hình rồi chọn nút ba gà con. Kiểm tra cả khi bật chế độ gia đình và cầm điện thoại ngang.
-- [ ] Bắn thử cổng khóa. Nghe lời báo và thử Nghe lại. Bắn hụt không tốn tơ. Tắt tiếng rồi tìm giỏ có dấu chìa khóa.
-- [ ] Từ đèn trái, kéo giỏ chìa khóa. Thử hoàn tác để kiểm tra cổng đóng lại. Từ đèn trái, đi thẳng sang đèn giữa để thử nút lùi ở ngõ cụt.
-- [ ] Cứu đủ ba bạn. Thử Chơi lại, Chọn màn, Thoát và xác nhận sao cùng kết quả cũ không đổi. Kiểm tra camera đã tắt.
+- [ ] Kiểm tra cả ba giỏ ở ngoài tầm lúc đầu. Bắn thử cổng khóa. Nghe lời báo và thử Nghe lại. Bắn hụt không tốn tơ. Tắt tiếng rồi tìm giỏ có dấu chìa khóa.
+- [ ] Từ đèn phải, kéo giỏ chìa khóa. Thử hoàn tác để kiểm tra cổng đóng lại. Từ đèn phải, đi thẳng sang đèn giữa để thử nút lùi ở ngõ cụt.
+- [ ] Chạm giỏ cuối khi cầm ngang. Kiểm tra màn thắng đứng yên. Thử Chơi lại, Chọn màn, Thoát và xác nhận sao cùng kết quả cũ không đổi. Kiểm tra camera đã tắt.
 
 ## Cân bằng cà rốt và Ếch con tìm đường
 
 - [ ] Thử từng trò bằng chạm và camera. Giữ tay trên một giỏ hoặc mũi tên chỉ chọn một lần. Rời khỏi rồi quay lại để chọn lần nữa.
-- [ ] Màn 5 của cân cần một giỏ mỗi bên. Ở màn 6 thử lại hai giỏ theo thứ tự ngược, kiểm tra bé cần tìm cặp khác.
-- [ ] Thử màn 6 của ếch. Giữ tay trên Đi khi ếch rơi xuống nước. Kiểm tra bước 6 được đánh dấu, chương trình không tự chạy lại. Bớt một lệnh, thêm lên và phải rồi chạy lại.
+- [ ] Màn 5 của cân cần một giỏ mỗi bên. Ở màn 6 thử lại hai giỏ theo thứ tự ngược, kiểm tra phép tính đầu vẫn hiện và bé cần tìm cặp khác.
+- [ ] Kiểm tra ếch có hai ô ở màn 1. Ở màn 4, đi thẳng tới sen phải báo thiếu đom đóm. Thử màn 6. Giữ tay trên Đi khi ếch rơi xuống nước. Kiểm tra bước 6 được đánh dấu, chương trình không tự chạy lại. Bớt một lệnh, thêm lên và phải rồi chạy lại.
 - [ ] Thoát mỗi trò và kiểm tra đèn camera tắt. Đổi nhóm tuổi, kiểm tra bản đồ năm trò cũ và sao của từng nhóm.
 
 ### Ghép ba cặp và Lá chìm
