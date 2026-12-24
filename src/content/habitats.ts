@@ -21,3 +21,25 @@ export interface Habitat {
   animals: Animal[]
   hides: [Hide, Hide, Hide]
 }
+
+export const meetCue = (animal: Animal) => `tiny.${animal.id}_meet`
+export const whereCue = (animal: Animal) => `tiny.${animal.id}_where`
+
+/** Released habitats. Add one with its art, frames and voice lines; the scenes need no change. */
+export const habitats: Habitat[] = [
+  {
+    id: 'farm',
+    title: 'Nông trại',
+    animals: [
+      { id: 'chicken', name: 'gà' },
+      { id: 'duck', name: 'vịt' },
+      { id: 'cow', name: 'bò' },
+      { id: 'pig', name: 'lợn' },
+    ],
+    hides: [
+      { id: 'straw', name: 'đống rơm' },
+      { id: 'barn', name: 'cửa chuồng' },
+      { id: 'bush', name: 'bụi cây' },
+    ],
+  },
+]

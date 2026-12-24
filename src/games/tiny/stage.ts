@@ -1,0 +1,125 @@
+import Phaser from 'phaser'
+import type { Habitat, Region } from '../../content/habitats'
+import { asset } from '../../runtime/registry'
+import type { TinyPort, TinyTargets } from '../../runtime/tiny'
+import { fitBoard } from '../boardDisplay'
+
+const VALLEY = 'art/common/valley.png'
+/** Placeholder colours from theme.css (gold, carrot, accent), only until a habitat has its art. */
+const PLACEHOLDER = [0xffd463, 0xf08a4b, 0x2f8a7e]
+export const ink = '#123f3c'
+
+export type Figure = Phaser.GameObjects.Container
+
+/** A rectangle in scene units, centred on x, y. */
+export type Spot = { x: number; y: number; w: number; h: number }
+export const inside = (spot: Spot, x: number, y: number) =>
+  Math.abs(spot.x - x) <= spot.w / 2 && Math.abs(spot.y - y) <= spot.h / 2
+
+/**
+ * The shared toddler stage: the habitat backdrop, figures drawn from the habitat sheet or as
+ * placeholders, gentle motion, and a 720 or 1500 high board. Touch stays in the 1200 × 720 app frame.
+ */
+export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
+  protected readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  protected tall = false
+  private background!: Phaser.GameObjects.Image
+  private waits: (() => void)[] = []
+
+  protected abstract readonly intro: string
+  protected abstract build(): void
+  protected abstract layout(tall: boolean): void
+  abstract hitTest(x: number, y: number): string | null
+  abstract tap(target: string): void
+
+  constructor(protected port: TinyPort, protected habitat: Habitat, key: string) {
+    super(key)
+  }
+
+  preload() {
+    this.load.image('tiny-backdrop', asset(this.habitat.backdrop ?? VALLEY))
+    if (this.habitat.sheet) this.load.image('tiny-sheet', asset(this.habitat.sheet))
+  }
+
+  create() {
+    if (!this.textures.exists('tiny-backdrop') || (this.habitat.sheet && !this.textures.exists('tiny-sheet'))) {
+      return this.port.onError()
+    }
+    const cancel = () => this.waits.splice(0).forEach(stop => stop())
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cancel)
+    this.events.once(Phaser.Scenes.Events.DESTROY, cancel)
+    this.background = this.add.image(600, 360, 'tiny-backdrop')
+    this.build()
+    fitBoard(this, tall => {
+      this.tall = tall
+      const height = tall ? 1500 : 720
+      this.background
+        .setY(height / 2)
+        .setScale(Math.max(1200 / this.background.width, height / this.background.height))
+      this.layout(tall)
+    })
+    this.port.ready(this)
+    this.port.cue(this.intro)
+  }
+
+  /** Keep a cancel function until the scene ends. */
+  protected keep(stop: () => void) {
+    this.waits.push(stop)
+  }
+
+  /** An animal or a hide from the habitat sheet, or a soft placeholder disc with its name. */
+  protected figure(item: { id: string; name: string; frame?: Region }, size: number, tint = 0): Figure {
+    const box = this.add.container(0, 0)
+    if (item.frame && this.textures.exists('tiny-sheet')) {
+      const texture = this.textures.get('tiny-sheet')
+      if (!texture.has(item.id)) texture.add(item.id, 0, ...item.frame)
+      const picture = this.add.image(0, 0, 'tiny-sheet', item.id)
+      picture.setScale(size / Math.max(picture.width, picture.height))
+      box.add(picture)
+    } else {
+      box.add(this.add.circle(0, 0, size / 2, PLACEHOLDER[tint % PLACEHOLDER.length]!).setStrokeStyle(6, 0xfff5df))
+      box.add(this.add.text(0, 0, item.name, {
+        fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '40px', color: ink, resolution: 2,
+      }).setOrigin(0.5))
+    }
+    return box
+  }
+
+  /** Remember where a figure rests, so repeated motion always returns there. */
+  protected place(figure: Figure, x: number, y: number) {
+    this.tweens.killTweensOf(figure)
+    figure.setPosition(x, y).setScale(1).setAngle(0).setData('y', y)
+  }
+
+  /** A small hop with a squash. Reduced motion: a gentle swell only. */
+  protected hop(figure: Figure, height = 60) {
+    const y = figure.getData('y') as number
+    this.tweens.killTweensOf(figure)
+    figure.setPosition(figure.x, y).setScale(1).setAngle(0)
+    if (this.still) {
+      this.tweens.add({ targets: figure, scale: 1.06, duration: 160, yoyo: true, ease: 'Sine.easeOut' })
+      return
+    }
+    this.tweens.add({
+      targets: figure, y: y - height, scaleX: 0.94, scaleY: 1.08,
+      duration: 260, yoyo: true, ease: 'Sine.easeOut',
+    })
+  }
+
+  /** A short rustle for a hide. Reduced motion: a gentle swell only. */
+  protected rustle(figure: Figure) {
+    this.tweens.killTweensOf(figure)
+    figure.setScale(1).setAngle(0)
+    if (this.still) {
+      this.tweens.add({ targets: figure, scale: 1.04, duration: 140, yoyo: true })
+      return
+    }
+    this.tweens.add({ targets: figure, angle: { from: -4, to: 4 }, duration: 90, yoyo: true, repeat: 2,
+      onComplete: () => figure.setAngle(0) })
+  }
+
+  /** Speak only when nothing else speaks: a tap during a voice still shows and sounds. */
+  protected say(id: string, ended?: () => void) {
+    if (!this.port.speaking()) this.port.cue(id, ended)
+  }
+}

@@ -687,4 +687,74 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/garden/success.wav',
     visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
   },
+  'tiny.chicken_meet': {
+    text: 'Con gà. Ò ó o!',
+    file: 'audio/vi/tiny/chicken_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.chicken_where': {
+    text: 'Con gà đâu?',
+    file: 'audio/vi/tiny/chicken_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.duck_meet': {
+    text: 'Con vịt. Cạp cạp!',
+    file: 'audio/vi/tiny/duck_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.duck_where': {
+    text: 'Con vịt đâu?',
+    file: 'audio/vi/tiny/duck_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.cow_meet': {
+    text: 'Con bò. Ò ò!',
+    file: 'audio/vi/tiny/cow_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.cow_where': {
+    text: 'Con bò đâu?',
+    file: 'audio/vi/tiny/cow_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.pig_meet': {
+    text: 'Con lợn. Ụt ịt!',
+    file: 'audio/vi/tiny/pig_meet.wav',
+    visualHint: 'Bạn thú nhảy lên khi bé chạm. Ba mẹ nói theo tiếng kêu.',
+  },
+  'tiny.pig_where': {
+    text: 'Con lợn đâu?',
+    file: 'audio/vi/tiny/pig_where.wav',
+    visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.peek': {
+    text: 'Ú òa!',
+    file: 'audio/vi/tiny/peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.found': {
+    text: 'Đây rồi!',
+    file: 'audio/vi/tiny/found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
+  'tiny.peekaboo_intro': {
+    text: 'Ai đang trốn đấy? Con chạm thử nhé!',
+    file: 'audio/vi/tiny/peekaboo_intro.wav',
+    visualHint: 'Ba chỗ trốn lớn trên bãi cỏ.',
+  },
+  'tiny.sounds_intro': {
+    text: 'Con chạm vào các bạn để nghe các bạn kêu nhé!',
+    file: 'audio/vi/tiny/sounds_intro.wav',
+    visualHint: 'Các bạn thú đứng trên bãi cỏ.',
+  },
+  'tiny.peekaboo_bye': {
+    text: 'Con lấy khăn ú òa với mẹ nhé!',
+    file: 'audio/vi/tiny/peekaboo_bye.wav',
+    visualHint: 'Nova vẫy tay. Màn hình nghỉ.',
+  },
+  'tiny.sounds_bye': {
+    text: 'Mình đi tìm các bạn thật nhé!',
+    file: 'audio/vi/tiny/sounds_bye.wav',
+    visualHint: 'Nova vẫy tay. Màn hình nghỉ.',
+  },
 }
