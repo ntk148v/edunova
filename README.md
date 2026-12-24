@@ -11,6 +11,15 @@ EduNova có năm trò cho trẻ 3–5 tuổi và ba trò cho trẻ 6–8 tuổi.
 
 Với hai trò này, có thể chạm, nhấp hoặc giữ tay trên hình đến khi vòng tròn đầy. Rời khỏi hình trước khi chọn lại.
 
+### Hai nhiệm vụ tự chọn
+
+Mở **Chọn màn** trong lúc chơi tự do hoặc sau khi hoàn thành một lượt. Bé có thể chọn ngay nhiệm vụ phụ, chơi lại và quay về sáu màn chính. Sao và kết quả gia đình giữ nguyên khi chơi nhiệm vụ phụ.
+
+- **Ghép ba cặp** trong Cân bằng cà rốt. Chọn mỗi bên một giỏ rồi rung chuông. Cân giữ lại các phép tính đúng để bé tìm ba cặp khác nhau. Chẳng hạn, khi đĩa trái có 8 và đĩa phải có 5, thêm 1 bên trái và 4 bên phải thì hai đĩa cùng có 9. Chơi lại sẽ đổi bộ số.
+- **Lá chìm** trong Ếch con tìm đường. Mỗi lá chỉ dùng được một lần, kể cả lá xuất phát. Gom hai đom đóm rồi về sen. Nếu ếch rơi, viền đỏ đánh dấu bước rơi. Lá nổi lại và bé có thể sửa đường đi bằng **Bớt 1** hoặc **Xóa hết**.
+
+[Xem hai nhiệm vụ trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-pairs-pond.jpg)
+
 ### Biệt đội Tơ
 
 [Xem giao diện trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-silk.jpg)
