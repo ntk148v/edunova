@@ -165,6 +165,21 @@ test('taps still hit the right animal after rotating', async ({ page }) => {
   await expect.poll(() => lastTap(page)).toBe('animal-duck')
 })
 
+test('the toddler welcome title is as large as the other groups and Chơi ngay stays on screen', async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [820, 1180], [390, 844]]) {
+    await page.setViewportSize({ width: width!, height: height! })
+    const size: Record<string, number> = {}
+    for (const age of ['3–5 tuổi', '1–3 tuổi']) {
+      await page.goto('./')
+      await button(page, age).click()
+      size[age] = await page.locator('.welcome-title').evaluate(e => parseFloat(getComputedStyle(e).fontSize))
+      const play = (await button(page, 'Chơi ngay').boundingBox())!
+      expect(play.y + play.height, `${age} at ${width}×${height}`).toBeLessThanOrEqual(height!)
+    }
+    expect(size['1–3 tuổi'], `${width}×${height}`).toBe(size['3–5 tuổi'])
+  }
+})
+
 test('the play screen has the same Thoát button as every game, and it leaves at once', async ({ page }) => {
   await page.goto('./')
   await open(page, 'Ú òa')

@@ -38,7 +38,7 @@ const AGES: [Age, string][] = [['tiny', '1–3 tuổi'], ['young', '3–5 tuổi
 
 export function Welcome({ onPlay, pilot, age = 'young', chooseAge, onParents, onSound, onHint, muted }: WelcomeProps) {
   const older = age === 'older'
-  const heading = pilot ? ['Bữa tiệc', 'thỏ con'] : older ? ['Khám phá', 'cùng Tơ'] : age === 'tiny' ? ['Bé chơi', 'cùng ba mẹ'] : ['Chơi cùng', 'Bông']
+  const heading = pilot ? ['Bữa tiệc', 'thỏ con'] : older ? ['Khám phá', 'cùng Tơ'] : age === 'tiny' ? ['Chơi cùng', 'ba mẹ'] : ['Chơi cùng', 'Bông']
   return (
     <main
       className="welcome"

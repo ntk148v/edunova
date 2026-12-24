@@ -3,9 +3,6 @@
  * signature: felt animals popping out of the farm's own hides · posture: full-palette · v1.0.0 */
 /* Nhóm 1–3 tuổi. Only tokens from theme.css; the map, frame and buttons reuse toybox.css and play.css. */
 
-/* "Bé chơi cùng ba mẹ" is longer than the other headings: keep it to two lines so Chơi ngay stays on screen. */
-.welcome[data-tiny] .welcome-title { font-size: min(9.4cqw, 14dvh); }
-
 /* Two or three big stops on one gentle trail, clear of the screen centre on wide screens. */
 [data-tiny] .toy-chest { --size: min(26cqw, (var(--row) - 2.7rem) * 4 / 3 * 1.5, 80cqh); }
 [data-tiny] .toy-chest button:nth-child(1) { --x: 22%; --y: 55%; }

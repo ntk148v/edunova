@@ -53,7 +53,7 @@ describe('Welcome', () => {
   it('greets the toddler group with its own heading and no camera', () => {
     const html = renderWelcome(false, false, 'tiny')
     expect(html).toMatch(/aria-pressed="true"[^>]*>1–3 tuổi/)
-    expect(html).toMatch(/<h1[^>]*><span>Bé chơi<\/span> <span>cùng ba mẹ<\/span>/)
+    expect(html).toMatch(/<h1[^>]*><span>Chơi cùng<\/span> <span>ba mẹ<\/span>/)
     expect(html).not.toMatch(/camera/i)
   })
 })
