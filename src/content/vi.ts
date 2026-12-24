@@ -317,6 +317,11 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/scale/6.wav',
     visualHint: 'Cặp giỏ đầu tiên hiện trên cân để bé tìm cặp khác.',
   },
+  'scale.pairs': {
+    text: 'Tìm ba cặp cân bằng. Chọn mỗi bên một giỏ rồi rung chuông!',
+    file: 'audio/vi/scale/pairs.wav',
+    visualHint: 'Mỗi cặp đúng hiện thành một phép tính phía trên cân.',
+  },
   'scale.success': {
     text: 'Giỏi quá! Hai bên bằng nhau rồi!',
     file: 'audio/vi/scale/success.wav',
@@ -356,6 +361,11 @@ export const cues: Record<string, CueSource> = {
     text: 'Sửa đường đi để gom hai đom đóm rồi về hoa sen!',
     file: 'audio/vi/frog/6.wav',
     visualHint: 'Thử hàng mũi tên có sẵn và sửa bước bị sai.',
+  },
+  'frog.sink': {
+    text: 'Gom hai đom đóm rồi về sen. Rời lá là lá chìm!',
+    file: 'audio/vi/frog/sink.wav',
+    visualHint: 'Lá đã rời chỉ còn gợn nước. Viền đỏ chỉ bước rơi. Có thể đổi cả đường đi.',
   },
   'frog.success': {
     text: 'Giỏi quá! Ếch con về nhà rồi!',

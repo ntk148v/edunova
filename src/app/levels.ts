@@ -2,6 +2,12 @@ import type { PlayState } from '../runtime/contract'
 
 export const LEVELS = 6
 
+export const bonusLabels: Partial<Record<string, string>> = {
+  silk: 'Cứu ba bạn',
+  scale: 'Ghép ba cặp',
+  frog: 'Lá chìm',
+}
+
 /**
  * Short Vietnamese labels under each number in the "Chọn màn" picker, six per game, from easy to hard.
  * Only games listed here have levels.

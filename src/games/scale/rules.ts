@@ -7,7 +7,7 @@ export type Puzzle = {
   row: Basket[]
   /** Exact number of baskets to add to each pan. Null means any number. */
   need: Record<Pan, number | null>
-  /** Level 6: two different pairs for the same target. */
+  /** How many different pairs to find: 2 on level 6, 3 in the bonus. */
   pairs: number
 }
 
@@ -32,6 +32,13 @@ export const puzzle = (level: number, round: number): Puzzle => {
   return set[Math.max(0, round) % set.length]!
 }
 
+/** Bonus: one basket per pan, three different equalities. Matching baskets are not at matching positions. */
+const bonusSet: Puzzle[] = [
+  make([8], [5], [...left(6, 1, 4), ...right(7, 9, 4)], 1, 1, 3),
+  make([6], [10], [...left(7, 10, 5), ...right(6, 1, 3)], 1, 1, 3),
+]
+export const pairsPuzzle = (round: number): Puzzle => bonusSet[Math.max(0, round) % bonusSet.length]!
+
 /** Free play: three baskets for each pan. */
 export const freeRow: Basket[] = [...left(1, 2, 5), ...right(3, 4, 6)]
 
@@ -43,9 +50,19 @@ export const tilt = (l: number, r: number) => Math.sign(r - l)
 
 export type Verdict = 'solved' | 'first' | 'repeat' | 'count' | 'heavy' | 'light'
 
-/** A pair is remembered by its numbers, so order never counts. */
-export const pairKey = (p: Puzzle, on: ReadonlySet<number>) =>
-  [...on].map(i => p.row[i]!.value).sort((a, b) => a - b).join('+')
+/**
+ * A pair is remembered by its numbers, so order never counts.
+ * A pair with one basket on each pan is written as its equality, left pan first.
+ */
+export const pairKey = (p: Puzzle, on: ReadonlySet<number>) => {
+  const picks = [...on].map(i => p.row[i]!)
+  if (p.pairs > 1 && p.need.left && p.need.right) {
+    return (['left', 'right'] as const)
+      .map(pan => [...p.fixed[pan], ...picks.filter(b => b.pan === pan).map(b => b.value)].join('+'))
+      .join(' = ')
+  }
+  return picks.map(b => b.value).sort((a, b) => a - b).join('+')
+}
 
 /** 'heavy' and 'light' describe the left pan. */
 export function check(p: Puzzle, on: ReadonlySet<number>, found: readonly string[]): Verdict {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { check, clampLevel, pairKey, puzzle, tilt, type Puzzle } from '../src/games/scale/rules'
+import { check, clampLevel, pairKey, pairsPuzzle, puzzle, tilt, type Puzzle } from '../src/games/scale/rules'
 
 const subsets = (p: Puzzle) => Array.from({ length: 1 << p.row.length }, (_, m) =>
   new Set(p.row.flatMap((_, i) => m & (1 << i) ? [i] : [])))
@@ -34,5 +34,29 @@ describe('scale rules', () => {
     expect(check(p, new Set([2]), [])).toBe('heavy')
     expect(tilt(7, 5)).toBe(-1)
     expect(clampLevel(9)).toBe(6)
+  })
+})
+
+describe('Ghép ba cặp', () => {
+  it.each([0, 1])('accepts all three equalities in any order on board %i', round => {
+    const p = pairsPuzzle(round)
+    const sets = solutions(p)
+    expect(sets).toHaveLength(3)
+    for (const [i, first] of sets.entries()) {
+      const others = sets.filter((_, j) => j !== i)
+      for (const [j, second] of others.entries()) {
+        const third = others[1 - j]!
+        const found = [pairKey(p, first), pairKey(p, second)]
+        expect(check(p, first, [])).toBe('first')
+        expect(check(p, second, found.slice(0, 1))).toBe('first')
+        for (const pair of [first, second]) {
+          expect(check(p, new Set([...pair].reverse()), found)).toBe('repeat')
+        }
+        expect(check(p, third, found)).toBe('solved')
+      }
+    }
+    expect(sets.map(on => pairKey(p, on)).sort()).toEqual(round === 0
+      ? ['8+1 = 5+4', '8+4 = 5+7', '8+6 = 5+9']
+      : ['6+10 = 10+6', '6+5 = 10+1', '6+7 = 10+3'])
   })
 })

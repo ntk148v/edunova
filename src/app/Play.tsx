@@ -3,8 +3,8 @@ import { resolveCue } from '../content/catalog'
 import { assess } from '../learning/assess'
 import type { Controls, Game, PlayState, SessionPort } from '../runtime/contract'
 import { mount } from '../runtime/host'
-import { hasLevels, LEVELS, levelLabels, nextStep } from './levels'
-import { Chicks } from './mapArt'
+import { bonusLabels, hasLevels, LEVELS, levelLabels, nextStep } from './levels'
+import { Chicks, Vignette } from './mapArt'
 import './play.css'
 
 type Props = SessionPort & { game: Game; tip?: string; camera?: boolean; children?: ReactNode }
@@ -81,6 +81,9 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   const levelled = hasLevels(game.id)
   const step = state && levelled ? nextStep(state) : null
   const replay = step ? step.label === 'Chơi lại' : game.invitationOnly || state?.hinted || state?.task === 'share'
+  const bonusLabel = hasBonus && bonusLabels[game.id]
+  const nextClass = invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite')
+    : state?.bonus && game.id === 'scale' ? 'balance-replay' : undefined
   // The picker opens only between challenges, so it never interrupts a scored round.
   // A finished round without a level (the pilot picnic) keeps the old buttons only.
   const choosing = levelled && !failed && (invite || (state?.done === true && (state.level !== undefined || state.bonus)))
@@ -196,7 +199,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
             </div>
           )}
           {(state?.done || invite) && !failed && (
-            <button type="button" data-hand="next" className={invite ? (game.id === 'bubbles' ? 'invite low-next' : 'invite') : undefined} onClick={state?.bonus ? startBonus : () => start(step?.level)}>
+            <button type="button" data-hand="next" className={nextClass} onClick={state?.bonus ? startBonus : () => start(step?.level)}>
               {invite ? 'Thử thách' : step ? step.label : replay ? 'Chơi lại' : 'Chơi tiếp'}
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d={!invite && replay ? 'M4 5v9h9M4 14a12 12 0 1 1 1 8' : 'M4 16h23M17 5l11 11-11 11'} />
@@ -223,10 +226,11 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
                 </button>
               ))}
             </div>
-            {hasBonus && (
-              <button type="button" className="trio-choice" data-hand="bonus" aria-current={state?.bonus}
+            {bonusLabel && (
+              <button type="button" className="bonus-choice" data-hand="bonus" aria-current={state?.bonus}
                 onClick={startBonus}>
-                <Chicks trio /> Cứu ba bạn
+                {game.id === 'silk' ? <Chicks trio /> : <Vignette id={game.id} />}
+                {bonusLabel}
               </button>
             )}
           </div>

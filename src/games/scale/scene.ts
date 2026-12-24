@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { preloadArt, prepareArt } from '../art'
-import { check, clampLevel, freeRow, pairKey, puzzle, tilt, total, type Pan, type Puzzle, type Verdict } from './rules'
+import { check, clampLevel, freeRow, pairKey, pairsPuzzle, puzzle, tilt, total, type Pan, type Puzzle, type Verdict } from './rules'
 
 const PIVOT = { x: 600, y: 200 }
 const ARM = 290
@@ -18,6 +18,8 @@ class Scale extends Phaser.Scene implements Controls {
   private task: 'free' | 'balance' = 'free'
   private level = 1
   private round = -1
+  private bonus = false
+  private bonusRound = -1
   private board = free
   private on = new Set<number>()
   private found: string[] = []
@@ -105,7 +107,7 @@ class Scale extends Phaser.Scene implements Controls {
         this.basket((i - (items.length - 1) / 2) * 104, -48, item.value, 104).setAlpha(item.fixed ? 1 : 0.98)))
       if (totals) box.add(this.text(0, 58, String(total(this.board, this.on, pan)), 46).setStroke('#fff4dc', 10))
     }
-    this.board.row.forEach((b, i) => {
+    if (!(this.bonus && this.done)) this.board.row.forEach((b, i) => {
       const x = this.slotX(i)
       this.ui.add(this.button(x, rowY, 150, 160, this.on.has(i)))
       this.ui.add(this.basket(x, rowY + 2, b.value, 124))
@@ -120,10 +122,25 @@ class Scale extends Phaser.Scene implements Controls {
       this.ui.add(this.button(bell.x, bell.y, 160, 140, false))
       const icon = this.add.image(bell.x, bell.y, 'toys', 'bell')
       this.ui.add(icon.setScale(112 / icon.height))
+      if (this.bonus) this.equalities()
       const message = this.message()
-      if (message) this.ui.add(this.text(600, 80, message, 36).setStroke('#fff4dc', 12))
+      if (message) this.ui.add(this.text(600, this.bonus ? 112 : 80, message, 36).setStroke('#fff4dc', 12))
     }
     this.swing()
+  }
+
+  /** Bonus: the count and one card for each equality, in a row above the feedback. */
+  private equalities() {
+    const { pairs } = this.board
+    this.ui.add(this.text(300, 44, `${this.found.length}/${pairs}`, 36).setStroke('#fff4dc', 10))
+    for (let i = 0; i < pairs; i++) {
+      const x = 480 + i * 230
+      const known = this.found[i]
+      const card = this.add.graphics()
+      card.fillStyle(cream).fillRoundedRect(x - 108, 16, 216, 56, 18)
+      card.lineStyle(known ? 5 : 3, teal).strokeRoundedRect(x - 108, 16, 216, 56, 18)
+      this.ui.add([card, this.text(x, 44, known ?? '?', 32)])
+    }
   }
 
   private message() {
@@ -134,7 +151,8 @@ class Scale extends Phaser.Scene implements Controls {
     }
     if (this.verdict === 'heavy') return 'Bên trái đang nặng hơn'
     if (this.verdict === 'light') return 'Bên phải đang nặng hơn'
-    if (this.verdict === 'repeat') return `Cặp này có rồi: ${this.found[0]}. Tìm cặp khác`
+    if (this.verdict === 'repeat') return this.bonus ? 'Cặp này có rồi. Tìm cặp khác' : `Cặp này có rồi: ${this.found[0]}. Tìm cặp khác`
+    if (this.bonus) return this.on.size === 2 ? 'Rung chuông để kiểm tra' : this.found.length ? 'Tìm cặp khác' : ''
     if (pairs > 1 && this.found.length) return `Đã có ${this.found[0]}. Tìm cặp khác`
     return ''
   }
@@ -168,10 +186,13 @@ class Scale extends Phaser.Scene implements Controls {
       .join(' và ') || 'trống'
     this.port.onState?.({
       task: this.task, skill: 'arithmetic',
-      status: [challenge ? '' : 'Chơi tự do', `Đĩa trái: ${pan('left')}`, `Đĩa phải: ${pan('right')}`, challenge ? this.message() : '']
+      status: [challenge ? '' : 'Chơi tự do', `Đĩa trái: ${pan('left')}`, `Đĩa phải: ${pan('right')}`,
+        this.bonus ? `Đã tìm ${this.found.length}/${this.board.pairs}${this.found.length ? `: ${this.found.join(', ')}` : ''}` : '',
+        challenge ? this.message() : '']
         .filter(Boolean).join('. '),
       hinted: this.hinted, interrupted: this.interrupted, done: this.done,
-      ...challenge && { level: this.level, prompt: this.done ? 'scale.success' : `scale.${this.level}` },
+      ...challenge && { prompt: this.done ? 'scale.success' : this.bonus ? 'scale.pairs' : `scale.${this.level}` },
+      ...challenge && (this.bonus ? { bonus: true } : { level: this.level }),
     })
   }
 
@@ -218,6 +239,7 @@ class Scale extends Phaser.Scene implements Controls {
       this.on.clear()
       this.verdict = null
     } else if (this.verdict === 'solved') {
+      if (this.bonus) this.found.push(pairKey(this.board, this.on))
       this.done = true
       this.port.cue?.('scale.success')
       if (!this.still) this.tweens.add({ targets: this.rabbit, y: 485, duration: 220, yoyo: true, repeat: 2 })
@@ -230,8 +252,19 @@ class Scale extends Phaser.Scene implements Controls {
   next(level = 1) {
     if (this.task === 'balance' && !this.done) return
     this.level = clampLevel(level)
+    this.bonus = false
+    this.start(puzzle(this.level, ++this.round), `scale.${this.level}`)
+  }
+
+  startBonus() {
+    if (this.task === 'balance' && !this.done) return
+    this.bonus = true
+    this.start(pairsPuzzle(++this.bonusRound), 'scale.pairs')
+  }
+
+  private start(board: Puzzle, cue: string) {
     this.task = 'balance'
-    this.board = puzzle(this.level, ++this.round)
+    this.board = board
     this.on.clear()
     this.found = []
     this.verdict = null
@@ -239,7 +272,7 @@ class Scale extends Phaser.Scene implements Controls {
     this.tweens.killTweensOf(this.rabbit)
     this.rabbit.setY(520)
     this.layout()
-    this.port.cue?.(`scale.${this.level}`)
+    this.port.cue?.(cue)
     this.publish()
   }
 }

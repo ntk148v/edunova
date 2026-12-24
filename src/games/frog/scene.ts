@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
 import { pondArt } from './index'
-import { clampLevel, COLS, FREE, isDir, LEVELS, MAX, onPad, ROWS, run, same, step, type Cell, type Dir, type Level } from './rules'
+import { clampLevel, COLS, FREE, isDir, LEVELS, MAX, onPad, ROWS, run, same, SINK, step, type Cell, type Dir, type Level } from './rules'
 
 const W = 1200
 const H = 720
@@ -41,6 +41,9 @@ function arrow(g: Phaser.GameObjects.Graphics, p: Point, dir: Dir, r: number, co
 class Frog extends Phaser.Scene implements Controls {
   private task: 'free' | 'code' = 'free'
   private level = 1
+  private leaves: { cell: Cell; parts: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[] }[] = []
+  private sunk: Cell[] = []
+  private count!: Phaser.GameObjects.Text
   private board: Level = FREE
   private cell: Cell = FREE.start
   private got: number[] = []
@@ -83,6 +86,10 @@ class Frog extends Phaser.Scene implements Controls {
       fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '39px', color: '#14555a',
       fontStyle: 'bold', stroke: '#fff4dc', strokeThickness: 10, align: 'center', wordWrap: { width: 450 },
     }).setOrigin(0.5).setDepth(4)
+    this.count = this.add.text(952, 162, '', {
+      fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '32px', color: '#14555a',
+      fontStyle: 'bold', stroke: '#fff4dc', strokeThickness: 8,
+    }).setOrigin(0.5).setDepth(4)
     this.flies = this.add.graphics().setDepth(2)
     this.panel = this.add.graphics().setDepth(3)
     for (const [id, b] of Object.entries(buttons)) {
@@ -124,7 +131,27 @@ class Frog extends Phaser.Scene implements Controls {
     this.current = null
     this.cell = this.board.start
     this.got = []
+    this.restore()
     this.place()
+  }
+
+  /** Every sunk pad floats up again. */
+  private restore() {
+    if (!this.sunk.length) return
+    this.sunk = []
+    for (const { parts } of this.leaves) {
+      this.tweens.killTweensOf(parts)
+      for (const part of parts) part.setAlpha(1)
+    }
+  }
+
+  private sink(cell: Cell) {
+    const leaf = this.leaves.find(l => same(l.cell, cell))
+    if (!leaf || this.sunk.some(c => same(c, cell))) return
+    this.sunk.push(cell)
+    if (this.still) for (const part of leaf.parts) part.setAlpha(0)
+    else this.tweens.add({ targets: leaf.parts, alpha: 0, duration: 450 })
+    this.drawPond()
   }
 
   private draw() {
@@ -135,11 +162,15 @@ class Frog extends Phaser.Scene implements Controls {
 
   /** The arrangement of pads changes only at the start of a level. */
   private layout() {
+    this.restore()
     this.pads.removeAll(true)
+    this.leaves = []
     for (const cell of this.board.pads) {
       const { x, y } = at(cell)
-      this.pads.add(this.add.ellipse(x, y + 34, 153, 75, shade, 0.23))
-      this.pads.add(this.add.image(x, y + 20, 'leaf').setDisplaySize(170, 170))
+      const shadow = this.add.ellipse(x, y + 34, 153, 75, shade, 0.23)
+      const leaf = this.add.image(x, y + 20, 'leaf').setDisplaySize(170, 170)
+      this.pads.add([shadow, leaf])
+      this.leaves.push({ cell, parts: [shadow, leaf] })
       if (same(this.board.home, cell)) this.pads.add(this.add.image(x, y - 12, 'lotus').setDisplaySize(125, 125))
     }
   }
@@ -148,7 +179,7 @@ class Frog extends Phaser.Scene implements Controls {
     const g = this.pond.clear()
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
-        if (onPad(this.board, [x, y])) continue
+        if (onPad(this.board, [x, y]) && !this.sunk.some(c => same(c, [x, y]))) continue
         const p = at([x, y])
         g.lineStyle(4, cream, 0.5).strokeEllipse(p.x, p.y + 22, 92, 36).strokeEllipse(p.x, p.y + 22, 48, 18)
       }
@@ -158,6 +189,7 @@ class Frog extends Phaser.Scene implements Controls {
 
   private drawFlies() {
     const g = this.flies.clear()
+    this.count.setText(this.board.sinking && !this.done ? `Đom đóm ${this.got.length}/${this.board.flies.length}` : '')
     this.board.flies.forEach((c, i) => {
       if (this.got.includes(i)) return
       const x = at(c).x + 44
@@ -207,12 +239,15 @@ class Frog extends Phaser.Scene implements Controls {
     const goal = this.board.flies.length ? 'Gom hết đom đóm rồi về hoa sen' : 'Đưa ếch về hoa sen'
     const status = !code ? 'Chơi tự do. Chọn mũi tên để ếch nhảy'
       : this.done ? 'Giỏi quá, ếch về nhà rồi'
-      : `Thử thách ${this.level}. ${this.note || goal}. Đã xếp ${this.program.length} trên ${MAX} mũi tên`
+      : `${this.board.sinking ? 'Thử thách thêm' : `Thử thách ${this.level}`}. ${this.note || goal}. Đã xếp ${this.program.length} trên ${MAX} mũi tên`
     this.feedback.setText(code && !this.done ? this.note : '')
     this.port.onState?.({
       task: this.task, skill: 'sequencing', status,
       hinted: this.hinted, interrupted: this.interrupted, done: this.done,
-      ...code && { level: this.level, prompt: this.done ? 'frog.success' : `frog.${this.level}` },
+      ...code && {
+        ...(this.board.sinking ? { bonus: true } : { level: this.level }),
+        prompt: this.done ? 'frog.success' : this.board.sinking ? 'frog.sink' : `frog.${this.level}`,
+      },
     })
   }
 
@@ -326,6 +361,7 @@ class Frog extends Phaser.Scene implements Controls {
     this.current = i
     this.cell = next.cell
     this.drawPanel()
+    if (this.board.sinking) this.sink(from)
     this.hop(from, next.cell, () => {
       this.got = next.got
       this.drawFlies()
@@ -348,10 +384,12 @@ class Frog extends Phaser.Scene implements Controls {
       this.port.cue?.('frog.success')
       this.sparkle()
     } else {
-      this.failed = end === 'water' ? steps.length - 1 : null
-      this.note = end === 'water' ? `Tõm! Sửa bước ${steps.length}`
+      this.failed = end === 'short' ? null : steps.length - 1
+      this.note = end === 'sunk' ? `Lá chìm ở bước ${steps.length}. Thử đường khác!`
+        : end === 'water' && this.board.sinking ? `Rơi ở bước ${steps.length}. Thử đường khác!`
+        : end === 'water' ? `Tõm! Sửa bước ${steps.length}`
         : steps.at(-1) && same(steps.at(-1)!.cell, this.board.home) ? 'Còn đom đóm chưa gom' : 'Chưa tới hoa sen!'
-      if (++this.mistakes >= 2) {
+      if (!this.board.sinking && ++this.mistakes >= 2) {
         this.hinted = true
         this.note = hints[this.level - 1]!
       }
@@ -385,9 +423,20 @@ class Frog extends Phaser.Scene implements Controls {
   /** A fresh challenge at the level the child picked (1..6). Only from free play or a finished round. */
   next(level = 1) {
     if (this.task === 'code' && !this.done) return
-    this.task = 'code'
     this.level = clampLevel(level)
-    this.board = LEVELS[this.level - 1]!
+    this.begin(LEVELS[this.level - 1]!, `frog.${this.level}`)
+  }
+
+  /** The optional sinking-pad challenge. Same entry rule as next. */
+  startBonus() {
+    if (this.task === 'code' && !this.done) return
+    this.begin(SINK, 'frog.sink')
+  }
+
+  private begin(board: Level, cue: string) {
+    this.task = 'code'
+    this.board = board
+    this.feedback.setY(this.board.sinking ? 72 : 90)
     this.program = [...this.board.program]
     this.failed = null
     this.trail = []
@@ -398,7 +447,7 @@ class Frog extends Phaser.Scene implements Controls {
     this.clearStars()
     this.home()
     this.draw()
-    this.port.cue?.(`frog.${this.level}`)
+    this.port.cue?.(cue)
     this.publish()
   }
 }

@@ -1,4 +1,5 @@
 /* Hallmark · shape: app screen · genre: playful · theme: EduNova · signature: Tơ and the painted star lantern */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, check the equation row at narrow widths */
 /* Keep the map centre clear for camera alignment, with three stops around the river. */
 /* Hallmark · waive 39b · No forms on the title or play screens · Keep the large picnic controls for touch and camera play. */
 .hand-cursor[data-look='silk'] .hand-silk { display: block; }
@@ -77,19 +78,20 @@
 }
 
 /* A separate invitation leaves the numbered steps and central camera gap intact. */
-.play .trio-choice {
+.play .bonus-choice {
   display: flex;
   margin: clamp(0.75rem, 2.5vmin, 1.3rem) auto 0;
   padding: 0.25em 1.25em 0.25em 0.8em;
   background: var(--color-gold);
   font: 800 clamp(1.125rem, 3.3vmin, 1.6rem)/1.1 var(--font-display);
 }
-.play .trio-choice > .chicks { width: 3.8em; height: 1.95em; }
-.play .trio-choice[aria-current] { outline: 0.15em solid var(--color-accent); }
-.play .trio-choice:focus-visible { outline: 0.18em solid var(--color-ink); outline-offset: 0.15em; }
+.play .bonus-choice > .stop-art { width: 2.6em; height: 1.95em; }
+.play .bonus-choice > .chicks { width: 3.8em; height: 1.95em; }
+.play .bonus-choice[aria-current] { outline: 0.15em solid var(--color-accent); }
+.play .bonus-choice:focus-visible { outline: 0.18em solid var(--color-ink); outline-offset: 0.15em; }
 @media (max-height: 23rem) {
-  .play .level-sheet:has(.trio-choice) { --control: 44px; --sheet-pad: 0.5rem; }
-  .play .trio-choice { margin-top: 0.5rem; padding-block: 0.15em; }
+  .play .level-sheet:has(.bonus-choice) { --control: 44px; --sheet-pad: 0.5rem; }
+  .play .bonus-choice { margin-top: 0.5rem; padding-block: 0.15em; }
 }
 .saved-count {
   display: inline-flex;
@@ -134,4 +136,11 @@
     .route-tools[data-trio] .silk-count { grid-area: 1 / 3; }
     .route-tools[data-trio] .saved-count { grid-area: 2 / 3; }
   }
+}
+
+/* Leave the three equations in view. The active baskets have left this row. */
+.play .balance-replay[data-hand] {
+  inset: auto 0 3%;
+  width: max-content;
+  margin-inline: auto;
 }

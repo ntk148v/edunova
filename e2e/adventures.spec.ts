@@ -128,3 +128,116 @@ test('a palm selects a basket once and rings the bell to balance the scale', asy
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await expect(page.locator('[data-toy=scale]')).toHaveAttribute('data-star', 'fresh')
 })
+
+async function bonus(page: Page, game: string, name: string) {
+  await open(page, game)
+  await button(page, 'Chọn màn').click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^Màn / })).toHaveCount(6)
+  await button(page, name).click()
+  await expect(page.locator('.level-badge')).toHaveCount(0)
+}
+
+test('three balances keep earlier equalities and alternate on replay without saving', async ({ page, hasTouch }) => {
+  await bonus(page, 'Cân bằng cà rốt', 'Ghép ba cặp')
+  const tap = controller(page, hasTouch)
+  const status = page.getByRole('status')
+  const ring = async (...slots: number[]) => {
+    for (const slot of slots) await tap(150 + slot * 180, 625)
+    await tap(105, 95)
+  }
+  await ring(0)
+  await expect(status).toContainText('Chọn 1 giỏ')
+  await ring(5)
+  await expect(status).toContainText('trái đang nặng')
+  await ring(1)
+  await expect(status).toContainText('1/3: 8+1 = 5+4')
+  await ring(2, 3)
+  await ring(5, 1)
+  await expect(status).toContainText('2/3: 8+1 = 5+4, 8+4 = 5+7')
+  await expect(status).toContainText('Cặp này có rồi')
+  await ring(0, 4)
+  await expect(status).toContainText('3/3')
+  const original = page.viewportSize()!
+  for (const [width, height] of [[568, 320], [320, 568], [1024, 768]] as const) {
+    await page.setViewportSize({ width, height })
+    const board = (await page.locator('canvas').boundingBox())!
+    const replay = (await button(page, 'Chơi lại').boundingBox())!
+    expect(replay.y).toBeGreaterThan(board.y + board.height * 0.65)
+    expect(replay.y + replay.height).toBeLessThan(height)
+  }
+  await page.setViewportSize(original)
+  await button(page, 'Chơi lại').click()
+  await expect(status).toContainText('Đĩa trái: 6. Đĩa phải: 10. Đã tìm 0/3')
+  await ring(5, 0)
+  await ring(1, 3)
+  await ring(2, 4)
+  await expect(status).toContainText('3/3')
+  await button(page, 'Chọn màn').click()
+  await button(page, 'Màn 1').click()
+  await expect(page.locator('h1')).toContainText('Màn 1/6')
+  await button(page, 'Thoát').click()
+  await expect(page.locator('[data-star]')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('edunova.v1'))).toBeNull()
+})
+
+test('a sunk leaf stops the program, editing restores the pond and preserves a prior star', async ({ page, hasTouch }) => {
+  test.setTimeout(45000)
+  await page.emulateMedia({ reducedMotion: hasTouch ? 'reduce' : 'no-preference' })
+  await open(page, 'Ếch con tìm đường')
+  const tap = controller(page, hasTouch)
+  const status = page.getByRole('status')
+  const keys: Record<string, [number, number]> = {
+    R: [1115, 420], L: [805, 420], U: [960, 260], D: [960, 420], B: [960, 625], G: [805, 625],
+  }
+  const enter = async (program: string) => {
+    for (const key of program) await tap(...keys[key]!)
+  }
+  const saved = () => page.evaluate(() => localStorage.getItem('edunova.v1'))
+  await button(page, 'Thử thách').click()
+  await enter('RRG')
+  await expect(button(page, 'Màn tiếp')).toBeVisible()
+  await expect.poll(saved).not.toBeNull()
+  const before = await saved()
+  await button(page, 'Chọn màn').click()
+  await button(page, 'Lá chìm').click()
+  await expect(page.locator('h1')).toContainText('Rời lá là lá chìm')
+  await enter('RRUDG')
+  await expect(status).toContainText('Lá chìm ở bước 4', { timeout: 12000 })
+  await expect(status).toContainText('Đã xếp 4')
+  await enter('BLURRG')
+  await expect(button(page, 'Chơi lại')).toBeVisible({ timeout: 14000 })
+  await button(page, 'Chơi lại').click()
+  await expect(status).toContainText('Đã xếp 0')
+  await enter('RLG')
+  await expect(status).toContainText('Lá chìm ở bước 2', { timeout: 8000 })
+  await button(page, 'Thoát').click()
+  await expect(page.locator('[data-toy=frog]')).toHaveAttribute('data-star', 'fresh')
+  expect(await saved()).toBe(before)
+})
+
+test('camera selection and pause keep a sinking program editable', async ({ page, hasTouch }) => {
+  test.skip(hasTouch || !!process.env.PREVIEW_BASE, 'Synthetic hand needs the dev server')
+  await prepare(page)
+  await button(page, '6–8 tuổi').click()
+  await button(page, 'Chơi ngay').click()
+  await button(page, 'Ếch con tìm đường').click()
+  await enableHere(page)
+  await point(page, 'html')
+  await expect(page.locator('.camera-guide')).toBeHidden()
+  await point(page, '[data-hand=levels]')
+  await expect(button(page, 'Lá chìm')).toBeVisible()
+  await point(page, '[data-hand=bonus]')
+  await expect(page.locator('h1')).toContainText('Rời lá là lá chìm')
+  // A pointer on the canvas stops the camera. Queue and start by dwelling.
+  await point(page, 'canvas', 1115 / 1200, 420 / 720)
+  await expect(page.getByRole('status')).toContainText('Đã xếp 1')
+  await point(page, 'canvas', 960 / 1200, 260 / 720)
+  await expect(page.getByRole('status')).toContainText('Đã xếp 2')
+  await point(page, 'canvas', 805 / 1200, 625 / 720)
+  await expect(page.getByRole('status')).toContainText('Ếch đang đi')
+  await button(page, 'Tắt camera').click()
+  await expect(page.getByRole('status')).toContainText('Chọn Đi để thử lại. Đã xếp 2')
+  await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
+  await button(page, 'Thoát').click()
+  expect(await page.evaluate(() => localStorage.getItem('edunova.v1'))).toBeNull()
+})

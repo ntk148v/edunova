@@ -9,6 +9,8 @@ export interface Level {
   flies: readonly Cell[]
   /** The program already queued when the level opens (the broken one). */
   program: readonly Dir[]
+  /** Bonus rule: each pad sinks once the frog leaves it. */
+  sinking?: true
 }
 
 export const COLS = 4
@@ -39,6 +41,12 @@ export const LEVELS: readonly Level[] = [
     [[0, 0], [2, 1]], ['up', 'up', 'right', 'right', 'down', 'right']),
 ]
 
+/** Optional bonus on sinking pads. The only solution is RRULURR. */
+export const SINK: Level = {
+  ...level([0, 2], [3, 0], FREE.pads.filter(p => !same(p, [0, 0]) && !same(p, [3, 1])), [[1, 0], [2, 2]]),
+  sinking: true,
+}
+
 export const clampLevel = (n: number) => Math.min(LEVELS.length, Math.max(1, Math.round(n) || 1))
 
 export interface Step {
@@ -48,19 +56,31 @@ export interface Step {
   got: number[]
 }
 
-/** Play a whole program from the start. It stops at water, or at home once every firefly is collected. */
-export function run(l: Level, program: readonly Dir[]): { steps: Step[]; end: 'home' | 'water' | 'short' } {
+/**
+ * Play a whole program from the start. It stops at water, or at home once every firefly is collected.
+ * On sinking pads it also stops on a pad already left ('sunk'), and on any arrival home ('short' if flies remain).
+ */
+export function run(l: Level, program: readonly Dir[]): { steps: Step[]; end: 'home' | 'water' | 'short' | 'sunk' } {
   const steps: Step[] = []
   let cell = l.start
   let got: number[] = []
+  const left: Cell[] = []
   for (const dir of program) {
+    if (l.sinking) left.push(cell)
     cell = step(cell, dir)
+    if (left.some(p => same(p, cell))) {
+      steps.push({ cell, water: true, got })
+      return { steps, end: 'sunk' }
+    }
     const water = !onPad(l, cell)
     const fly = l.flies.findIndex(f => same(f, cell))
     if (fly >= 0 && !got.includes(fly)) got = [...got, fly]
     steps.push({ cell, water, got })
     if (water) return { steps, end: 'water' }
-    if (same(cell, l.home) && got.length === l.flies.length) return { steps, end: 'home' }
+    if (same(cell, l.home)) {
+      if (got.length === l.flies.length) return { steps, end: 'home' }
+      if (l.sinking) return { steps, end: 'short' }
+    }
   }
   return { steps, end: 'short' }
 }
