@@ -199,3 +199,13 @@ Bản dựng `--base=/tap-to/` nằm trong bản sao tạm ở `~/.cache`, vì `
 
 Chrome qua Tailscale đi hết Ú òa và Chạm bạn kêu ở 1180 × 820 và 820 × 1180 với chạm mô phỏng. Ba chạm cho ba phản hồi, bốn chạm cho bốn phản hồi. Thoát qua cổng giữ góc hoạt động. `localStorage` không đổi. Trò không tải tệp `vision`. Không có lỗi trang hay yêu cầu hỏng. Chưa thử trên máy tính bảng và loa thật.
 
+## Nhóm 1–3 tuổi trên trang gốc ngày 24/12/2026
+
+Mã `dbc1790` qua 397 kiểm thử đơn vị, `tsc` của ứng dụng và kiểu của e2e. Trên dev, chạy lại bộ e2e của nhóm 1–3 tuổi, bố cục và Hộp đồ chơi sau khi đổi thanh trên cùng. Bản sao tạm nằm trong `~/.cache`.
+
+- **Bản `--base=/`:** chạy cả danh sách trong mục kiểm tra trước khi triển khai, thêm `tiny.spec.ts`. Kết quả: 96 ca đạt, 37 ca bỏ qua, 1 ca thất bại.
+- **Ca thất bại:** lối tắt `?ban-to` hết 5 giây chờ nút Thử thách khi nhiều bài chạy song song. Chạy lại riêng `silk.spec.ts` ba lần: 12/12 đạt. Đây là lỗi ngẫu nhiên do thời gian tải.
+- **Bản `--base=/tap-to/`:** `tiny`, `preview`, `release`, `toybox` đạt 26 ca, bỏ qua 8.
+
+Đã đổi index nguyên tử cho cả hai đường dẫn. `curl | cmp` khớp cả index lẫn WAV mới. Chrome qua Tailscale đã chơi hết hai trò 1–3 tuổi ở 1180 × 820 và 820 × 1180 trên `/`. `localStorage` không đổi. Trò không tải tệp `vision` và không có lỗi mạng. Nhóm 3–5 tuổi và 6–8 tuổi vẫn mở bình thường.
+
