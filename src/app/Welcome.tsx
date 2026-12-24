@@ -43,6 +43,7 @@ export function Welcome({ onPlay, pilot, age = 'young', chooseAge, onParents, on
     <main
       className="welcome"
       data-older={older || undefined}
+      data-tiny={age === 'tiny' || undefined}
       style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.png' : 'art/common/valley.png')})` }}
     >
       <div className="welcome-stage">

@@ -85,33 +85,43 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
     return box
   }
 
-  /** Remember where a figure rests, so repeated motion always returns there. */
+  /** Tall boards have room for larger figures. */
+  protected get zoom() {
+    return this.tall ? 1.4 : 1
+  }
+
+  /** Remember where and how large a figure rests, so repeated motion always returns there. */
   protected place(figure: Figure, x: number, y: number) {
     this.tweens.killTweensOf(figure)
-    figure.setPosition(x, y).setScale(1).setAngle(0).setData('y', y)
+    figure.setPosition(x, y).setScale(this.zoom).setAngle(0).setData('y', y).setData('s', this.zoom)
+  }
+
+  /** Put a figure back at rest after motion was cut short. */
+  protected settle(figure: Figure) {
+    this.tweens.killTweensOf(figure)
+    figure.setPosition(figure.x, figure.getData('y') as number).setScale(figure.getData('s') as number).setAngle(0)
   }
 
   /** A small hop with a squash. Reduced motion: a gentle swell only. */
   protected hop(figure: Figure, height = 60) {
+    this.settle(figure)
     const y = figure.getData('y') as number
-    this.tweens.killTweensOf(figure)
-    figure.setPosition(figure.x, y).setScale(1).setAngle(0)
+    const s = figure.getData('s') as number
     if (this.still) {
-      this.tweens.add({ targets: figure, scale: 1.06, duration: 160, yoyo: true, ease: 'Sine.easeOut' })
+      this.tweens.add({ targets: figure, scale: s * 1.06, duration: 160, yoyo: true, ease: 'Sine.easeOut' })
       return
     }
     this.tweens.add({
-      targets: figure, y: y - height, scaleX: 0.94, scaleY: 1.08,
+      targets: figure, y: y - height * s, scaleX: s * 0.94, scaleY: s * 1.08,
       duration: 260, yoyo: true, ease: 'Sine.easeOut',
     })
   }
 
   /** A short rustle for a hide. Reduced motion: a gentle swell only. */
   protected rustle(figure: Figure) {
-    this.tweens.killTweensOf(figure)
-    figure.setScale(1).setAngle(0)
+    this.settle(figure)
     if (this.still) {
-      this.tweens.add({ targets: figure, scale: 1.04, duration: 140, yoyo: true })
+      this.tweens.add({ targets: figure, scale: (figure.getData('s') as number) * 1.04, duration: 140, yoyo: true })
       return
     }
     this.tweens.add({ targets: figure, angle: { from: -4, to: 4 }, duration: 90, yoyo: true, repeat: 2,

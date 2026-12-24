@@ -1,4 +1,10 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom (EduNova, src/app/theme.css)
+ * idea: "A parent and a toddler find farm friends together" · vibe: "Felt farm friends on the same paper valley"
+ * signature: felt animals popping out of the farm's own hides · posture: full-palette · v1.0.0 */
 /* Nhóm 1–3 tuổi. Only tokens from theme.css; the map, frame and buttons reuse toybox.css and play.css. */
+
+/* "Bé chơi cùng ba mẹ" is longer than the other headings: keep it to two lines so Chơi ngay stays on screen. */
+.welcome[data-tiny] .welcome-title { font-size: min(9.4cqw, 14dvh); }
 
 /* Two or three big stops on one gentle trail, clear of the screen centre on wide screens. */
 [data-tiny] .toy-chest { --size: min(26cqw, (var(--row) - 2.7rem) * 4 / 3 * 1.5, 80cqh); }
@@ -28,16 +34,23 @@
 }
 .tiny-tip .welcome-bar { align-self: stretch; }
 .tiny-tip .family-tip { max-width: 40rem; }
+.tiny-bye .tiny-card {
+  display: grid;
+  gap: 0.6em;
+  max-width: 34rem;
+  padding: clamp(1rem, 3vmin, 1.75rem) clamp(1.25rem, 4vmin, 2.5rem);
+  border-radius: clamp(0.9rem, 3.5vmin, 2rem);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
 .tiny-bye h1 {
   margin: 0;
   max-width: 22ch;
   font: 800 clamp(1.75rem, 5vmin, 3rem)/1.1 var(--font-display);
   color: var(--color-ink);
   text-wrap: balance;
-  -webkit-text-stroke: 0.2em var(--color-paper);
-  paint-order: stroke fill;
 }
-.tiny-bye p { max-width: 36ch; margin: 0; font: 600 clamp(1rem, 2.4vmin, 1.25rem)/1.4 var(--font-body); }
+.tiny-bye p { max-width: 45ch; margin: 0; font: 600 clamp(1rem, 2.4vmin, 1.25rem)/1.4 var(--font-body); }
 .tiny-bye .nova-sprite { width: clamp(6rem, 18vmin, 10rem); }
 
 /* The scene: a paper frame like every game, and only a small exit corner. */

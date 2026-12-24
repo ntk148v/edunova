@@ -110,9 +110,13 @@ export function Tiny({ clock, back }: Props) {
         <div className="welcome-stage">
           <span className="nova-sprite" aria-hidden="true"
             style={{ backgroundImage: `url(${asset('art/picnic/sheet.png')})` }} />
-          <h1>{resolveCue(game.bye).text}</h1>
-          <p>Hôm nay mình chơi trên màn hình đủ rồi. Cả nhà chơi tiếp cùng nhau nhé.</p>
-          <button type="button" className="welcome-play" onClick={back}>Về trang đầu</button>
+          <div className="tiny-card">
+            <h1>{resolveCue(game.bye).text}</h1>
+            <p>Hôm nay mình chơi trên màn hình đủ rồi. Cả nhà chơi tiếp cùng nhau nhé.</p>
+          </div>
+          <div className="welcome-actions">
+            <button type="button" className="welcome-play" onClick={back}>Về trang đầu</button>
+          </div>
         </div>
       </main>
     )
@@ -167,7 +171,9 @@ export function Tiny({ clock, back }: Props) {
             </button>
           </header>
           <FamilyTip tips={[game.tip]} />
-          <button type="button" className="welcome-play" onClick={begin}>Bắt đầu</button>
+          <div className="welcome-actions">
+            <button type="button" className="welcome-play" onClick={begin}>Bắt đầu</button>
+          </div>
         </div>
       </main>
     )

@@ -4,7 +4,7 @@ import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
 import { createAsker } from './ask'
 
 /** Up to four friends. Wide: one row. Tall (1500 high): a 2 × 2 grid. */
-const WIDE: Spot[] = [180, 460, 740, 1020].map(x => ({ x, y: 450, w: 260, h: 340 }))
+const WIDE: Spot[] = [180, 460, 740, 1020].map(x => ({ x, y: 450, w: 280, h: 360 }))
 const TALL: Spot[] = [[330, 520], [870, 520], [330, 1060], [870, 1060]].map(([x, y]) => ({ x: x!, y: y!, w: 460, h: 460 }))
 
 class Sounds extends TinyStage {
@@ -20,7 +20,7 @@ class Sounds extends TinyStage {
 
   protected build() {
     this.friends = this.habitat.animals.slice(0, 4).map((animal, index) => ({
-      animal, figure: this.figure(animal, 230, index),
+      animal, figure: this.figure(animal, 270, index),
     }))
     this.quietSince = this.time.now
     this.time.addEvent({ delay: 250, loop: true, callback: () => this.tick() })
@@ -89,8 +89,7 @@ class Sounds extends TinyStage {
     const figure = this.swaying
     this.swaying = null
     if (!figure) return
-    this.tweens.killTweensOf(figure)
-    figure.setAngle(0).setY(figure.getData('y') as number).setScale(1)
+    this.settle(figure)
   }
 }
 

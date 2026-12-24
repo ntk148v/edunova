@@ -89,20 +89,23 @@ const scenes: Record<string, ReactNode> = {
   'tiny-peekaboo': <>
     <Ground />
     <Paper>
-      <Cut atlas="toys" frame="bong" x={100} bottom={118} width={86} />
-      <Cut atlas="toys" frame="mat" x={100} bottom={148} width={150} />
+      <Cut atlas="farm" frame="chicken" x={112} bottom={96} width={58} turn={12} />
+      <Cut atlas="farm" frame="straw" x={96} bottom={148} width={140} />
     </Paper>
   </>,
   'tiny-sounds': <>
     <Ground />
     <Paper>
-      <Cut atlas="playthings" frame="duck" x={70} bottom={146} width={92} />
-      <Cut atlas="toys" frame="bong" x={146} bottom={146} width={84} />
+      <Cut atlas="farm" frame="duck" x={66} bottom={146} width={74} />
+      <Cut atlas="farm" frame="pig" x={140} bottom={146} width={92} />
     </Paper>
   </>,
   'tiny-farm': <>
-    <Ground rx={70} />
-    <Paper><Cut atlas="playthings" frame="duck" x={100} bottom={146} width={104} /></Paper>
+    <Ground rx={80} />
+    <Paper>
+      <Cut atlas="farm" frame="chicken" x={62} bottom={146} width={74} />
+      <Cut atlas="farm" frame="pig" x={138} bottom={146} width={92} />
+    </Paper>
   </>,
   picnic: <>
     <Ground />

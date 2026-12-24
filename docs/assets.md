@@ -80,3 +80,9 @@ Dùng lại tranh thung lũng, hai bộ hình `toys` và `playthings` cùng hoa 
 Phaser vẽ đường ray, viên bi, đám mây, giọt nước và các thẻ chữ. Ba trò dùng lại thung lũng và hai bộ hình có sẵn. Đảo chữ còn dùng `frog.webp`, `lotus.webp` và `leaf.webp` từ bộ tranh Ếch. Hạt mầm dùng chung hoa sen. Tất cả ký hiệu Lùi và dấu tích trong các trò mới dùng nét nối liền trong `src/games/marks.ts`.
 
 Ba trò dùng 39 tệp Piper trong `public/audio/vi/{rail,words,garden}`. Mười tệp `words/name_*.wav` đọc tên tranh. Mỗi tệp gồm 70 ms đệm đầu, lời dẫn “Đây là từ” (`length_scale` 1.39), 185 ms nghỉ, tên tranh và 220 ms đệm cuối. Tên tranh dùng 2.03 cho gà, sen, trâu và chuông, 2.05 cho nhà, 2.22 cho lá, thỏ và giỏ, 2.28 cho vịt, 2.60 cho ếch. Hai từ nhà và ếch được tổng hợp với dấu phẩy mở đầu để giữ âm đầu, chỉ cắt bớt khoảng lặng trước tiếng. Dùng `noise_w_scale` 0.25, `noise_scale` 0.55, `volume` 0.89. Cần nghe trên loa thật, đặc biệt với các âm cuối ngắn.
+
+## Nhóm 1–3 tuổi: Nông trại
+
+Hai tranh gốc trong `public/art/tiny/` được tạo bằng công cụ tạo ảnh của OpenAI qua Codex ngày 24/12/2026. Mẫu phong cách là thỏ, ếch, vịt và nền thung lũng sẵn có. `farm.webp` là nền nông trại. `farm-sheet.webp` (1536 × 1024, nền trong suốt) chứa gà, vịt, bò, lợn, đống rơm, chuồng và bụi cây. Máy không có `cwebp`, nên hai tệp được mã hóa bằng Pillow, chất lượng 92, `method` 6. Bản PNG gốc nằm trong `.superpowers/art/farm/`, không đưa vào Git. Rà soát quyền sử dụng trước khi phát hành công khai.
+
+Có 14 câu Piper trong `public/audio/vi/tiny/`, cùng giọng `vi_VN-vais1000-medium`. Mười câu ngắn (tên và tiếng kêu, “Con … đâu?”, “Ú òa!”, “Đây rồi!”) dùng `length_scale` 1.7. Mỗi câu được tổng hợp riêng, nối bằng 300 ms nghỉ. Câu bắt đầu bằng nguyên âm có dấu phẩy mở đầu để giữ âm đầu. Bốn câu giới thiệu và chào tạm biệt dùng 1.23. Mọi tệp có 70 ms đệm đầu và 220 ms đệm cuối, 22050 Hz, một kênh. Cần nghe duyệt trên máy tính bảng thật trước khi đưa lên `/`.

@@ -21,6 +21,13 @@ describe('habitats', () => {
     expect(cues['tiny.chicken_meet']!.text).toBe('Con gà. Ò ó o!')
     expect(cues['tiny.pig_where']!.text).toBe('Con lợn đâu?')
   })
+  it('ships real art for every released habitat', () => {
+    for (const h of habitats) {
+      expect(existsSync(resolve('public', h.backdrop!)), h.id).toBe(true)
+      expect(existsSync(resolve('public', h.sheet!)), h.id).toBe(true)
+      for (const item of [...h.animals, ...h.hides]) expect(item.frame, `${h.id}/${item.id}`).toHaveLength(4)
+    }
+  })
   it('has the shared toddler cues', () => {
     for (const id of ['peek', 'found', 'peekaboo_intro', 'sounds_intro', 'peekaboo_bye', 'sounds_bye']) {
       expect(cues['tiny.' + id], id).toBeDefined()

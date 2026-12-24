@@ -30,16 +30,18 @@ export const habitats: Habitat[] = [
   {
     id: 'farm',
     title: 'Nông trại',
+    backdrop: 'art/tiny/farm.webp',
+    sheet: 'art/tiny/farm-sheet.webp',
     animals: [
-      { id: 'chicken', name: 'gà' },
-      { id: 'duck', name: 'vịt' },
-      { id: 'cow', name: 'bò' },
-      { id: 'pig', name: 'lợn' },
+      { id: 'chicken', name: 'gà', frame: [53, 50, 279, 400] },
+      { id: 'duck', name: 'vịt', frame: [460, 69, 232, 381] },
+      { id: 'cow', name: 'bò', frame: [793, 110, 334, 340] },
+      { id: 'pig', name: 'lợn', frame: [1190, 84, 309, 366] },
     ],
     hides: [
-      { id: 'straw', name: 'đống rơm' },
-      { id: 'barn', name: 'cửa chuồng' },
-      { id: 'bush', name: 'bụi cây' },
+      { id: 'straw', name: 'đống rơm', frame: [16, 565, 481, 406] },
+      { id: 'barn', name: 'cửa chuồng', frame: [525, 561, 487, 415] },
+      { id: 'bush', name: 'bụi cây', frame: [1039, 578, 483, 380] },
     ],
   },
 ]

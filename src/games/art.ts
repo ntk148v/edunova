@@ -28,6 +28,11 @@ const playthingFrames: Record<string, Region> = {
 export const atlases = {
   toys: { src: sheet, width: 1254, height: 1254, frames: toyFrames },
   playthings: { src: playthings, width: 1536, height: 1024, frames: playthingFrames },
+  /** The toddler farm sheet, for the 1–3 map. Frames match src/content/habitats.ts. */
+  farm: {
+    src: 'art/tiny/farm-sheet.webp', width: 1536, height: 1024,
+    frames: { chicken: [53, 50, 279, 400], duck: [460, 69, 232, 381], pig: [1190, 84, 309, 366], straw: [16, 565, 481, 406] } as Record<string, Region>,
+  },
 }
 
 /**
