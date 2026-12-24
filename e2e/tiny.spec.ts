@@ -136,6 +136,16 @@ test('taps still hit the right animal after rotating', async ({ page }) => {
   await expect.poll(() => lastTap(page)).toBe('animal-duck')
 })
 
+test('the exit corner is never covered by the title on tablets', async ({ page }) => {
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  const corner = page.getByRole('button', { name: 'Giữ để thoát' })
+  for (const [width, height] of [[1180, 820], [1024, 768], [820, 1180], [768, 1024]]) {
+    await page.setViewportSize({ width: width!, height: height! })
+    await corner.hover({ trial: true, timeout: 2000 })
+  }
+})
+
 test('holding the exit corner then confirming leaves; a short press does not', async ({ page }) => {
   await page.goto('./')
   await open(page, 'Ú òa')

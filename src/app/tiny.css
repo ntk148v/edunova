@@ -64,6 +64,7 @@
 .tiny-play .tiny-hold {
   position: absolute;
   right: 0;
+  z-index: 1;
   width: var(--control);
   min-height: var(--control);
   padding: 0;
