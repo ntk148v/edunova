@@ -59,6 +59,8 @@ export interface PlayState {
 }
 
 export interface Controls {
+  /** On wide targets a move within the same control must not repeat a held selection. */
+  readonly requireDwellExit?: boolean
   hitTest(x: number, y: number): string | null
   dispatch(action: Action): void
   isGrabbable?(target: string): boolean

@@ -372,4 +372,124 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/frog/success.wav',
     visualHint: 'Ngôi sao sáng quanh hoa sen.',
   },
+  'detective.free': {
+    text: 'Chọn một bạn rồi hỏi Nova nhé!',
+    file: 'audio/vi/detective/free.wav',
+    visualHint: 'Viền vàng đánh dấu bạn đang được hỏi. Đổi bạn để nghe câu trả lời khác.',
+  },
+  'detective.ask': {
+    text: 'Hỏi Nova để tìm bạn bí mật!',
+    file: 'audio/vi/detective/ask.wav',
+    visualHint: 'Chọn một thẻ có dấu hỏi. Mỗi thẻ hỏi về một đặc điểm.',
+  },
+  'detective.more': {
+    text: 'Hỏi thêm một câu nhé!',
+    file: 'audio/vi/detective/more.wav',
+    visualHint: 'So sánh các bạn còn lại trước khi chọn thẻ.',
+  },
+  'detective.pick': {
+    text: 'Chọn bạn còn lại nhé!',
+    file: 'audio/vi/detective/pick.wav',
+    visualHint: 'Chạm vào hình duy nhất còn ngửa.',
+  },
+  'detective.wrong': {
+    text: 'Bạn này khớp rồi. Giữ lại nhé!',
+    file: 'audio/vi/detective/wrong.wav',
+    visualHint: 'Úp hình khác với manh mối vừa nghe.',
+  },
+  'detective.stuck': {
+    text: 'Hết lượt hỏi. Lùi một câu nhé!',
+    file: 'audio/vi/detective/stuck.wav',
+    visualHint: 'Mũi tên cong trả lại một lượt hỏi và mở các hình vừa úp.',
+  },
+  'detective.same': {
+    text: 'Chưa loại được bạn nào!',
+    file: 'audio/vi/detective/same.wav',
+    visualHint: 'Lùi lại hoặc chọn một đặc điểm khác nhau giữa các bạn.',
+  },
+  'detective.hint': {
+    text: 'So sánh các bạn còn lại nhé!',
+    file: 'audio/vi/detective/hint.wav',
+    visualHint: 'Tìm điểm khác nhau giữa các hình.',
+  },
+  'detective.success': {
+    text: 'Con tìm đúng bạn bí mật rồi!',
+    file: 'audio/vi/detective/success.wav',
+    visualHint: 'Bạn bí mật tỏa sáng.',
+  },
+  'detective.bridge': {
+    text: 'Bạn ấy đứng trên cầu không?',
+    file: 'audio/vi/detective/bridge.wav',
+    visualHint: 'Nhìn hình trên thẻ câu hỏi.',
+  },
+  'detective.bridgeYes': {
+    text: 'Có, bạn đứng trên cầu!',
+    file: 'audio/vi/detective/bridgeYes.wav',
+    visualHint: 'Giữ các bạn có đặc điểm trên thẻ.',
+  },
+  'detective.bridgeNo': {
+    text: 'Không, bạn đứng trên thảm!',
+    file: 'audio/vi/detective/bridgeNo.wav',
+    visualHint: 'Giữ các bạn không có đặc điểm trên thẻ.',
+  },
+  'detective.bell': {
+    text: 'Bạn ấy có chuông không?',
+    file: 'audio/vi/detective/bell.wav',
+    visualHint: 'Nhìn hình trên thẻ câu hỏi.',
+  },
+  'detective.bellYes': {
+    text: 'Có chuông!',
+    file: 'audio/vi/detective/bellYes.wav',
+    visualHint: 'Giữ các bạn có đặc điểm trên thẻ.',
+  },
+  'detective.bellNo': {
+    text: 'Không có chuông!',
+    file: 'audio/vi/detective/bellNo.wav',
+    visualHint: 'Giữ các bạn không có đặc điểm trên thẻ.',
+  },
+  'detective.leaf': {
+    text: 'Bạn ấy đội lá không?',
+    file: 'audio/vi/detective/leaf.wav',
+    visualHint: 'Nhìn hình trên thẻ câu hỏi.',
+  },
+  'detective.leafYes': {
+    text: 'Có, bạn đội lá!',
+    file: 'audio/vi/detective/leafYes.wav',
+    visualHint: 'Giữ các bạn có đặc điểm trên thẻ.',
+  },
+  'detective.leafNo': {
+    text: 'Không, bạn đội hoa!',
+    file: 'audio/vi/detective/leafNo.wav',
+    visualHint: 'Giữ các bạn không có đặc điểm trên thẻ.',
+  },
+  'detective.frog': {
+    text: 'Bạn ấy là ếch phải không?',
+    file: 'audio/vi/detective/frog.wav',
+    visualHint: 'Nhìn hình trên thẻ câu hỏi.',
+  },
+  'detective.frogYes': {
+    text: 'Đúng là ếch!',
+    file: 'audio/vi/detective/frogYes.wav',
+    visualHint: 'Giữ các bạn có đặc điểm trên thẻ.',
+  },
+  'detective.frogNo': {
+    text: 'Không phải ếch!',
+    file: 'audio/vi/detective/frogNo.wav',
+    visualHint: 'Giữ các bạn không có đặc điểm trên thẻ.',
+  },
+  'detective.hide': {
+    text: 'Úp những hình không khớp nhé!',
+    file: 'audio/vi/detective/hide.wav',
+    visualHint: 'So từng hình với câu trả lời vừa nghe.',
+  },
+  'detective.back': {
+    text: 'Chưa loại được ai. Lùi một câu nhé!',
+    file: 'audio/vi/detective/back.wav',
+    visualHint: 'Mũi tên cong trả lại lượt hỏi.',
+  },
+  'detective.earlier': {
+    text: 'Thử lùi thêm để so sánh các bạn nhé!',
+    file: 'audio/vi/detective/earlier.wav',
+    visualHint: 'Lùi từng câu rồi thử một đặc điểm khác.',
+  },
 }

@@ -50,8 +50,8 @@ export function Toybox({ older, play, back, stars, fresh, note, children }: Prop
           <MapDefs />
           {/* The trail winds around the middle; no stop sits there, so a hand fresh from the center selects nothing. */}
           {(older ? [
-            ['wide', 'M-5 33Q6 53 16 50C33 46 36 77 50 77S69 43 84 47Q94 51 105 28'],
-            ['tall', 'M11 -4Q10 14 26 19C56 26 74 25 74 50S26 60 26 81Q27 91 39 96'],
+            ['wide', 'M-5 56Q6 33 13 33C25 33 21 68 35 68S51 33 65 33S74 68 87 68Q96 68 105 34'],
+            ['tall', 'M-5 10Q14 25 25 25C50 25 75 9 75 25S25 50 25 75S58 75 75 75Q95 75 104 99'],
           ] : [
             ['wide', 'M-3 87C2 83 5 75 9 75C17 75 17 25 25 25C33 25 31 75 39 75C51 75 52 25 64 25C77 25 80 75 90 75C95 75 98 67 103 61'],
             ['tall', 'M14 -3C18 6 20 14 26 14C46 14 74 8 74 25C74 42 26 33 26 50C26 67 74 58 74 75C74 90 26 80 26 92'],

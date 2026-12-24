@@ -13,6 +13,7 @@ export const bonusLabels: Partial<Record<string, string>> = {
  * Only games listed here have levels.
  */
 export const levelLabels: Record<string, readonly string[]> = {
+  detective: ['Hỏi Nova', 'Nhìn kỹ', 'Hai dấu hiệu', 'Chia đôi', 'Sáu người bạn', 'Hỏi khéo'],
   scale: ['Cùng số', 'Ghép hai giỏ', 'So hai tổng', 'Tìm giỏ thiếu', 'Cân hai bên', 'Hai cách'],
   frog: ['Hai bước', 'Rẽ hướng', 'Tránh ô trống', 'Bắt đom đóm', 'Hai đom đóm', 'Sửa lệnh'],
   silk: ['Thắp đèn', 'Đu dây', 'Giỏ gà con', 'Vượt sông', 'Cứu hai bạn', 'Tiết kiệm tơ'],

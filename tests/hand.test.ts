@@ -375,3 +375,19 @@ describe('connectHand silk', () => {
     expect(selected).toEqual([])
   })
 })
+
+it('does not undo twice after a long move within the same detective button', async () => {
+  await start(x => x < 500 ? 'undo' : null, true, { requireDwellExit: true })
+  const hold = (x: number) => {
+    for (let i = 0; i < 40; i++) {
+      now += 33
+      send([{ ...camera(x, 360), pose: 'open' }])
+    }
+  }
+  hold(200)
+  hold(350)
+  expect(selected).toEqual(['undo'])
+  hold(600)
+  hold(350)
+  expect(selected).toEqual(['undo', 'undo'])
+})

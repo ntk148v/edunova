@@ -131,6 +131,15 @@ const scenes: Record<string, ReactNode> = {
       <path d="M44 115v13M74 115v13M104 115v13M134 115v13M164 115v13" stroke="#a4683c" strokeWidth="2" />
     </Paper>
   </>,
+  detective: <>
+    <Ground />
+    <Paper>
+      <Cut atlas="toys" frame="nova" x={80} bottom={145} width={112} />
+      <path d="M150 91l27 39" stroke="var(--wood-dark)" strokeWidth="16" strokeLinecap="round" />
+      <circle cx="132" cy="69" r="37" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="7" />
+      <Cut atlas="toys" frame="bell" x={132} bottom={94} width={43} turn={12} />
+    </Paper>
+  </>,
   scale: <>
     <Ground />
     <Paper>

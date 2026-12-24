@@ -6,7 +6,7 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { adventures, firstGame, games, pilotGame, silkGame } from './games'
+import { adventures, detectiveGame, firstGame, games, pilotGame, silkGame } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
@@ -15,6 +15,7 @@ type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
 /** Free-play headings while the camera is on, for games with special gestures. */
 const cameraTips: Record<string, string> = {
+  detective: 'Giữ tay trên thẻ để hỏi Nova nhé!',
   scale: 'Giữ tay trên giỏ để chọn nhé!',
   frog: 'Giữ tay trên mũi tên để ếch nhảy nhé!',
   silk: 'Xòe tay ngắm, gập ngón giữa và áp út để bắn!',
@@ -24,16 +25,16 @@ const cameraTips: Record<string, string> = {
 
 export function App() {
   const query = new URLSearchParams(location.search)
-  // The family trial takes precedence over the silk shortcut.
+  // The family trial takes precedence over game shortcuts.
   const expanded = !query.has('pilot')
-  const shortcut = expanded && query.has('ban-to')
+  const shortcut = expanded && (query.has('ban-to') || query.has('tham-tu'))
   const [older, setOlder] = useState(shortcut)
   const stops = older ? adventures : games
   const [screen, setScreen] = useState<Screen>(shortcut ? 'play' : 'welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
-  const [game, setGame] = useState<Game>(shortcut ? silkGame : firstGame)
+  const [game, setGame] = useState<Game>(shortcut ? (query.has('tham-tu') ? detectiveGame : silkGame) : firstGame)
   const gesture = !older ? 'picnic' : screen === 'play' && game.id === 'silk' ? 'silk' : 'hold'
   const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro', gesture)
   // Stars before this round, to greet a newly earned one on the map.
@@ -88,6 +89,7 @@ export function App() {
     if (shortcut) {
       const url = new URL(location.href)
       url.searchParams.delete('ban-to')
+      url.searchParams.delete('tham-tu')
       history.replaceState(history.state, '', url)
     }
     camera.stop()

@@ -1,3 +1,4 @@
+import { detective } from '../games/detective'
 import { scale } from '../games/scale'
 import { frog } from '../games/frog'
 import { silk } from '../games/silk'
@@ -48,6 +49,13 @@ export const silkGame = {
     text: 'Đặt vài chiếc gối làm đảo và hai bạn thú bông làm khách chờ đón. Con thử tìm đường đi qua ít đảo nhất để đón cả hai nhé!',
   },
 }
+export const detectiveGame = {
+  ...detective, title: 'Thám tử Nova', task: 'deduce', detail: 'Đặt câu hỏi và loại dần các hình theo manh mối',
+  tip: {
+    title: 'Đoán đồ vật bí mật',
+    text: 'Bày bốn món đồ quen thuộc. Ba mẹ chọn thầm một món. Con hỏi từng câu có hoặc không rồi cất những món không khớp. Đổi vai cho con chọn đồ.',
+  },
+}
 export const adventures = [
   silkGame,
   {
@@ -64,4 +72,5 @@ export const adventures = [
       text: 'Xếp vài tờ giấy làm lá sen. Ba mẹ làm ếch, con đọc từng lệnh đi lên, xuống, trái hoặc phải. Cả nhà đổi vai và thử sửa một lệnh đi lạc.',
     },
   },
+  detectiveGame,
 ]

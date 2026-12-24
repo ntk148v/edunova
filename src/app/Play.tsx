@@ -128,7 +128,7 @@ export function Play({ game, tip, camera, exit, report, cue, effect, note, onRea
   }, [open])
 
   return (
-    <section className="play">
+    <section className="play" data-game={game.id}>
       <header inert={open}>
         <button type="button" onClick={leave}>
           <svg viewBox="0 0 32 32" aria-hidden="true">

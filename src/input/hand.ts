@@ -48,7 +48,7 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
   let waitForLeave = false
   let first = true
   let tracking = false
-  let firedAt: Palm | null = null
+  let firedAt: (Palm & { target: string | null }) | null = null
   let lastMs = 0
   let last: Palm | null = null
   // Where the cursor was drawn: the fingertip while pointing, else the palm.
@@ -234,13 +234,14 @@ export function connectHand(camera: Camera, port: HandPort): () => void {
 
     // A fast movement between distant targets can skip the empty region
     // between them. A stationary grab changing to a basket hit cannot.
-    if (firedAt && Math.hypot(aim.x - firedAt.x, aim.y - firedAt.y) > innerWidth * 0.08) target = null
+    const sameControl = controls?.requireDwellExit && target === firedAt?.target
+    if (firedAt && !sameControl && Math.hypot(aim.x - firedAt.x, aim.y - firedAt.y) > innerWidth * 0.08) target = null
     if (!target) firedAt = null
     const [action] = dwell.sample({ ms, hands: 1, target })
     if (action?.kind === 'pause') return pause()
     port.drawProgress(aim, dwell.progress(), look)
     if (!action) return
-    firedAt = aim
+    firedAt = { ...aim, target }
     if (!tracking) {
       tracking = true
       centeredAt = ms

@@ -12,7 +12,7 @@ test('silk shortcut works without camera and respects pilot', async ({ page, has
   else await page.mouse.click(x, y)
   await expect(page.getByRole('status')).toContainText('Đã bắn 1 lần')
   await button(page, 'Thoát').click()
-  await expect(page.locator('.toy-chest button')).toHaveCount(3)
+  await expect(page.locator('.toy-chest button')).toHaveCount(4)
   expect(new URL(page.url()).searchParams.has('ban-to')).toBe(false)
   await page.goto('./?pilot&ban-to')
   await expect(page.locator('h1')).toHaveText('Bữa tiệc thỏ con')
@@ -49,7 +49,7 @@ test('a stable fold fires once, and a tracking loss cancels a locked shot', asyn
   await expect(status).toContainText('Đã bắn 2 lần')
   await button(page, 'Thoát').click()
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
-  await expect(page.locator('.toy-chest button')).toHaveCount(3)
+  await expect(page.locator('.toy-chest button')).toHaveCount(4)
 })
 
 test('six river challenges, undo, star, replay and private age switch', async ({ page, hasTouch }) => {

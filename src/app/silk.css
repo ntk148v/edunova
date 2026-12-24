@@ -21,25 +21,25 @@
 }
 .age-choice button:focus-visible { z-index: 1; }
 
-/* The lower stop sits below the central hand calibration area. */
+/* Leave a gap between the two halves of the trail for hand calibration. */
 [data-adventure] .toy-chest button[data-toy] {
-  --size: min(25cqw, 45cqh, 16rem);
+  --size: min(21cqw, 44cqh, 15rem);
   translate: -50% -50%;
 }
-[data-adventure] .toy-chest [data-toy='silk'] { --x: 16%; --y: 50%; }
-[data-adventure] .toy-chest [data-toy='scale'] { --x: 50%; --y: 77%; }
-[data-adventure] .toy-chest [data-toy='frog'] { --x: 84%; --y: 47%; }
+[data-adventure] .toy-chest [data-toy='silk'] { --x: 13%; --y: 33%; }
+[data-adventure] .toy-chest [data-toy='scale'] { --x: 35%; --y: 68%; }
+[data-adventure] .toy-chest [data-toy='frog'] { --x: 65%; --y: 33%; }
+[data-adventure] .toy-chest [data-toy='detective'] { --x: 87%; --y: 68%; }
 
-@media (max-aspect-ratio: 11/10), (max-width: 31rem) {
-  [data-adventure] .toy-chest button[data-toy] { --size: min(41cqw, 28cqh, 16rem); }
-  [data-adventure] .toy-chest [data-toy='silk'] { --x: 26%; --y: 19%; }
-  [data-adventure] .toy-chest [data-toy='scale'] { --x: 74%; --y: 50%; }
-  [data-adventure] .toy-chest [data-toy='frog'] { --x: 26%; --y: 81%; }
+@media (max-aspect-ratio: 11/10) {
+  [data-adventure] .toy-chest button[data-toy] { --size: min(38cqw, 36cqh, 15rem); }
+  [data-adventure] .toy-chest [data-toy='silk'] { --x: 25%; --y: 25%; }
+  [data-adventure] .toy-chest [data-toy='scale'] { --x: 75%; --y: 25%; }
+  [data-adventure] .toy-chest [data-toy='frog'] { --x: 25%; --y: 75%; }
+  [data-adventure] .toy-chest [data-toy='detective'] { --x: 75%; --y: 75%; }
 }
 @media (max-height: 32rem) and (min-aspect-ratio: 11/10) {
-  [data-adventure] .toy-chest [data-toy='silk'] { --x: 13%; --y: 43%; }
-  [data-adventure] .toy-chest [data-toy='scale'] { --x: 37%; --y: 65%; }
-  [data-adventure] .toy-chest [data-toy='frog'] { --x: 79%; --y: 48%; }
+  [data-adventure] .toy-chest button[data-toy] { --size: min(20cqw, 39cqh); }
   .welcome-stage:has(.age-choice) .welcome-title {
     font-size: min(10cqw, 14dvh);
     margin-top: 18dvh;
@@ -143,4 +143,42 @@
   inset: auto 0 3%;
   width: max-content;
   margin-inline: auto;
+}
+
+/* Detective uses a tall canvas on portrait screens. Keep the next action away from the cards. */
+.play[data-game='detective'] [data-hand='next'] {
+  inset: 4% 0 auto;
+  width: max-content;
+  margin-inline: auto;
+}
+@media (max-aspect-ratio: 9/10) {
+  .play[data-game='detective'] .play-board { aspect-ratio: 4 / 5; }
+  .play[data-game='detective'] .play-frame { aspect-ratio: 4 / 5; width: min(100%, 80cqh); }
+}
+
+/* Four stops need one row on the shortest landscape phones. */
+@media (max-height: 32rem) and (min-aspect-ratio: 11/10) and (max-width: 31rem) {
+  .toy-room:has([data-adventure]) {
+    padding-top: max(4.2rem, env(safe-area-inset-top));
+    gap: 0.5rem;
+  }
+  .toy-room:has([data-adventure]) h1 {
+    position: absolute;
+    top: 0.85rem;
+    line-height: 44px;
+    font-size: 1.4rem;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  .journey[data-adventure] { min-height: 8rem; }
+  [data-adventure] .journey-road[data-shape='wide'] { display: block; }
+  [data-adventure] .journey-road[data-shape='tall'] { display: none; }
+  [data-adventure] + .journey-foot { font-size: 0.88rem; }
+}
+@media (max-height: 23rem) {
+  .play[data-game='detective'] [data-hand='next'] {
+    top: 2%;
+    min-height: 44px;
+    padding-block: 0.25em;
+  }
 }
