@@ -1,8 +1,24 @@
 # EduNova
 
-EduNova có năm trò cho trẻ 3–5 tuổi và bốn trò cho trẻ 6–8 tuổi. Chọn nhóm trên trang đầu rồi bấm **Chơi ngay**. Nếu bỏ qua, bé vào nhóm 3–5 tuổi. Nhấn **Quay lại** trên bản đồ để đổi nhóm. Lựa chọn chỉ có hiệu lực trong tab hiện tại cho đến khi tải lại trang. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
+EduNova có năm trò cho trẻ 3–5 tuổi và bảy trò cho trẻ 6–8 tuổi. Chọn nhóm trên trang đầu rồi bấm **Chơi ngay**. Nếu bỏ qua, bé vào nhóm 3–5 tuổi. Nhấn **Quay lại** trên bản đồ để đổi nhóm. Lựa chọn chỉ có hiệu lực trong tab hiện tại cho đến khi tải lại trang. Bé có thể dùng chuột, chạm màn hình hoặc chơi bằng một tay trước camera. Trong **Phụ huynh**, người lớn có thể xem kết quả và gợi ý chơi cùng con với đồ vật thật.
 
-## Bốn trò cho nhóm 6–8 tuổi
+## Bảy trò cho nhóm 6–8 tuổi
+
+Để đến ba trò mới, chọn **6–8 tuổi → Chơi ngay → Thêm trò**. Chọn **Trò trước** để quay lại bốn trò đầu. Mỗi trò có sáu màn. Có thể chạm, nhấp chuột hoặc giữ tay cho đến khi vòng tròn đầy. Rời khỏi ô trước khi chọn lại. Bản đồ ghi nhận tối đa một sao mỗi trò.
+
+### Kỹ sư nhí · `?ky-su`
+
+Xoay từng đoạn ray sáng một phần tư vòng theo chiều kim đồng hồ. Các đoạn có đinh tán nằm cố định. Nhấn **Thả bi** để xem bi lăn. Nếu bi dừng giữa chừng, tìm chỗ viền đỏ và nối lại. Từ màn 4, đường đến giỏ còn phải đi qua đủ sao. Thử cả hai nhánh ở màn 4 để thấy vì sao đường dưới chưa đủ.
+
+### Đảo chữ bí mật · `?dao-chu`
+
+Chạm tranh để nghe tên, rồi chọn từng chữ theo thứ tự và bấm **Kiểm tra**. Mỗi thẻ đã có đủ dấu. Nếu ghép “trau”, chạm vào “a” rồi chọn “â” để được “trâu”. Màn 6 dùng chung một khay chữ cho hai tranh. Ghép tranh bên trái trước.
+
+### Hạt mầm thức giấc · `?hat-mam`
+
+Mỗi lần chọn mây bên trái, cả hàng nhận thêm một giọt cho mỗi cây. Mây phía trên tưới cả cột. Điểm giao nhận nước từ cả hai phía. Nhìn số giọt rỗng để biết cây còn thiếu bao nhiêu. Hoa có dấu tích đã đủ nước từ đầu. Nếu tưới thừa, nhấn **Lùi**.
+
+[Xem ba trò trên máy tính, máy tính bảng và điện thoại](docs/concepts/edunova-workshops.jpg) · [Xem nút Lùi và dấu tích của Thám tử Nova](docs/concepts/edunova-marks.jpg)
 
 ### Thám tử Nova
 

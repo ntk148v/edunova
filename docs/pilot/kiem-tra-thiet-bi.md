@@ -86,6 +86,13 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 - [ ] Hỏi về chuông ở màn 2 rồi lùi. Giữ tay trên một thẻ chỉ chọn một lần. Thử úp nhầm, nghe lại, lùi sau khi đã úp nhiều hình và hỏi lại cùng câu.
 - [ ] Mất tay giữa lượt rồi hoàn thành. Kiểm tra không thêm sao. Chơi lại một lượt trọn vẹn, kiểm tra bạn bí mật thay đổi và camera tắt khi thoát.
 
+## Kỹ sư nhí, Đảo chữ bí mật và Hạt mầm thức giấc
+
+- [ ] Chọn **6–8 tuổi → Chơi ngay → Thêm trò**. Thử giữ tay trên từng hình. Kiểm tra một lần giữ chỉ chọn một lần, Thoát về đúng trang, Trò trước hiện đủ bốn trò và tổng sao tính trên bảy trò.
+- [ ] Thả bi trên đoạn ray đứt. Thử đường dưới ở màn 4 rồi quay lại đường có sao. Xoay thiết bị lúc bi lăn. Kiểm tra không tự nhận sao.
+- [ ] Nghe tên mười tranh. Ở màn 4 ghép “trau”, thay riêng “a” bằng “â”. Thử ghép hai tên từ trái sang phải ở màn 6 và chơi lại với cặp tranh mới.
+- [ ] Tưới một ô đã nở, sau đó bấm Lùi. Thử đếm giọt ở giao điểm hàng và cột, kiểm tra nút Chơi lại nằm dưới chín bông hoa khi xoay ngang điện thoại.
+
 ## Lời hướng dẫn
 
 Nghe từng tệp trên loa dự kiến dùng. Kiểm tra phát âm, tốc độ, độ rõ và âm lượng.
@@ -100,7 +107,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 83 câu cho bản đồ và tám trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, cùng 122 câu cho bản đồ và mười một trò còn lại. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -206,5 +213,44 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [detective.hide](../../public/audio/vi/detective/hide.wav) | Úp những hình không khớp nhé! |
 | ☐ | [detective.back](../../public/audio/vi/detective/back.wav) | Chưa loại được ai. Lùi một câu nhé! |
 | ☐ | [detective.earlier](../../public/audio/vi/detective/earlier.wav) | Thử lùi thêm để so sánh các bạn nhé! |
+| ☐ | [rail.free](../../public/audio/vi/rail/free.wav) | Xoay đường ray rồi thả bi nhé! |
+| ☐ | [rail.1](../../public/audio/vi/rail/1.wav) | Xoay thanh ray để bi vào giỏ! |
+| ☐ | [rail.2](../../public/audio/vi/rail/2.wav) | Nối khúc cua xuống hàng dưới! |
+| ☐ | [rail.3](../../public/audio/vi/rail/3.wav) | Đưa bi lên giỏ phía trên! |
+| ☐ | [rail.4](../../public/audio/vi/rail/4.wav) | Lăn qua ngôi sao rồi vào giỏ! |
+| ☐ | [rail.5](../../public/audio/vi/rail/5.wav) | Đưa bi qua sao ở hàng dưới! |
+| ☐ | [rail.6](../../public/audio/vi/rail/6.wav) | Gom cả hai sao rồi về giỏ! |
+| ☐ | [rail.gap](../../public/audio/vi/rail/gap.wav) | Ray chưa nối. Con sửa chỗ bi dừng nhé! |
+| ☐ | [rail.miss](../../public/audio/vi/rail/miss.wav) | Còn thiếu sao. Thử đường khác nhé! |
+| ☐ | [rail.success](../../public/audio/vi/rail/success.wav) | Viên bi vào giỏ rồi! |
+| ☐ | [words.free](../../public/audio/vi/words/free.wav) | Chạm vào tranh để nghe tên nhé! |
+| ☐ | [words.1](../../public/audio/vi/words/1.wav) | Ghép tên trong tranh theo mẫu nhé! |
+| ☐ | [words.2](../../public/audio/vi/words/2.wav) | Nghe rồi ghép tên trong tranh! |
+| ☐ | [words.3](../../public/audio/vi/words/3.wav) | Tìm chữ đúng. Có một chữ thừa! |
+| ☐ | [words.4](../../public/audio/vi/words/4.wav) | Nhìn kỹ dấu trên từng chữ nhé! |
+| ☐ | [words.5](../../public/audio/vi/words/5.wav) | Chọn chữ để ghép đúng tên! |
+| ☐ | [words.6](../../public/audio/vi/words/6.wav) | Ghép tên hai tranh từ trái sang phải! |
+| ☐ | [words.short](../../public/audio/vi/words/short.wav) | Còn ô trống. Con chọn thêm chữ nhé! |
+| ☐ | [words.wrong](../../public/audio/vi/words/wrong.wav) | Chưa khớp. Nghe tên rồi thử lại nhé! |
+| ☐ | [words.success](../../public/audio/vi/words/success.wav) | Con ghép đúng rồi! |
+| ☐ | [words.leaf](../../public/audio/vi/words/leaf.wav) | Lá. |
+| ☐ | [words.chick](../../public/audio/vi/words/chick.wav) | Gà. |
+| ☐ | [words.duck](../../public/audio/vi/words/duck.wav) | Vịt. |
+| ☐ | [words.frog](../../public/audio/vi/words/frog.wav) | Ếch. |
+| ☐ | [words.bong](../../public/audio/vi/words/bong.wav) | Thỏ. |
+| ☐ | [words.lotus](../../public/audio/vi/words/lotus.wav) | Sen. |
+| ☐ | [words.buffalo](../../public/audio/vi/words/buffalo.wav) | Trâu. |
+| ☐ | [words.bell](../../public/audio/vi/words/bell.wav) | Chuông. |
+| ☐ | [words.basket](../../public/audio/vi/words/basket.wav) | Giỏ. |
+| ☐ | [words.house](../../public/audio/vi/words/house.wav) | Nhà. |
+| ☐ | [garden.free](../../public/audio/vi/garden/free.wav) | Chọn đám mây để tưới cây nhé! |
+| ☐ | [garden.1](../../public/audio/vi/garden/1.wav) | Tưới một hàng có giọt trống nhé! |
+| ☐ | [garden.2](../../public/audio/vi/garden/2.wav) | Tưới một hàng và một cột! |
+| ☐ | [garden.3](../../public/audio/vi/garden/3.wav) | Có hàng cần tưới hai lần! |
+| ☐ | [garden.4](../../public/audio/vi/garden/4.wav) | Đếm giọt ở nơi hai luống gặp nhau! |
+| ☐ | [garden.5](../../public/audio/vi/garden/5.wav) | Tưới đủ giọt cho từng cây! |
+| ☐ | [garden.6](../../public/audio/vi/garden/6.wav) | Giúp cả vườn nở hoa nhé! |
+| ☐ | [garden.over](../../public/audio/vi/garden/over.wav) | Thừa nước rồi. Bấm lùi nhé! |
+| ☐ | [garden.success](../../public/audio/vi/garden/success.wav) | Cả vườn nở hoa rồi! |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.
