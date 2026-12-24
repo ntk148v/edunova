@@ -46,7 +46,7 @@ export class Board {
 
   private label(box: Group, x: number, y: number, text: string, size: number, width: number, color = '#164947') {
     const caption = this.scene.add.text(x, y, text, {
-      fontFamily: type, fontSize: size, fontStyle: 'bold', color, padding: { top: 6, bottom: 5 },
+      resolution: 2, fontFamily: type, fontSize: size, fontStyle: 'bold', color, padding: { top: 6, bottom: 5 },
     }).setOrigin(0.5)
     caption.setScale(Math.min(1, width / caption.width))
     box.add(caption)

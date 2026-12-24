@@ -36,7 +36,7 @@ export function Toybox({ older, play, back, stars, fresh, note, children }: Prop
 
   return (
     <main className="welcome journey-map" data-night={night || undefined}
-      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.webp' : 'art/common/valley.png')})` }}>
+      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.png' : 'art/common/valley.png')})` }}>
       <div className="welcome-stage toy-room">
         <header className="welcome-bar">
           <button type="button" data-hand="back" aria-label="Quay lại" onClick={back}>

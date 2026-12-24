@@ -1,3 +1,4 @@
+import { fitBoard } from './boardDisplay'
 import Phaser from 'phaser'
 import { preloadArt, prepareArt } from './art'
 import { returnArrow } from './marks'
@@ -55,29 +56,25 @@ export abstract class Adventure extends Phaser.Scene implements Controls {
       return this.port.onError?.()
     this.background = this.add.image(600, 360, 'valley')
     this.layer = this.add.container()
-    const media = matchMedia('(max-aspect-ratio: 9/10)')
-    const resize = (event?: MediaQueryListEvent) => {
-      this.cancelMotion()
-      this.tall = media.matches
-      const height = this.tall ? 1500 : 720
-      this.scale.resize(1200, height)
-      this.background
-        .setY(height / 2)
-        .setScale(Math.max(1200 / this.background.width, height / this.background.height))
-      this.show(event ? undefined : 'free')
-    }
     const canvas = this.game.canvas
     const suppressClick = (e: TouchEvent) => e.preventDefault()
     canvas.addEventListener('touchend', suppressClick, { passive: false })
-    media.addEventListener('change', resize)
     const detach = () => {
-      media.removeEventListener('change', resize)
       canvas.removeEventListener('touchend', suppressClick)
     }
     this.events.once(Phaser.Scenes.Events.DESTROY, detach)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, detach)
     this.reset()
-    resize()
+    fitBoard(this, tall => {
+      this.cancelMotion()
+      this.tall = tall
+      const height = tall ? 1500 : 720
+      this.background
+        .setY(height / 2)
+        .setScale(Math.max(1200 / this.background.width, height / this.background.height))
+      this.show()
+    })
+    this.port.cue?.(this.id + '.' + this.prompt)
     this.port.onReady?.(this)
   }
 
@@ -169,6 +166,7 @@ export abstract class Adventure extends Phaser.Scene implements Controls {
   protected label(x: number, y: number, text: string, size: number, width: number, color = ink) {
     const obj = this.add
       .text(x, y, text, {
+        resolution: 2,
         fontFamily: '"Baloo 2", Nunito, sans-serif',
         fontSize: size,
         fontStyle: 'bold',

@@ -1,3 +1,4 @@
+import { fitBoard } from '../boardDisplay'
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { preloadArt, prepareArt } from '../art'
@@ -43,6 +44,7 @@ class Scale extends Phaser.Scene implements Controls {
       this.port.onError?.()
       return
     }
+    fitBoard(this)
     this.add.image(0, 0, 'valley').setOrigin(0).setDisplaySize(1200, 720)
     // Wooden stand with a soft shadow.
     const stand = this.add.graphics()
@@ -62,7 +64,7 @@ class Scale extends Phaser.Scene implements Controls {
 
   private text(x: number, y: number, value: string, size: number) {
     return this.add.text(x, y, value, {
-      fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: `${size}px`, fontStyle: 'bold', color: INK,
+      resolution: 2, fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: `${size}px`, fontStyle: 'bold', color: INK,
     }).setOrigin(0.5)
   }
 

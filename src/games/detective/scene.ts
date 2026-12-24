@@ -1,3 +1,4 @@
+import { fitBoard } from '../boardDisplay'
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
@@ -10,7 +11,7 @@ const answerId = (q: Question, yes: boolean) => q + (yes ? 'Yes' : 'No')
 class Detective extends Phaser.Scene implements Controls {
   readonly requireDwellExit = true
   private board!: Board
-  private portrait = matchMedia('(max-aspect-ratio: 9/10)')
+  private tall = false
   private free = true
   private state: State = { level: 1, order: ['A', 'F'], secret: 'A', hidden: [], tried: [], clues: [], done: false }
   private interrupted = false
@@ -32,16 +33,10 @@ class Detective extends Phaser.Scene implements Controls {
       return
     }
     this.board = new Board(this)
-    const resize = () => {
-      this.scale.resize(1200, this.portrait.matches ? 1500 : 720)
+    fitBoard(this, tall => {
+      this.tall = tall
       this.draw()
-    }
-    this.portrait.addEventListener('change', resize)
-    // Phaser destroys a mounted game directly on exit, without a scene restart.
-    const detach = () => this.portrait.removeEventListener('change', resize)
-    this.events.once(Phaser.Scenes.Events.DESTROY, detach)
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, detach)
-    resize()
+    })
     this.port.onReady?.(this)
     this.publish()
     this.port.cue?.('detective.free')
@@ -52,7 +47,7 @@ class Detective extends Phaser.Scene implements Controls {
   hitTest(x: number, y: number) { return this.board.hit(x, y) }
 
   private draw(answer?: boolean) {
-    this.board.draw(this.state, this.free, this.portrait.matches, answer)
+    this.board.draw(this.state, this.free, this.tall, answer)
   }
 
   private publish() {

@@ -37,7 +37,8 @@ export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, o
   return (
     <main
       className="welcome"
-      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.webp' : 'art/common/valley.png')})` }}
+      data-older={older || undefined}
+      style={{ backgroundImage: `url(${asset(older ? 'art/silk/river.png' : 'art/common/valley.png')})` }}
     >
       <div className="welcome-stage">
         <header className="welcome-bar">
@@ -88,7 +89,11 @@ export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, o
 
         <div className="welcome-friends">
           <button type="button" data-hand="bong" aria-label={older ? "Chơi cùng Tơ" : "Chơi cùng Bông"} onClick={onPlay}>
-            <img src={asset(older ? 'art/silk/hero.webp' : 'art/common/bong.png')} width="1312" height="1199" alt="" draggable="false" />
+            <img
+              src={asset(older ? 'art/silk/hero.png' : 'art/common/bong.png')}
+              width={older ? 1254 : 1312} height={older ? 1254 : 1199}
+              alt="" draggable="false"
+            />
           </button>
           <button type="button" data-hand="nova" aria-label="Nghe Nova hướng dẫn" onClick={onHint}>
             <Nova />

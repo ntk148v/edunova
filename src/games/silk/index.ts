@@ -6,7 +6,7 @@ export const silk: Game = {
   invitationOnly: true,
   skills: ['planning'],
   locales: ['vi'],
-  assets: [...artAssets('art/silk/river.webp'), 'art/silk/hero.webp', 'art/silk/lantern.webp'],
+  assets: [...artAssets('art/silk/river.png'), 'art/silk/hero.webp', 'art/silk/lantern.webp'],
   inputs: ['pointer', 'touch', 'hand'],
   load: async () => (await import('./scene')).createSilk,
 }

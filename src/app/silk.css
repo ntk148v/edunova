@@ -4,6 +4,9 @@
 /* Hallmark · waive 39b · No forms on the title or play screens · Keep the large picnic controls for touch and camera play. */
 .hand-cursor[data-look='silk'] .hand-silk { display: block; }
 
+/* Leave the acute accent on “phá” clear, including on narrow screens. */
+.welcome[data-older] .sparkles:last-child { top: -22%; right: calc(50% - 1.3em); }
+
 .age-choice {
   display: flex;
   padding: 0.22em;

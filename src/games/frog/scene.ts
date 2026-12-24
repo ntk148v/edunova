@@ -1,3 +1,4 @@
+import { fitBoard } from '../boardDisplay'
 import { returnArrow } from '../marks'
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
@@ -78,15 +79,16 @@ class Frog extends Phaser.Scene implements Controls {
       this.port.onError?.()
       return
     }
+    fitBoard(this)
     this.add.image(0, 0, 'pond').setOrigin(0).setDisplaySize(W, H)
     this.pads = this.add.container().setDepth(1)
     this.pond = this.add.graphics().setDepth(1)
     this.feedback = this.add.text(952, 90, '', {
-      fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '39px', color: '#14555a',
+      resolution: 2, fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '39px', color: '#14555a',
       fontStyle: 'bold', stroke: '#fff4dc', strokeThickness: 10, align: 'center', wordWrap: { width: 450 },
     }).setOrigin(0.5).setDepth(4)
     this.count = this.add.text(952, 162, '', {
-      fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '32px', color: '#14555a',
+      resolution: 2, fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '32px', color: '#14555a',
       fontStyle: 'bold', stroke: '#fff4dc', strokeThickness: 8,
     }).setOrigin(0.5).setDepth(4)
     this.flies = this.add.graphics().setDepth(2)
@@ -95,7 +97,7 @@ class Frog extends Phaser.Scene implements Controls {
     for (const [id, b] of Object.entries(buttons)) {
       if (!b.label) continue
       this.labels.set(id as Id, this.add.text(b.x, b.y + 40, b.label, {
-        fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '28px', fontStyle: 'bold', color: '#14555a',
+        resolution: 2, fontFamily: '"Baloo 2", Nunito, sans-serif', fontSize: '28px', fontStyle: 'bold', color: '#14555a',
       }).setOrigin(0.5).setDepth(4))
     }
     const face = this.add.image(0, 0, 'frog').setOrigin(0.5, 1)

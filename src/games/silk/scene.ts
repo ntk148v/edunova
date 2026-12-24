@@ -1,3 +1,4 @@
+import { fitBoard } from '../boardDisplay'
 import Phaser from 'phaser'
 import type { Action, Controls, SessionPort } from '../../runtime/contract'
 import { asset } from '../../runtime/registry'
@@ -90,7 +91,7 @@ class Silk extends Phaser.Scene implements Controls {
   constructor(private port: SessionPort) { super('silk') }
 
   preload() {
-    preloadArt(this, { backdrop: 'art/silk/river.webp' })
+    preloadArt(this, { backdrop: 'art/silk/river.png' })
     this.load.image('silk-hero', asset('art/silk/hero.webp'))
     this.load.image('silk-lantern', asset('art/silk/lantern.webp'))
   }
@@ -100,6 +101,7 @@ class Silk extends Phaser.Scene implements Controls {
       this.port.onError?.()
       return
     }
+    fitBoard(this)
     this.add.image(0, 0, 'valley').setOrigin(0).setDisplaySize(W, H)
     this.ground = this.add.graphics().setDepth(1)
     this.glows = this.add.graphics().setDepth(2)
