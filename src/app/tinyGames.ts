@@ -10,3 +10,16 @@ export const peekabooGame: TinyGame = {
   bye: 'tiny.peekaboo_bye',
   load: async () => (await import('../games/peekaboo/scene')).createPeekaboo,
 }
+
+export const soundsGame: TinyGame = {
+  id: 'sounds',
+  title: 'Chạm bạn kêu',
+  tip: {
+    title: 'Kêu theo các bạn',
+    text: 'Ba mẹ nói theo tiếng kêu, rồi chờ bé bắt chước. Hỏi bé: Con gà đâu?',
+  },
+  bye: 'tiny.sounds_bye',
+  load: async () => (await import('../games/sounds/scene')).createSounds,
+}
+
+export const tinyGames = [peekabooGame, soundsGame]
