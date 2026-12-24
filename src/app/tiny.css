@@ -54,6 +54,12 @@
 .tiny-bye .nova-sprite { width: clamp(6rem, 18vmin, 10rem); }
 
 /* The scene: a paper frame like every game, and only a small exit corner. */
+/* A held finger must not select text or open the long-press menu. */
+.tiny-play {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 .tiny-play > header { justify-content: center; position: relative; }
 .tiny-play .tiny-hold {
   position: absolute;

@@ -51,12 +51,12 @@ class Peekaboo extends TinyStage {
     const py = sceneY(y, this.tall)
     const index = this.spots().findIndex(spot => inside(spot, x, py))
     const slot = this.slots[index]
-    if (!slot) return null
-    return slot.animal ? 'animal-' + slot.animal.id : 'hide-' + slot.hide.id
+    // One target per hide, open or closed: a palm that opens it must not also tap the friend that rose.
+    return slot ? 'hide-' + slot.hide.id : null
   }
 
   tap(target: string) {
-    const slot = this.slots.find(s => target === 'hide-' + s.hide.id || (s.animal && target === 'animal-' + s.animal.id))
+    const slot = this.slots.find(s => target === 'hide-' + s.hide.id)
     if (!slot) return
     this.port.tap()
     if (!slot.animal) this.open(slot)

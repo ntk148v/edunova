@@ -19,6 +19,8 @@ type Step = 'games' | 'habitats' | 'tip' | 'loading' | 'play' | 'ending' | 'fail
 const HOLD = 1500
 const CONFIRM = 4000
 const LOAD_LIMIT = 45000
+/** Every toddler line is shorter than 4 s, so a voice still playing after this has stalled. */
+const VOICE_LIMIT = 6000
 
 interface Props {
   clock: SessionClock
@@ -44,10 +46,17 @@ export function Tiny({ clock, back }: Props) {
     if (!run) return
     const fail = () => { window.clearTimeout(timer); setStep('failed') }
     const timer = window.setTimeout(fail, LOAD_LIMIT)
+    let cap: number | undefined
     const dispose = mountTiny(host.current!, game, habitat, {
       cue(id, ended) {
         if (stepRef.current === 'ending' || stepRef.current === 'bye') return
-        void playCue(resolveCue(id), ended)
+        // A voice that never ends (a stalled file) counts as done after VOICE_LIMIT, so later lines still play.
+        window.clearTimeout(cap)
+        let done = false
+        const finish = () => { if (done) return; done = true; window.clearTimeout(mine); ended?.() }
+        const mine = window.setTimeout(() => { if (!done) { stopCue(); finish() } }, VOICE_LIMIT)
+        cap = mine
+        void playCue(resolveCue(id), finish)
       },
       speaking: isSpeaking,
       tap: () => playTone('pick'),
@@ -57,7 +66,7 @@ export function Tiny({ clock, back }: Props) {
       },
       onError: fail,
     })
-    return () => { window.clearTimeout(timer); dispose() }
+    return () => { window.clearTimeout(timer); window.clearTimeout(cap); dispose() }
   }, [run, game, habitat])
 
   // The session clock: on expiry, end gently from the scene, at once elsewhere in this group.

@@ -15,6 +15,14 @@ async function tap(page: Page, x: number, y: number, tall = false) {
 const taps = (page: Page) => page.locator('canvas').evaluate(c => Number((c as HTMLCanvasElement).dataset.taps ?? 0))
 const lastTap = (page: Page) => page.locator('canvas').evaluate(c => (c as HTMLCanvasElement).dataset.lastTap)
 
+/** Put several fingers down in one touchstart, then lift them all. */
+async function touch(page: Page, points: [number, number][]) {
+  const client = await page.context().newCDPSession(page)
+  const touchPoints = await Promise.all(points.map(async ([x, y], id) => ({ ...(await at(page, x, y)), id })))
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+
 type Title = 'Ú òa' | 'Chạm bạn kêu'
 
 async function start(page: Page, game: Title) {
@@ -44,13 +52,16 @@ test('toddler farm peekaboo plays with taps and never touches storage', async ({
   const before = await page.evaluate(() => JSON.stringify({ ...localStorage }))
   await open(page, 'Ú òa')
   await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
+  // A held finger must not select text or open the long-press menu anywhere on the play screen.
+  expect(await page.locator('.tiny-play').evaluate(e => getComputedStyle(e).userSelect)).toBe('none')
   await tap(page, 240, 450)
   await expect.poll(() => lastTap(page)).toBe('hide-straw')
   await tap(page, 600, 450)
   await expect.poll(() => lastTap(page)).toBe('hide-barn')
   await page.waitForTimeout(700)
   await tap(page, 240, 450)
-  await expect.poll(() => lastTap(page)).toBe('animal-chicken')
+  await expect.poll(() => taps(page)).toBe(3)
+  expect(await lastTap(page)).toBe('hide-straw')
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).toBe(before)
   expect(await page.evaluate(() => (window as unknown as { cameraCalls: number }).cameraCalls)).toBe(0)
   expect(vision).toEqual([])
@@ -69,21 +80,41 @@ test('a palm on one animal answers once', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'needs touch')
   await page.goto('./')
   await open(page, 'Chạm bạn kêu')
-  const client = await page.context().newCDPSession(page)
-  const touch = async (points: [number, number][]) => {
-    const touchPoints = await Promise.all(points.map(async ([x, y], id) => ({ ...(await at(page, x, y)), id })))
-    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
-    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  }
   const palm: [number, number][] = [[180, 450], [140, 410], [220, 410], [150, 500], [210, 500]]
-  await touch(palm)
+  await touch(page, palm)
   await expect.poll(() => taps(page)).toBe(1)
   await page.waitForTimeout(700)
-  await touch(palm)
+  await touch(page, palm)
   await expect.poll(() => taps(page)).toBe(2)
   await page.waitForTimeout(700)
-  await touch([[180, 450], [740, 450]])
+  await touch(page, [[180, 450], [740, 450]])
   await expect.poll(() => taps(page)).toBe(4)
+})
+
+test('a palm on a closed hide opens it once', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'needs touch')
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  await touch(page, [[240, 450], [200, 410], [280, 410], [210, 500], [270, 500]])
+  await expect.poll(() => taps(page)).toBe(1)
+  await page.waitForTimeout(300)
+  expect(await taps(page)).toBe(1)
+})
+
+test('a voice that never ends stops blocking the next one', async ({ page }) => {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    const w = window as unknown as { plays: number }
+    w.plays = 0
+    HTMLMediaElement.prototype.play = () => { w.plays += 1; return new Promise(() => {}) }
+  })
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  const plays = () => page.evaluate(() => (window as unknown as { plays: number }).plays)
+  await expect.poll(plays).toBe(1)
+  await page.clock.runFor(7_000)
+  await tap(page, 240, 450)
+  await expect.poll(plays).toBeGreaterThan(1)
 })
 
 test('taps still hit the right animal after rotating', async ({ page }) => {
