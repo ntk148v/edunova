@@ -237,3 +237,13 @@ Theo yêu cầu của chủ sản phẩm, repo chuyển sang công khai và bậ
 - Chưa kiểm tra camera thật, Safari và máy tính bảng thật trên Pages.
 - Commit cũ trước khi viết lại lịch sử vẫn mở công khai theo SHA. Chủ sản phẩm đã đổi tên repo cũ thành `edunova-archive` và để riêng tư. Repo `ntk148v/edunova` mới chỉ chứa lịch sử sạch, có giấy phép MIT và CC BY 4.0, và Playwright được chạy lại một lần trên CI.
 - Repo mới chỉ ghi nhận `pages.yml` sau một lần push có sửa tệp workflow (`2165b11`). Lần chạy trên `2165b11`: 404 unit, 180 ca e2e và 63 ca cho mỗi base đều đạt, không có ca chập chờn. `deploy` đạt. Chrome chơi lại đủ luồng ở hai khổ màn hình, không lỗi, mọi yêu cầu cùng nguồn. SHA cũ `15b1c68` trả về 404 trên GitHub.
+
+## Rừng xanh và các bạn mới ngày 25/12/2026
+
+Mã `4a70120`, gồm cả tiêu đề nhóm 1–3 cùng cỡ (`7621be6`).
+
+- Bản sao tạm trong `~/.cache`: bản `--base=/` chạy danh sách kiểm thử phát hành và `tiny.spec.ts`, 91 ca đạt, 21 ca bỏ qua. Bản `--base=/tap-to/` chạy `preview`, `release` và `tiny.spec.ts`, 32 ca đạt, 2 ca bỏ qua.
+- Mỗi base có 41 tệp mới. Ba tệp cùng tên đổi nội dung: `index.html`, `art/tiny/farm-sheet.webp`, `art/tiny/home-sheet.webp`. Đã sao lưu rồi thay nguyên tử, `/tap-to/` trước, `/` sau. Bạn cũ giữ nguyên vị trí trong sheet mới, nên tab đang mở vẫn chạy.
+- Workflow Pages trên `4a70120`: 412 unit, 188 ca e2e và 63 ca cho mỗi base đều đạt. `deploy` đạt.
+- Chrome trên `/tap-to/`, `/` (Tailscale) và <https://ntk148v.github.io/edunova/>, khổ 1280 × 800 với chuột và 820 × 1180 với cảm ứng: bản đồ có 4 nơi; Ú òa ở Rừng xanh trả lời 3/3 chỗ trốn; Chạm bạn kêu ở Rừng xanh trả lời 4/4 bạn; bộ nhớ trình duyệt không đổi; trò 3–5 tuổi và `?ban-to` mở được; hộp 6–8 tuổi có 7 trò; tiêu đề nhóm 1–3 bằng nhóm 3–5 (151 px và 139 px). Không có lỗi trang, không có yêu cầu tới nguồn khác.
+- Chưa ai nghe 16 câu mới trên máy tính bảng thật.
