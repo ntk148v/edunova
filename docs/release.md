@@ -47,7 +47,8 @@ Lệnh này phải thất bại ở bước chờ nút **Tắt camera**. Chạy 
 | Môi trường | Phạm vi | Trạng thái |
 |---|---|---|
 | Máy cục bộ, cả hai base | Chromium, chuột và chạm mô phỏng, MediaPipe thật với video từ canvas | Đã chạy tự động |
-| GitHub Pages và Vercel | HTTPS, đường dẫn tài nguyên, tải lại, kiểm tra mạng | Chưa triển khai |
+| GitHub Pages | HTTPS, đường dẫn tài nguyên, kiểm tra mạng | Đã triển khai `d319035` ngày 24/12/2026 |
+| Vercel | HTTPS, đường dẫn tài nguyên, tải lại, kiểm tra mạng | Chưa triển khai |
 | Chrome và Edge trên laptop, màn hình ngoài | Webcam thật, độ trễ, nhận tay, dừng khi đổi tab | Chưa đo |
 | Safari iPad và Chrome Android | Xoay màn hình, kéo thả, âm thanh, nút lớn | Chưa thử |
 | Nội dung | Duyệt giọng Việt, kiểm tra [quyền tài nguyên](assets.md), quan sát gia đình | Chưa hoàn tất |
@@ -226,3 +227,11 @@ Bản dựng `--base=/tap-to/` trong `~/.cache` đạt 30 ca, bỏ qua 8. Index 
 
 Bản `--base=/` của `01cdbd3` chạy cả danh sách kiểm thử phát hành, thêm `tiny.spec.ts`: 101 ca đạt, 37 ca bỏ qua, không có ca thất bại. `curl | cmp` khớp index của cả hai đường dẫn. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới trên `/` ở 1180 × 820 và 820 × 1180. Mỗi chạm cho một phản hồi, `localStorage` không đổi và không có lỗi. Nhóm 3–5 tuổi, `?ban-to` và bảy trò 6–8 tuổi vẫn mở bình thường.
 
+## GitHub Pages ngày 24/12/2026
+
+Theo yêu cầu của chủ sản phẩm, repo chuyển sang công khai và bật Pages với nguồn GitHub Actions. Workflow `pages.yml` chạy với `publish=true` trên `d319035`.
+
+- Lần chạy đầu: 179 ca e2e đạt, 32 bỏ qua, 1 thất bại. Ca `e2e/music.spec.ts:148` (đầu ngón tay gõ trống) chờ nút **Tạm dừng** quá 5 giây. Trên máy cục bộ, ca này đạt 12/12 lần với 4 worker. Cấu hình Playwright không có retry, nên một ca chập chờn chặn bước xuất bản.
+- Lần chạy thứ hai: `verify` và `deploy` đều đạt.
+- Chrome trên <https://ntk148v.github.io/edunova/>, khổ 1280 × 800 với chuột và 820 × 1180 với cảm ứng: chơi Chạm bạn kêu ở Đại dương, mở Bong bóng sắc màu, mở `?ban-to`, rồi thấy 7 trò trong hộp 6–8 tuổi. Không có lỗi trang và không có phản hồi 4xx. Mọi yêu cầu đều tới `ntk148v.github.io`, cả các URL `blob:` của Phaser.
+- Chưa kiểm tra camera thật, Safari và máy tính bảng thật trên Pages.

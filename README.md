@@ -2,6 +2,8 @@
 
 EduNova là bộ trò chơi học tập bằng tiếng Việt cho trẻ 1–8 tuổi. Bé chơi bằng cách chạm, dùng chuột hoặc giơ một bàn tay trước camera. Ba mẹ chơi cùng con và nhận gợi ý để tiếp tục chơi với đồ vật thật trong nhà.
 
+**Chơi thử:** <https://ntk148v.github.io/edunova/>
+
 ![Trang đầu EduNova: bé chọn nhóm tuổi rồi bấm Chơi ngay](docs/concepts/edunova-home.jpg)
 
 ## Ba nhóm tuổi
@@ -46,4 +48,4 @@ Mở địa chỉ localhost mà Vite in ra. Webcam cần localhost hoặc HTTPS.
 
 ## Trạng thái
 
-EduNova là bản thử nghiệm riêng, chưa phát hành công khai. Trước khi phát hành, cần thử trên webcam và máy tính bảng thật, nghe duyệt giọng tổng hợp và quan sát trẻ tại nhà. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
+EduNova chạy công khai tại <https://ntk148v.github.io/edunova/>. Đây vẫn là bản thử nghiệm. Chưa ai thử trên webcam và máy tính bảng thật, nghe duyệt giọng tổng hợp hay quan sát trẻ tại nhà. Không lưu phiếu có dữ liệu của từng gia đình trong kho mã.
