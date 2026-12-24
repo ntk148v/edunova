@@ -136,29 +136,16 @@ test('taps still hit the right animal after rotating', async ({ page }) => {
   await expect.poll(() => lastTap(page)).toBe('animal-duck')
 })
 
-test('the exit corner is never covered by the title on tablets', async ({ page }) => {
+test('the play screen has the same Thoát button as every game, and it leaves at once', async ({ page }) => {
   await page.goto('./')
   await open(page, 'Ú òa')
-  const corner = page.getByRole('button', { name: 'Giữ để thoát' })
-  for (const [width, height] of [[1180, 820], [1024, 768], [820, 1180], [768, 1024]]) {
+  await expect(page.getByRole('heading', { name: 'Ai đang trốn đấy? Con chạm thử nhé!' })).toBeVisible()
+  const exit = button(page, 'Thoát')
+  for (const [width, height] of [[1180, 820], [1024, 768], [820, 1180], [768, 1024], [390, 844]]) {
     await page.setViewportSize({ width: width!, height: height! })
-    await corner.hover({ trial: true, timeout: 2000 })
+    await exit.hover({ trial: true, timeout: 2000 })
   }
-})
-
-test('holding the exit corner then confirming leaves; a short press does not', async ({ page }) => {
-  await page.goto('./')
-  await open(page, 'Ú òa')
-  const corner = page.getByRole('button', { name: 'Giữ để thoát' })
-  await corner.hover()
-  await page.mouse.down(); await page.waitForTimeout(1000); await page.mouse.up()
-  await expect(button(page, 'Thoát')).toHaveCount(0)
-  await page.mouse.down(); await page.waitForTimeout(1700); await page.mouse.up()
-  await expect(button(page, 'Thoát')).toBeVisible()
-  await page.waitForTimeout(4200)
-  await expect(button(page, 'Thoát')).toHaveCount(0)
-  await page.mouse.down(); await page.waitForTimeout(1700); await page.mouse.up()
-  await button(page, 'Thoát').click()
+  await exit.click()
   await expect(page.getByRole('heading', { name: 'Đi đâu chơi nhỉ?' })).toBeVisible()
 })
 
@@ -192,8 +179,6 @@ test('expiring on the tip card or while loading shows the invitation', async ({ 
   await page.goto('./')
   await open(page, 'Ú òa')
   // Start the clock, then go back to the tip card and wait there.
-  await page.getByRole('button', { name: 'Giữ để thoát' }).hover()
-  await page.mouse.down(); await page.clock.runFor(1_700); await page.mouse.up()
   await button(page, 'Thoát').click()
   await button(page, 'Nông trại').click()
   await expect(button(page, 'Bắt đầu')).toBeVisible()

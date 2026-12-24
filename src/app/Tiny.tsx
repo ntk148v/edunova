@@ -15,9 +15,6 @@ import './tiny.css'
 
 type Step = 'games' | 'habitats' | 'tip' | 'loading' | 'play' | 'ending' | 'failed' | 'bye'
 
-/** Hold the corner this long to show the exit, which then waits this long for a tap elsewhere. */
-const HOLD = 1500
-const CONFIRM = 4000
 const LOAD_LIMIT = 45000
 /** Every toddler line is shorter than 4 s, so a voice still playing after this has stalled. */
 const VOICE_LIMIT = 6000
@@ -35,11 +32,9 @@ export function Tiny({ clock, back }: Props) {
   const [game, setGame] = useState<TinyGame>(peekabooGame)
   const [habitat, setHabitat] = useState<Habitat>(habitats[0]!)
   const [run, setRun] = useState(0)
-  const [confirming, setConfirming] = useState(false)
   const stepRef = useRef(step)
   stepRef.current = step
   const host = useRef<HTMLDivElement>(null)
-  const hold = useRef<number>(undefined)
 
   // Mount the scene for one run. Leaving the run (exit, end, retry) disposes it.
   useEffect(() => {
@@ -89,13 +84,6 @@ export function Tiny({ clock, back }: Props) {
     return waitForQuiet(isSpeaking, () => void playCue(resolveCue(game.bye)), 4000)
   }, [step, game])
 
-  useEffect(() => () => window.clearTimeout(hold.current), [])
-  useEffect(() => {
-    if (!confirming) return
-    const timer = window.setTimeout(() => setConfirming(false), CONFIRM)
-    return () => window.clearTimeout(timer)
-  }, [confirming])
-
   function begin() {
     clock.start()
     if (clock.expired()) return setStep('bye')
@@ -104,14 +92,10 @@ export function Tiny({ clock, back }: Props) {
   }
 
   function leave() {
-    setConfirming(false)
     stopCue()
     setRun(0)
     setStep('habitats')
   }
-
-  const press = () => { window.clearTimeout(hold.current); hold.current = window.setTimeout(() => setConfirming(true), HOLD) }
-  const release = () => window.clearTimeout(hold.current)
 
   if (step === 'bye') {
     return (
@@ -190,17 +174,12 @@ export function Tiny({ clock, back }: Props) {
 
   return (
     <section className="play tiny-play" data-game={'tiny-' + game.id}>
-      <header>
-        <h1>{game.title} · {habitat.title}</h1>
+      <header inert={step === 'ending'}>
+        <button type="button" onClick={leave}><BackArrow /><span>Thoát</span></button>
+        <h1>{resolveCue(`tiny.${game.id}_intro`).text}</h1>
         <p role="status" className="play-summary">
           {step === 'failed' ? 'Không tải được trò chơi.' : step === 'loading' ? 'Đang mở trò chơi…' : `${game.title} ở ${habitat.title}`}
         </p>
-        <button type="button" className="tiny-hold" aria-label="Giữ để thoát"
-          onPointerDown={press} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.repeat) press() }} onKeyUp={release}
-          onContextMenu={e => e.preventDefault()}>
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v11M9 8a10 10 0 1 0 14 0" /></svg>
-        </button>
       </header>
       <div className="play-board" inert={step === 'ending'}>
         <div className="play-frame">
@@ -210,7 +189,6 @@ export function Tiny({ clock, back }: Props) {
           )}
         </div>
       </div>
-      {confirming && <button type="button" className="tiny-exit" onClick={leave}>Thoát</button>}
     </section>
   )
 }
