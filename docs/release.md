@@ -209,3 +209,16 @@ Mã `dbc1790` qua 397 kiểm thử đơn vị, `tsc` của ứng dụng và ki�
 
 Đã đổi index nguyên tử cho cả hai đường dẫn. `curl | cmp` khớp cả index lẫn WAV mới. Chrome qua Tailscale đã chơi hết hai trò 1–3 tuổi ở 1180 × 820 và 820 × 1180 trên `/`. `localStorage` không đổi. Trò không tải tệp `vision` và không có lỗi mạng. Nhóm 3–5 tuổi và 6–8 tuổi vẫn mở bình thường.
 
+## Đại dương và Nhà mình ngày 24/12/2026
+
+Mã `3f12c1d` qua `tsc` và 404 kiểm thử đơn vị. Các kiểm thử mới gồm:
+- hạt theo môi trường;
+- con vật đang lặn xuống không hiện ở chỗ trốn khác;
+- khung tranh bản đồ khớp với danh mục môi trường. Đã thử cố ý làm sai một khung, và kiểm thử thất bại đúng.
+
+E2E đầy đủ trên `26a2656` đạt 180 ca, bỏ qua 32. Sau bản sửa review, `tiny.spec.ts` đạt 20 ca, bỏ qua 2. Hai ca mới kiểm tra:
+- Đại dương mở đúng rong biển, vỏ sò và tảng đá;
+- ba bạn ở Nhà mình đứng cân giữa ở khổ ngang và khổ dọc.
+
+Bản dựng `--base=/tap-to/` trong `~/.cache` đạt 30 ca, bỏ qua 8. Index `/tap-to/` mới khớp qua HTTPS. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới ở 1180 × 820 và 820 × 1180 bằng chạm mô phỏng. Mỗi chạm cho một phản hồi. `localStorage` không đổi và không có lỗi. Chưa thử trên máy tính bảng và loa thật.
+
