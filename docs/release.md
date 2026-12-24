@@ -222,3 +222,7 @@ E2E đầy đủ trên `26a2656` đạt 180 ca, bỏ qua 32. Sau bản sửa rev
 
 Bản dựng `--base=/tap-to/` trong `~/.cache` đạt 30 ca, bỏ qua 8. Index `/tap-to/` mới khớp qua HTTPS. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới ở 1180 × 820 và 820 × 1180 bằng chạm mô phỏng. Mỗi chạm cho một phản hồi. `localStorage` không đổi và không có lỗi. Chưa thử trên máy tính bảng và loa thật.
 
+### Đại dương và Nhà mình trên trang gốc
+
+Bản `--base=/` của `3f12c1d` chạy cả danh sách kiểm thử phát hành, thêm `tiny.spec.ts`: 101 ca đạt, 37 ca bỏ qua, không có ca thất bại. `curl | cmp` khớp index của cả hai đường dẫn. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới trên `/` ở 1180 × 820 và 820 × 1180. Mỗi chạm cho một phản hồi, `localStorage` không đổi và không có lỗi. Nhóm 3–5 tuổi, `?ban-to` và bảy trò 6–8 tuổi vẫn mở bình thường.
+
