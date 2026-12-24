@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { adventures, firstGame, games, toys } from './games'
+import { adventures, firstGame, games, toys, type Age } from './games'
+import { tinyGames } from './tinyGames'
 import type { Progress, Settings } from '../learning/store'
 import type { Outcome } from '../runtime/contract'
 import { asset } from '../runtime/registry'
@@ -55,7 +56,7 @@ export function FamilyTip({ dismiss, tips = [firstGame.tip] }: TipProps) {
 }
 
 interface Props {
-  older?: boolean
+  age?: Age
   expanded?: boolean
   progress: Progress
   settings: Settings
@@ -64,7 +65,8 @@ interface Props {
   back: () => void
 }
 
-export function Parents({ older, expanded, progress, settings, configure, reset, back }: Props) {
+export function Parents({ age, expanded, progress, settings, configure, reset, back }: Props) {
+  const older = age === 'older'
   const confirmation = useRef<HTMLDialogElement>(null)
   const [cleared, setCleared] = useState<boolean>()
   const extra = adventures.filter(game => expanded && (older || progress.latest(game.id, game.task)))
@@ -120,7 +122,7 @@ export function Parents({ older, expanded, progress, settings, configure, reset,
               {!progress.persistent && <p role="alert">Trình duyệt không lưu được thay đổi. Cả nhà vẫn có thể chơi trong phiên này.</p>}
             </section>
           </div>
-          <FamilyTip tips={expanded ? [...games, ...extra].map(game => game.tip) : undefined} />
+          <FamilyTip tips={age === 'tiny' ? tinyGames.map(game => game.tip) : expanded ? [...games, ...extra].map(game => game.tip) : undefined} />
         </div>
       </div>
       <dialog ref={confirmation} aria-labelledby="reset-title" aria-describedby="reset-detail">

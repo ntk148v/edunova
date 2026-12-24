@@ -85,6 +85,25 @@ export function MapDefs() {
 }
 
 const scenes: Record<string, ReactNode> = {
+  // Toddler games and habitats. The farm vignette uses its own painting once it exists.
+  'tiny-peekaboo': <>
+    <Ground />
+    <Paper>
+      <Cut atlas="toys" frame="bong" x={100} bottom={118} width={86} />
+      <Cut atlas="toys" frame="mat" x={100} bottom={148} width={150} />
+    </Paper>
+  </>,
+  'tiny-sounds': <>
+    <Ground />
+    <Paper>
+      <Cut atlas="playthings" frame="duck" x={70} bottom={146} width={92} />
+      <Cut atlas="toys" frame="bong" x={146} bottom={146} width={84} />
+    </Paper>
+  </>,
+  'tiny-farm': <>
+    <Ground rx={70} />
+    <Paper><Cut atlas="playthings" frame="duck" x={100} bottom={146} width={104} /></Paper>
+  </>,
   picnic: <>
     <Ground />
     <Paper>

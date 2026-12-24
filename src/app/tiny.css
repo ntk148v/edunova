@@ -1,0 +1,74 @@
+/* Nhóm 1–3 tuổi. Only tokens from theme.css; the map, frame and buttons reuse toybox.css and play.css. */
+
+/* Two or three big stops on one gentle trail, clear of the screen centre on wide screens. */
+[data-tiny] .toy-chest { --size: min(26cqw, (var(--row) - 2.7rem) * 4 / 3 * 1.5, 80cqh); }
+[data-tiny] .toy-chest button:nth-child(1) { --x: 22%; --y: 55%; }
+[data-tiny] .toy-chest button:nth-child(2) { --x: 78%; --y: 52%; }
+[data-tiny] .toy-chest button:nth-child(3) { --x: 50%; --y: 62%; }
+[data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(1) { --x: 18%; }
+[data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(2) { --x: 82%; }
+@media (max-aspect-ratio: 9/10) {
+  [data-tiny] .toy-chest { --size: min(48cqw, 30cqh); }
+  [data-tiny] .toy-chest button:nth-child(1) { --x: 50%; --y: 24%; }
+  [data-tiny] .toy-chest button:nth-child(2) { --x: 50%; --y: 70%; }
+  [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(1) { --x: 30%; --y: 22%; }
+  [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(2) { --x: 70%; --y: 50%; }
+  [data-tiny] .toy-chest button:nth-child(3) { --x: 30%; --y: 78%; }
+}
+
+/* The tip card and the invitation sit in the middle of the valley like the family tip. */
+.tiny-tip .welcome-stage,
+.tiny-bye .welcome-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vmin, 2rem);
+  text-align: center;
+}
+.tiny-tip .welcome-bar { align-self: stretch; }
+.tiny-tip .family-tip { max-width: 40rem; }
+.tiny-bye h1 {
+  margin: 0;
+  max-width: 22ch;
+  font: 800 clamp(1.75rem, 5vmin, 3rem)/1.1 var(--font-display);
+  color: var(--color-ink);
+  text-wrap: balance;
+  -webkit-text-stroke: 0.2em var(--color-paper);
+  paint-order: stroke fill;
+}
+.tiny-bye p { max-width: 36ch; margin: 0; font: 600 clamp(1rem, 2.4vmin, 1.25rem)/1.4 var(--font-body); }
+.tiny-bye .nova-sprite { width: clamp(6rem, 18vmin, 10rem); }
+
+/* The scene: a paper frame like every game, and only a small exit corner. */
+.tiny-play > header { justify-content: center; position: relative; }
+.tiny-play .tiny-hold {
+  position: absolute;
+  right: 0;
+  width: var(--control);
+  min-height: var(--control);
+  padding: 0;
+  justify-content: center;
+  opacity: 0.8;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.tiny-play .tiny-hold svg { width: 55%; }
+/* The confirmation appears in the opposite corner, so a resting palm cannot reach both. */
+.tiny-play .tiny-exit {
+  position: absolute;
+  left: max(var(--edge), env(safe-area-inset-left));
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  z-index: 2;
+}
+.tiny-play .tiny-retry {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+.tiny-play .play-board[inert] { pointer-events: none; }
+@media (max-aspect-ratio: 9/10) {
+  .tiny-play .play-board { aspect-ratio: 4 / 5; }
+  .tiny-play .play-frame { aspect-ratio: 4 / 5; width: min(100%, 80cqh); }
+}

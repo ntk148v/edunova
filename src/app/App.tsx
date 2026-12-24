@@ -6,12 +6,14 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { adventures, detectiveGame, firstGame, games, pilotGame, silkGame, railGame, wordsGame, gardenGame } from './games'
+import { adventures, detectiveGame, firstGame, games, pilotGame, silkGame, railGame, wordsGame, gardenGame, type Age } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
+import { Tiny } from './Tiny'
+import { createSessionClock } from './tinyClock'
 import { Welcome } from './Welcome'
 
-type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
+type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys' | 'tiny'
 
 /** Free-play headings while the camera is on, for games with special gestures. */
 const cameraTips: Record<string, string> = {
@@ -37,7 +39,10 @@ export function App() {
   const expanded = !query.has('pilot')
   const entry = expanded ? Object.entries(shortcuts).find(([key]) => query.has(key))?.[1] : undefined
   const shortcut = !!entry
-  const [older, setOlder] = useState(shortcut)
+  const [age, setAge] = useState<Age>(shortcut ? 'older' : 'young')
+  const older = age === 'older'
+  // The toddler session clock lives in memory: a reload starts a new session.
+  const [clock] = useState(() => createSessionClock())
   const stops = older ? adventures : games
   const [screen, setScreen] = useState<Screen>(shortcut ? 'play' : 'welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
@@ -113,7 +118,7 @@ export function App() {
   }
 
   if (screen === 'parents') {
-    return <Parents older={older} expanded={expanded} progress={progress} settings={settings} configure={configure}
+    return <Parents age={age} expanded={expanded} progress={progress} settings={settings} configure={configure}
       reset={reset} back={() => navigate('welcome')} />
   }
 
@@ -123,6 +128,10 @@ export function App() {
       {camera.overlay}
       {camera.notice}
     </>
+  }
+
+  if (screen === 'tiny') {
+    return <main data-family={settings.family}><Tiny clock={clock} back={() => navigate('welcome')} /></main>
   }
 
   if (screen === 'play') {
@@ -144,11 +153,11 @@ export function App() {
     <>
       {screen === 'finished' && <FamilyTip dismiss={() => navigate('welcome')} />}
       <Welcome
-        onPlay={expanded ? openMap : () => start(pilotGame)}
-        older={older} chooseAge={setOlder}
+        onPlay={!expanded ? () => start(pilotGame) : age === 'tiny' ? () => navigate('tiny') : openMap}
+        age={age} chooseAge={setAge}
         pilot={!expanded}
         onParents={() => navigate('parents')}
-        onHint={() => void playCue(resolveCue(older ? 'silk.intro' : 'common.intro'))}
+        onHint={() => void playCue(resolveCue(older ? 'silk.intro' : age === 'tiny' ? 'tiny.peekaboo_intro' : 'common.intro'))}
         muted={settings.volume === 0}
         onSound={() => configure({ volume: settings.volume ? 0 : lastVolume.current })}
       />

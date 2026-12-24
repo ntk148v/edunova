@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Welcome } from '../src/app/Welcome'
 
-function renderWelcome(muted: boolean, pilot = false) {
+function renderWelcome(muted: boolean, pilot = false, age?: 'tiny' | 'young' | 'older') {
   const noop = () => {}
   return renderToStaticMarkup(createElement(Welcome, {
     muted,
+    age,
     onSound: noop,
     onPlay: noop,
     pilot,
@@ -41,5 +42,18 @@ describe('Welcome', () => {
   it('announces the action available for the current sound setting', () => {
     expect(renderWelcome(true)).toContain('aria-label="Bật âm thanh"')
     expect(renderWelcome(false)).toContain('aria-label="Tắt âm thanh"')
+  })
+
+  it('offers three age groups with 3–5 pressed by default', () => {
+    const html = renderWelcome(false)
+    expect(labelsOf(html).filter(l => l.endsWith('tuổi'))).toEqual(['1–3 tuổi', '3–5 tuổi', '6–8 tuổi'])
+    expect(html).toMatch(/aria-pressed="true"[^>]*>3–5 tuổi/)
+  })
+
+  it('greets the toddler group with its own heading and no camera', () => {
+    const html = renderWelcome(false, false, 'tiny')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>1–3 tuổi/)
+    expect(html).toMatch(/<h1[^>]*><span>Bé chơi<\/span> <span>cùng ba mẹ<\/span>/)
+    expect(html).not.toMatch(/camera/i)
   })
 })

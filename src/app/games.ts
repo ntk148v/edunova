@@ -10,6 +10,9 @@ import { house } from '../games/house'
 import { music } from '../games/music'
 import { picnic, pilotPicnic } from '../games/picnic'
 
+/** Age groups. Kept in memory only, never stored. */
+export type Age = 'tiny' | 'young' | 'older'
+
 export const firstGame = {
   // Like the toys: free play first, six levels, and leaving mid-round records nothing.
   ...picnic, invitationOnly: true, title: 'Bữa tiệc thỏ con',

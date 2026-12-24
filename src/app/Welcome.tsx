@@ -1,4 +1,5 @@
 import { asset } from '../runtime/registry'
+import type { Age } from './games'
 import './theme.css'
 import './silk.css'
 
@@ -6,8 +7,8 @@ interface WelcomeProps {
   onPlay: () => void
   /** The picnic-only trial keeps its original heading. */
   pilot?: boolean
-  older?: boolean
-  chooseAge?(older: boolean): void
+  age?: Age
+  chooseAge?(age: Age): void
   onParents: () => void
   onSound: () => void
   onHint: () => void
@@ -33,7 +34,11 @@ function Sparkles() {
   )
 }
 
-export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, onHint, muted }: WelcomeProps) {
+const AGES: [Age, string][] = [['tiny', '1–3 tuổi'], ['young', '3–5 tuổi'], ['older', '6–8 tuổi']]
+
+export function Welcome({ onPlay, pilot, age = 'young', chooseAge, onParents, onSound, onHint, muted }: WelcomeProps) {
+  const older = age === 'older'
+  const heading = pilot ? ['Bữa tiệc', 'thỏ con'] : older ? ['Khám phá', 'cùng Tơ'] : age === 'tiny' ? ['Bé chơi', 'cùng ba mẹ'] : ['Chơi cùng', 'Bông']
   return (
     <main
       className="welcome"
@@ -67,16 +72,17 @@ export function Welcome({ onPlay, pilot, older, chooseAge, onParents, onSound, o
         </header>
 
         <h1 className="welcome-title">
-          <span>{pilot ? 'Bữa tiệc' : older ? 'Khám phá' : 'Chơi cùng'}</span>{' '}
-          <span>{pilot ? 'thỏ con' : older ? 'cùng Tơ' : 'Bông'}</span>
+          <span>{heading[0]}</span>{' '}
+          <span>{heading[1]}</span>
           <Sparkles />
           <Sparkles />
         </h1>
 
         <div className="welcome-actions">
           {!pilot && <div className="age-choice" role="group" aria-label="Chọn nhóm tuổi">
-            <button type="button" aria-pressed={!older} onClick={() => chooseAge?.(false)}>3–5 tuổi</button>
-            <button type="button" aria-pressed={!!older} onClick={() => chooseAge?.(true)}>6–8 tuổi</button>
+            {AGES.map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={age === value} onClick={() => chooseAge?.(value)}>{label}</button>
+            ))}
           </div>}
           <button type="button" className="welcome-play" onClick={onPlay}>
             <svg viewBox="0 0 32 32" aria-hidden="true">

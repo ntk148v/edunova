@@ -1,0 +1,170 @@
+import { expect, test, type Page } from '@playwright/test'
+import { button } from './hand-fixture'
+
+/** Scene units to page pixels. Wide scenes are 1200 × 720, tall ones 1200 × 1500. */
+async function at(page: Page, x: number, y: number, tall = false) {
+  const r = (await page.locator('canvas').boundingBox())!
+  return { x: r.x + (r.width * x) / 1200, y: r.y + (r.height * y) / (tall ? 1500 : 720) }
+}
+
+async function tap(page: Page, x: number, y: number, tall = false) {
+  const p = await at(page, x, y, tall)
+  await page.mouse.click(p.x, p.y)
+}
+
+const taps = (page: Page) => page.locator('canvas').evaluate(c => Number((c as HTMLCanvasElement).dataset.taps ?? 0))
+const lastTap = (page: Page) => page.locator('canvas').evaluate(c => (c as HTMLCanvasElement).dataset.lastTap)
+
+type Title = 'Ú òa' | 'Chạm bạn kêu'
+
+async function start(page: Page, game: Title) {
+  await button(page, '1–3 tuổi').click()
+  await button(page, 'Chơi ngay').click()
+  await button(page, game).click()
+  await button(page, 'Nông trại').click()
+  await button(page, 'Bắt đầu').click()
+}
+
+async function open(page: Page, game: Title) {
+  await start(page, game)
+  await expect(page.getByRole('status')).toHaveText(`${game} ở Nông trại`)
+}
+
+test('toddler farm peekaboo plays with taps and never touches storage', async ({ page }) => {
+  const vision: string[] = []
+  page.on('request', r => { if (r.url().includes('/vision/')) vision.push(r.url()) })
+  await page.addInitScript(() => {
+    (window as unknown as { cameraCalls: number }).cameraCalls = 0
+    navigator.mediaDevices.getUserMedia = async () => {
+      (window as unknown as { cameraCalls: number }).cameraCalls += 1
+      throw new Error('no camera in the toddler group')
+    }
+  })
+  await page.goto('./')
+  const before = await page.evaluate(() => JSON.stringify({ ...localStorage }))
+  await open(page, 'Ú òa')
+  await expect(page.getByRole('button', { name: /camera/i })).toHaveCount(0)
+  await tap(page, 240, 450)
+  await expect.poll(() => lastTap(page)).toBe('hide-straw')
+  await tap(page, 600, 450)
+  await expect.poll(() => lastTap(page)).toBe('hide-barn')
+  await page.waitForTimeout(700)
+  await tap(page, 240, 450)
+  await expect.poll(() => lastTap(page)).toBe('animal-chicken')
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).toBe(before)
+  expect(await page.evaluate(() => (window as unknown as { cameraCalls: number }).cameraCalls)).toBe(0)
+  expect(vision).toEqual([])
+})
+
+test('a muted session still answers every tap', async ({ page }) => {
+  await page.goto('./')
+  await button(page, 'Tắt âm thanh').click()
+  await open(page, 'Chạm bạn kêu')
+  await tap(page, 180, 450)
+  await tap(page, 460, 450)
+  await expect.poll(() => taps(page)).toBe(2)
+})
+
+test('a palm on one animal answers once', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'needs touch')
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu')
+  const client = await page.context().newCDPSession(page)
+  const touch = async (points: [number, number][]) => {
+    const touchPoints = await Promise.all(points.map(async ([x, y], id) => ({ ...(await at(page, x, y)), id })))
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const palm: [number, number][] = [[180, 450], [140, 410], [220, 410], [150, 500], [210, 500]]
+  await touch(palm)
+  await expect.poll(() => taps(page)).toBe(1)
+  await page.waitForTimeout(700)
+  await touch(palm)
+  await expect.poll(() => taps(page)).toBe(2)
+  await page.waitForTimeout(700)
+  await touch([[180, 450], [740, 450]])
+  await expect.poll(() => taps(page)).toBe(4)
+})
+
+test('taps still hit the right animal after rotating', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu')
+  await tap(page, 460, 450)
+  await expect.poll(() => lastTap(page)).toBe('animal-duck')
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect.poll(async () => {
+    const r = (await page.locator('canvas').boundingBox())!
+    return r.height > r.width
+  }).toBe(true)
+  await page.waitForTimeout(700)
+  await tap(page, 330, 1060, true)
+  await expect.poll(() => lastTap(page)).toBe('animal-cow')
+  await page.waitForTimeout(700)
+  await tap(page, 870, 520, true)
+  await expect.poll(() => lastTap(page)).toBe('animal-duck')
+})
+
+test('holding the exit corner then confirming leaves; a short press does not', async ({ page }) => {
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  const corner = page.getByRole('button', { name: 'Giữ để thoát' })
+  await corner.hover()
+  await page.mouse.down(); await page.waitForTimeout(1000); await page.mouse.up()
+  await expect(button(page, 'Thoát')).toHaveCount(0)
+  await page.mouse.down(); await page.waitForTimeout(1700); await page.mouse.up()
+  await expect(button(page, 'Thoát')).toBeVisible()
+  await page.waitForTimeout(4200)
+  await expect(button(page, 'Thoát')).toHaveCount(0)
+  await page.mouse.down(); await page.waitForTimeout(1700); await page.mouse.up()
+  await button(page, 'Thoát').click()
+  await expect(page.getByRole('heading', { name: 'Đi đâu chơi nhỉ?' })).toBeVisible()
+})
+
+test('the session ends after five minutes, even with a hanging voice, and stays locked until reload', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  // Every new voice now hangs: play() never settles and never ends.
+  await page.evaluate(() => { HTMLMediaElement.prototype.play = () => new Promise(() => {}) })
+  await tap(page, 240, 450)
+  await page.clock.fastForward(300_000)
+  await page.clock.runFor(3_500)
+  await expect(page.getByRole('heading', { name: 'Con lấy khăn ú òa với mẹ nhé!' })).toBeVisible()
+  await expect(button(page, 'Bắt đầu')).toHaveCount(0)
+  await button(page, 'Về trang đầu').click()
+  await button(page, '1–3 tuổi').click()
+  await button(page, 'Chơi ngay').click()
+  await expect(button(page, 'Về trang đầu')).toBeVisible()
+  await button(page, 'Về trang đầu').click()
+  await button(page, '3–5 tuổi').click()
+  await button(page, 'Chơi ngay').click()
+  await expect(page.getByRole('heading', { name: 'Hộp đồ chơi' })).toBeVisible()
+  await page.reload()
+  await button(page, '1–3 tuổi').click()
+  await button(page, 'Chơi ngay').click()
+  await expect(page.getByRole('heading', { name: 'Bé chơi gì nhỉ?' })).toBeVisible()
+})
+
+test('expiring on the tip card or while loading shows the invitation', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  // Start the clock, then go back to the tip card and wait there.
+  await page.getByRole('button', { name: 'Giữ để thoát' }).hover()
+  await page.mouse.down(); await page.clock.runFor(1_700); await page.mouse.up()
+  await button(page, 'Thoát').click()
+  await button(page, 'Nông trại').click()
+  await expect(button(page, 'Bắt đầu')).toBeVisible()
+  await page.clock.fastForward(300_000)
+  await page.clock.runFor(500)
+  await expect(button(page, 'Về trang đầu')).toBeVisible()
+
+  await page.reload()
+  await page.route('**/art/common/valley.png', () => {})
+  await start(page, 'Chạm bạn kêu')
+  await expect(page.getByRole('status')).toHaveText('Đang mở trò chơi…')
+  await page.clock.fastForward(300_000)
+  await page.clock.runFor(500)
+  await expect(button(page, 'Về trang đầu')).toBeVisible()
+})
