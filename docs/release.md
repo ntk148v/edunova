@@ -235,3 +235,4 @@ Theo yêu cầu của chủ sản phẩm, repo chuyển sang công khai và bậ
 - Lần chạy thứ hai: `verify` và `deploy` đều đạt.
 - Chrome trên <https://ntk148v.github.io/edunova/>, khổ 1280 × 800 với chuột và 820 × 1180 với cảm ứng: chơi Chạm bạn kêu ở Đại dương, mở Bong bóng sắc màu, mở `?ban-to`, rồi thấy 7 trò trong hộp 6–8 tuổi. Không có lỗi trang và không có phản hồi 4xx. Mọi yêu cầu đều tới `ntk148v.github.io`, cả các URL `blob:` của Phaser.
 - Chưa kiểm tra camera thật, Safari và máy tính bảng thật trên Pages.
+- Commit cũ trước khi viết lại lịch sử vẫn mở công khai theo SHA. Chủ sản phẩm đã đổi tên repo cũ thành `edunova-archive` và để riêng tư. Repo `ntk148v/edunova` mới chỉ chứa lịch sử sạch, có giấy phép MIT và CC BY 4.0, và Playwright được chạy lại một lần trên CI.
