@@ -88,7 +88,7 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 
 ## Kỹ sư nhí, Đảo chữ bí mật và Hạt mầm thức giấc
 
-- [ ] Chọn **6–8 tuổi → Chơi ngay → Thêm trò**. Thử giữ tay trên từng hình. Kiểm tra một lần giữ chỉ chọn một lần, Thoát về đúng trang, Trò trước hiện đủ bốn trò và tổng sao tính trên bảy trò.
+- [ ] Chọn **6–8 tuổi → Chơi ngay**. Cả bảy trò vừa một màn hình khi xoay ngang và dọc. Kiểm tra tay ở giữa không chọn trò nào, kể cả khi bật Bầu trời đêm. Chọn từng trò rồi Thoát về bản đồ.
 - [ ] Thả bi trên đoạn ray đứt. Thử đường dưới ở màn 4 rồi quay lại đường có sao. Xoay thiết bị lúc bi lăn. Kiểm tra không tự nhận sao.
 - [ ] Nghe tên mười tranh. Ở màn 4 ghép “trau”, thay riêng “a” bằng “â”. Thử ghép hai tên từ trái sang phải ở màn 6 và chơi lại với cặp tranh mới.
 - [ ] Tưới một ô đã nở, sau đó bấm Lùi. Thử đếm giọt ở giao điểm hàng và cột, kiểm tra nút Chơi lại nằm dưới chín bông hoa khi xoay ngang điện thoại.

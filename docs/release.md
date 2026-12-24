@@ -153,3 +153,9 @@ Bản dựng `364efc3` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 - Hallmark chụp 20 ảnh trang đầu và ba trò. Không có lỗi hay cảnh báo, giữ ngoại lệ 39b cho nút lớn trang đầu. Kiểm tra hai trang bản đồ và nút Thử thách của Kỹ sư nhí ở 30 kích thước với hai chế độ gia đình. [Ảnh đối chiếu](concepts/edunova-workshops.jpg) và [ảnh ký hiệu Thám tử](concepts/edunova-marks.jpg).
 - Triển khai lần lượt lên `/tap-to/` rồi `/` bằng cách thêm tài nguyên và thay nguyên tử index sau khi sao lưu. Chrome trên cả hai đường dẫn đã kiểm tra lời đọc, sao, màn 1 sang màn 2 và đổi trang cho cả ba trò. Trên trang chính đã kiểm tra lại năm trò cũ, nhiệm vụ phụ của Cân, Ếch và Tơ, lời đọc, Lùi, MediaPipe với nguồn hình mô phỏng và `?pilot`. Không ghi nhận lỗi hay yêu cầu ra ngoài trong các lượt này. Giữ nguyên 5173, 4178 và Tailscale Serve.
 - Trang nghe riêng giải mã 137 WAV, gồm 39 câu Piper mới. Phiếu thiết bị có bảy trang. Chưa nghe duyệt trên loa thật, thử tay thật hoặc quan sát trẻ.
+
+## Bảy trò chung một màn
+
+Ngày 24/12/2026, bản `68f011b` đã qua TypeScript, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 16 ca trên dev, 15 ca trên bản tĩnh, bỏ qua lần lượt 4 và 3 ca theo cấu hình. Hallmark không có lỗi hoặc cảnh báo, giữ ngoại lệ 39b trên trang đầu. Kiểm tra [ảnh màn ngang, dọc và ban đêm](concepts/edunova-seven.jpg) cùng 126 tổ hợp kích thước và trạng thái bản đồ. Đã sửa trường hợp đom đóm xuống dòng làm nút Đảo chữ chạm tâm camera trên màn hình nhỏ.
+
+Chrome mở và thoát cả bảy trò từ cùng một bản đồ, chuyển về năm trò nhóm 3–5. Đã thử cảm ứng mô phỏng trên `/tap-to/` ở 320 × 568 và chuột trên `/` ở 1200 × 900. Không có lỗi, yêu cầu ra ngoài hay dữ liệu được lưu khi chơi tự do trong các lượt này. Chưa thử bằng tay thật.

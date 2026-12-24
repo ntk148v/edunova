@@ -4,7 +4,7 @@ EduNova có năm trò cho trẻ 3–5 tuổi và bảy trò cho trẻ 6–8 tu�
 
 ## Bảy trò cho nhóm 6–8 tuổi
 
-Để đến ba trò mới, chọn **6–8 tuổi → Chơi ngay → Thêm trò**. Chọn **Trò trước** để quay lại bốn trò đầu. Mỗi trò có sáu màn. Có thể chạm, nhấp chuột hoặc giữ tay cho đến khi vòng tròn đầy. Rời khỏi ô trước khi chọn lại. Bản đồ ghi nhận tối đa một sao mỗi trò.
+Chọn **6–8 tuổi → Chơi ngay** để xem [cả bảy trò trong một Hộp đồ chơi](docs/concepts/edunova-seven.jpg). Nhấn **Thoát** trong trò để chọn trò khác ngay trên bản đồ. Mỗi trò có sáu màn. Có thể chạm, nhấp chuột hoặc giữ tay cho đến khi vòng tròn đầy. Rời khỏi ô trước khi chọn lại. Bản đồ ghi nhận tối đa một sao mỗi trò.
 
 ### Kỹ sư nhí · `?ky-su`
 

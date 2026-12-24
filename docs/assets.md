@@ -75,7 +75,7 @@ Hai nhiệm vụ dùng lại tranh cân và ao sen. `scale.pairs` và `frog.sink
 
 Dùng lại tranh thung lũng, hai bộ hình `toys` và `playthings` cùng hoa sen của trò Ếch. Phaser vẽ cầu, lá, mặt sau thẻ và các ký hiệu trả lời. Hai chú vịt dùng chung tranh với kích thước và đồ cầm khác nhau. Có 24 câu Piper trong `public/audio/vi/detective/`, cùng giọng và tốc độ như 74 câu trước.
 
-## Ba trò trên trang thứ hai
+## Kỹ sư nhí, Đảo chữ bí mật và Hạt mầm thức giấc
 
 Phaser vẽ đường ray, viên bi, đám mây, giọt nước và các thẻ chữ. Ba trò dùng lại thung lũng và hai bộ hình có sẵn. Đảo chữ còn dùng `frog.webp`, `lotus.webp` và `leaf.webp` từ bộ tranh Ếch. Hạt mầm dùng chung hoa sen. Tất cả ký hiệu Lùi và dấu tích trong các trò mới dùng nét nối liền trong `src/games/marks.ts`.
 
