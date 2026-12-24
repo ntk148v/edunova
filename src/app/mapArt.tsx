@@ -123,6 +123,14 @@ const scenes: Record<string, ReactNode> = {
       <Cut atlas="home" frame="dog" x={146} bottom={146} width={80} />
     </Paper>
   </>,
+  'tiny-forest': <>
+    <Ground rx={80} />
+    <Paper>
+      <Cut atlas="forest" frame="leaves" x={62} bottom={148} width={100} />
+      <Cut atlas="forest" frame="monkey" x={66} bottom={112} width={62} turn={-8} />
+      <Cut atlas="forest" frame="elephant" x={142} bottom={146} width={96} />
+    </Paper>
+  </>,
   picnic: <>
     <Ground />
     <Paper>

@@ -136,8 +136,9 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
     if (this.still) return
     for (const piece of scatter(this.habitat.bits)) {
       const z = this.zoom
-      const bit = piece.round
-        ? this.add.ellipse(x, y, piece.w * z, piece.h * z, piece.color, piece.color === 0xffffff ? 0.7 : 0.85)
+      // Bubbles and fluff are round; leaves are tilted ovals; straw is a thin stalk.
+      const bit = piece.round || this.habitat.bits === 'leaves'
+        ? this.add.ellipse(x, y, piece.w * z, piece.h * z, piece.color, piece.color === 0xffffff ? 0.7 : 0.85).setAngle(piece.angle)
         : this.add.rectangle(x, y, piece.w * z, piece.h * z, piece.color).setAngle(piece.angle)
       if (piece.round && this.habitat.bits === 'bubbles') bit.setStrokeStyle(2, 0xffffff, 0.9)
       bit.setDepth(3)

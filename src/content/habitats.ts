@@ -1,5 +1,5 @@
-/** The small effect when a friend appears: straw stalks fall, bubbles rise, fluff drifts. */
-export type Bits = 'straw' | 'bubbles' | 'fluff'
+/** The small effect when a friend appears: straw stalks fall, bubbles rise, fluff drifts, leaves fall. */
+export type Bits = 'straw' | 'bubbles' | 'fluff' | 'leaves'
 
 /** A crop in a habitat sheet: x, y, width, height in sheet pixels. */
 export type Region = [x: number, y: number, w: number, h: number]
@@ -43,6 +43,9 @@ export const habitats: Habitat[] = [
       { id: 'duck', name: 'vịt', frame: [460, 69, 232, 381] },
       { id: 'cow', name: 'bò', frame: [793, 110, 334, 340] },
       { id: 'pig', name: 'lợn', frame: [1190, 84, 309, 366] },
+      { id: 'buffalo', name: 'trâu', frame: [76, 1096, 361, 369] },
+      { id: 'horse', name: 'ngựa', frame: [619, 1086, 298, 388] },
+      { id: 'goat', name: 'dê', frame: [1124, 1098, 313, 363] },
     ],
     hides: [
       { id: 'straw', name: 'đống rơm', frame: [16, 565, 481, 406] },
@@ -78,11 +81,30 @@ export const habitats: Habitat[] = [
       { id: 'dog', name: 'chó', frame: [119, 101, 273, 310] },
       { id: 'cat', name: 'mèo', frame: [642, 101, 252, 310] },
       { id: 'rabbit', name: 'thỏ', frame: [1186, 101, 187, 310] },
+      { id: 'bird', name: 'chim', frame: [139, 1135, 233, 290] },
     ],
     hides: [
       { id: 'pillow', name: 'gối', frame: [32, 566, 448, 404] },
       { id: 'blanket', name: 'chăn', frame: [544, 572, 448, 393] },
       { id: 'box', name: 'hộp', frame: [1056, 593, 448, 350] },
+    ],
+  },
+  {
+    id: 'forest',
+    title: 'Rừng xanh',
+    backdrop: 'art/tiny/forest.webp',
+    sheet: 'art/tiny/forest-sheet.webp',
+    bits: 'leaves',
+    animals: [
+      { id: 'elephant', name: 'voi', frame: [16, 85, 351, 342] },
+      { id: 'monkey', name: 'khỉ', frame: [414, 71, 324, 370] },
+      { id: 'tiger', name: 'hổ', frame: [826, 77, 268, 358] },
+      { id: 'bear', name: 'gấu', frame: [1205, 77, 278, 358] },
+    ],
+    hides: [
+      { id: 'log', name: 'khúc gỗ', frame: [15, 592, 482, 351] },
+      { id: 'leaves', name: 'tán lá', frame: [526, 591, 484, 353] },
+      { id: 'stump', name: 'gốc cây', frame: [1039, 594, 483, 347] },
     ],
   },
 ]

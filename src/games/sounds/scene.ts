@@ -2,6 +2,7 @@ import { meetCue, whereCue, type Animal, type Habitat } from '../../content/habi
 import { sceneY, waitForQuiet, type TinyPort, type TinySceneFactory } from '../../runtime/tiny'
 import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
 import { createAsker } from './ask'
+import { pickFriends } from './friends'
 
 /** Three or four friends. Wide: one centred row. Tall (1500 high): a 2 × 2 grid, or two above one for three. */
 const wide = (xs: number[]): Spot[] => xs.map(x => ({ x, y: 450, w: 280, h: 360 }))
@@ -21,7 +22,7 @@ class Sounds extends TinyStage {
   }
 
   protected build() {
-    this.friends = this.habitat.animals.slice(0, 4).map((animal, index) => ({
+    this.friends = pickFriends(this.habitat.animals, Math.random).map((animal, index) => ({
       animal, figure: this.figure(animal, 270, index),
     }))
     this.quietSince = this.time.now

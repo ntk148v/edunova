@@ -22,16 +22,19 @@ Nhóm này dành cho bé 1–3 tuổi. Bé chơi trên máy tính bảng, mỗi 
 
 | Nơi chơi | Bạn thú | Chỗ trốn |
 |---|---|---|
-| Nông trại | gà, vịt, bò, lợn | đống rơm, cửa chuồng, bụi cây |
+| Nông trại | gà, vịt, bò, lợn, trâu, ngựa, dê | đống rơm, cửa chuồng, bụi cây |
 | Đại dương | cá, cá mập, cua, rùa | rong biển, vỏ sò, tảng đá |
-| Nhà mình | chó, mèo, thỏ | gối, chăn, hộp |
+| Nhà mình | chó, mèo, thỏ, chim | gối, chăn, hộp |
+| Rừng xanh | voi, khỉ, hổ, gấu | khúc gỗ, tán lá, gốc cây |
+
+Chạm bạn kêu đặt tối đa 4 bạn trên màn hình để bé dễ chạm. Ở Nông trại, mỗi lần bấm **Bắt đầu**, trò chọn ngẫu nhiên 4 trong 7 bạn. Ú òa lần lượt đưa mọi bạn của nơi đó ra.
 
 - Bé có thể đặt cả bàn tay lên màn hình. Mỗi bạn chỉ trả lời một lần, trang không cuộn và không mở menu.
 - Trò không có điểm, sao hay câu trả lời sai. Nhóm này không dùng camera và không lưu kết quả.
 - Ba mẹ nhấn **Thoát** ở góc trái để chọn trò hoặc nơi chơi khác.
 - Sau 5 phút, Nova mời bé chơi xa màn hình. Nhóm 1–3 tuổi khóa đến khi tải lại trang. Các nhóm khác vẫn mở.
 
-[Xem Nông trại trên sáu khổ màn hình](concepts/edunova-tiny-farm.jpg) · [Xem Đại dương và Nhà mình](concepts/edunova-tiny-sea-home.jpg)
+[Xem Nông trại trên sáu khổ màn hình](concepts/edunova-tiny-farm.jpg) · [Xem Đại dương và Nhà mình](concepts/edunova-tiny-sea-home.jpg) · [Xem Rừng xanh và các bạn mới](concepts/edunova-tiny-forest.jpg)
 
 ## Nhóm 3–5 tuổi: Hộp đồ chơi
 

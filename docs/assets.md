@@ -98,3 +98,12 @@ Cá mập được vẽ tròn, mắt tròn, miệng cười khép, không thấy
 
 Có 14 câu Piper mới, cùng giọng và cùng thông số với mười câu ngắn của Nông trại. Mỗi câu đọc liền một lượt, dấu phẩy ngăn tên và tiếng kêu, ví dụ “Cá mập, bơi nhanh nhanh!”. Hiệu ứng rơm, bong bóng và bông mềm do Phaser vẽ, không cần thêm tranh.
 
+## Nhóm 1–3 tuổi: Rừng xanh và các bạn mới
+
+Tranh mới được tạo bằng công cụ tạo ảnh của OpenAI qua Codex ngày 24/12/2026, theo đúng phong cách ba nơi cũ.
+- `forest.webp` là nền Rừng xanh. `forest-sheet.webp` chứa voi, khỉ, hổ, gấu, khúc gỗ, tán lá và gốc cây.
+- `farm-sheet.webp` và `home-sheet.webp` có thêm một hàng dưới (1536 × 1536): trâu, ngựa, dê cho Nông trại và chim cho Nhà mình. Hàng trên lấy từ cùng tệp PNG gốc, nên vị trí và khung của các bạn cũ không đổi. Màu chỉ lệch rất nhẹ do mã hóa WebP có nén mất dữ liệu.
+
+Hổ và gấu được vẽ tròn, cười khép miệng, không răng, không móng. Trâu có sừng cong và màu xám để khác bò. Mã hóa bằng Pillow như các nơi cũ. Bản PNG gốc nằm trong `.superpowers/art/{forest,farm,home}/`, không đưa vào Git.
+
+Có 16 câu Piper mới, cùng giọng và cùng thông số với các câu ngắn trước: “Con trâu, nghé ọ!”, “Con ngựa, hí hí!”, “Con dê, be be!”, “Con chim, chíp chíp!”, “Con voi, vòi dài dài!”, “Con khỉ, khẹc khẹc!”, “Con hổ, gừ gừ!”, “Con gấu, lắc lư!” và “Con … đâu?” cho từng bạn. Câu của dê được tạo lại sáu lần để giữ khoảng nghỉ giữa câu ngắn nhất (210 ms). Hiệu ứng lá xanh rơi do Phaser vẽ. Chưa ai nghe duyệt các câu này trên máy tính bảng thật.

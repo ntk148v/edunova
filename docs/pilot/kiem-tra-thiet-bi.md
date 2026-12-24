@@ -97,10 +97,10 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 
 Thử trên máy tính bảng, mỗi lần một bé, luôn có ba mẹ ngồi cùng. Mở bản thử ở đường dẫn `/tap-to/` trên HTTPS riêng (lấy địa chỉ bằng `tailscale serve status`) → **1–3 tuổi → Chơi ngay**. Chỉ ghi điều quan sát được, không ghi tên hay ảnh của bé.
 
-- [ ] Nghe 28 câu nhóm 1–3 tuổi ở cuối bảng dưới, trên loa máy tính bảng. Thử cả ba môi trường: Nông trại, Đại dương, Nhà mình. Kiểm tra tiếng kêu đủ chậm và rõ cho bé 18 tháng.
+- [ ] Nghe 44 câu nhóm 1–3 tuổi ở cuối bảng dưới, trên loa máy tính bảng. Thử cả bốn nơi: Nông trại, Đại dương, Nhà mình, Rừng xanh. Kiểm tra tiếng kêu đủ chậm và rõ cho bé 18 tháng.
 - [ ] Bé đặt cả bàn tay lên một bạn hoặc một chỗ trốn. Trò chỉ phản hồi một lần, không cuộn trang, không hiện menu, không thoát.
 - [ ] Xoay máy giữa lúc chơi. Chạm vẫn trúng đúng bạn.
-- [ ] Giữ góc phải 1,5 giây, rồi chạm **Thoát** ở góc trái dưới. Chạm nhanh vào góc không thoát.
+- [ ] Ba mẹ chạm **Thoát** ở góc trái trên để về chọn nơi chơi.
 - [ ] Sau 5 phút, trò hiện lời mời chơi xa màn hình. Bé có chịu dừng không?
 - [ ] Ghi lại: bé có nhìn ba mẹ, bắt chước tiếng kêu, hay chỉ tay khi được hỏi “Con … đâu?” không.
 
@@ -118,7 +118,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, 122 câu cho bản đồ và mười một trò còn lại, cùng 28 câu nhóm 1–3 tuổi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, 122 câu cho bản đồ và mười một trò còn lại, cùng 44 câu nhóm 1–3 tuổi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -291,5 +291,21 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [tiny.cat_where](../../public/audio/vi/tiny/cat_where.wav) | Con mèo đâu? |
 | ☐ | [tiny.rabbit_meet](../../public/audio/vi/tiny/rabbit_meet.wav) | Con thỏ, nhảy nhảy! |
 | ☐ | [tiny.rabbit_where](../../public/audio/vi/tiny/rabbit_where.wav) | Con thỏ đâu? |
+| ☐ | [tiny.buffalo_meet](../../public/audio/vi/tiny/buffalo_meet.wav) | Con trâu, nghé ọ! |
+| ☐ | [tiny.buffalo_where](../../public/audio/vi/tiny/buffalo_where.wav) | Con trâu đâu? |
+| ☐ | [tiny.horse_meet](../../public/audio/vi/tiny/horse_meet.wav) | Con ngựa, hí hí! |
+| ☐ | [tiny.horse_where](../../public/audio/vi/tiny/horse_where.wav) | Con ngựa đâu? |
+| ☐ | [tiny.goat_meet](../../public/audio/vi/tiny/goat_meet.wav) | Con dê, be be! |
+| ☐ | [tiny.goat_where](../../public/audio/vi/tiny/goat_where.wav) | Con dê đâu? |
+| ☐ | [tiny.bird_meet](../../public/audio/vi/tiny/bird_meet.wav) | Con chim, chíp chíp! |
+| ☐ | [tiny.bird_where](../../public/audio/vi/tiny/bird_where.wav) | Con chim đâu? |
+| ☐ | [tiny.elephant_meet](../../public/audio/vi/tiny/elephant_meet.wav) | Con voi, vòi dài dài! |
+| ☐ | [tiny.elephant_where](../../public/audio/vi/tiny/elephant_where.wav) | Con voi đâu? |
+| ☐ | [tiny.monkey_meet](../../public/audio/vi/tiny/monkey_meet.wav) | Con khỉ, khẹc khẹc! |
+| ☐ | [tiny.monkey_where](../../public/audio/vi/tiny/monkey_where.wav) | Con khỉ đâu? |
+| ☐ | [tiny.tiger_meet](../../public/audio/vi/tiny/tiger_meet.wav) | Con hổ, gừ gừ! |
+| ☐ | [tiny.tiger_where](../../public/audio/vi/tiny/tiger_where.wav) | Con hổ đâu? |
+| ☐ | [tiny.bear_meet](../../public/audio/vi/tiny/bear_meet.wav) | Con gấu, lắc lư! |
+| ☐ | [tiny.bear_where](../../public/audio/vi/tiny/bear_where.wav) | Con gấu đâu? |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

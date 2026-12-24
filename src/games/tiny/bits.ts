@@ -16,6 +16,7 @@ const COLORS: Record<Bits, number[]> = {
   straw: [0xe9b949, 0xf3d27a, 0xd49a2a],
   bubbles: [0xe8f7f6, 0xbfe6e8, 0xffffff],
   fluff: [0xf7c6c7, 0xfbe3b3, 0xd9e7f7],
+  leaves: [0x7fb85a, 0xa6cf6b, 0x5e9b48],
 }
 
 export function scatter(kind: Bits, random: () => number = Math.random): Piece[] {
@@ -25,6 +26,7 @@ export function scatter(kind: Bits, random: () => number = Math.random): Piece[]
     const dx = side * (50 + random() * 40)
     const color = COLORS[kind][i % COLORS[kind].length]!
     if (kind === 'straw') return { dx, dy: 30 + random() * 40, w: 8, h: 36, angle: side * 50, color, round: false }
+    if (kind === 'leaves') return { dx, dy: 40 + random() * 40, w: 22, h: 12, angle: side * 35, color, round: false }
     if (kind === 'bubbles') {
       const size = 18 + random() * 16
       return { dx: dx * 0.6, dy: -(90 + random() * 60), w: size, h: size, angle: 0, color, round: true }

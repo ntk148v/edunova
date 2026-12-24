@@ -25,7 +25,7 @@ async function touch(page: Page, points: [number, number][]) {
 
 type Title = 'Ú òa' | 'Chạm bạn kêu'
 
-type Place = 'Nông trại' | 'Đại dương' | 'Nhà mình'
+type Place = 'Nông trại' | 'Đại dương' | 'Nhà mình' | 'Rừng xanh'
 
 async function start(page: Page, game: Title, place: Place = 'Nông trại') {
   await button(page, '1–3 tuổi').click()
@@ -78,11 +78,30 @@ test('the sea hides its friends behind seaweed, a shell and a rock', async ({ pa
   }
 })
 
-test('three friends at home stand centred, wide and tall', async ({ page }) => {
+test('the forest hides its friends behind a log, leaves and a stump, and its four friends answer', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto('./')
+  await open(page, 'Ú òa', 'Rừng xanh')
+  for (const [x, id] of [[240, 'log'], [600, 'leaves'], [960, 'stump']] as const) {
+    await tap(page, x, 450)
+    await expect.poll(() => lastTap(page)).toBe('hide-' + id)
+  }
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Rừng xanh')
+  for (const [x, id] of [[180, 'elephant'], [460, 'monkey'], [740, 'tiger'], [1020, 'bear']] as const) {
+    await tap(page, x, 450)
+    await expect.poll(() => lastTap(page)).toBe('animal-' + id)
+    await page.waitForTimeout(700)
+  }
+  expect(errors).toEqual([])
+})
+
+test('four friends at home stand in a row, and two by two when tall', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.goto('./')
   await open(page, 'Chạm bạn kêu', 'Nhà mình')
-  for (const [x, id] of [[300, 'dog'], [600, 'cat'], [900, 'rabbit']] as const) {
+  for (const [x, id] of [[180, 'dog'], [460, 'cat'], [740, 'rabbit'], [1020, 'bird']] as const) {
     await tap(page, x, 450)
     await expect.poll(() => lastTap(page)).toBe('animal-' + id)
   }
@@ -92,8 +111,24 @@ test('three friends at home stand centred, wide and tall', async ({ page }) => {
     return r.height > r.width
   }).toBe(true)
   await page.waitForTimeout(700)
-  await tap(page, 600, 1060, true)
-  await expect.poll(() => lastTap(page)).toBe('animal-rabbit')
+  await tap(page, 870, 1060, true)
+  await expect.poll(() => lastTap(page)).toBe('animal-bird')
+})
+
+test('the farm shows four different farm friends at once (smoke check; the random pick is unit-tested)', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu')
+  const seen: string[] = []
+  for (const x of [180, 460, 740, 1020]) {
+    const before = await taps(page)
+    await tap(page, x, 450)
+    await expect.poll(() => taps(page)).toBeGreaterThan(before)
+    seen.push((await lastTap(page))!)
+    await page.waitForTimeout(700)
+  }
+  expect(new Set(seen).size).toBe(4)
+  for (const id of seen) expect(['chicken', 'duck', 'cow', 'pig', 'buffalo', 'horse', 'goat'].map(a => 'animal-' + a)).toContain(id)
 })
 
 test('a muted session still answers every tap', async ({ page }) => {
@@ -149,9 +184,9 @@ test('a voice that never ends stops blocking the next one', async ({ page }) => 
 test('taps still hit the right animal after rotating', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.goto('./')
-  await open(page, 'Chạm bạn kêu')
+  await open(page, 'Chạm bạn kêu', 'Đại dương')
   await tap(page, 460, 450)
-  await expect.poll(() => lastTap(page)).toBe('animal-duck')
+  await expect.poll(() => lastTap(page)).toBe('animal-shark')
   await page.setViewportSize({ width: 768, height: 1024 })
   await expect.poll(async () => {
     const r = (await page.locator('canvas').boundingBox())!
@@ -159,10 +194,33 @@ test('taps still hit the right animal after rotating', async ({ page }) => {
   }).toBe(true)
   await page.waitForTimeout(700)
   await tap(page, 330, 1060, true)
-  await expect.poll(() => lastTap(page)).toBe('animal-cow')
+  await expect.poll(() => lastTap(page)).toBe('animal-crab')
   await page.waitForTimeout(700)
   await tap(page, 870, 520, true)
-  await expect.poll(() => lastTap(page)).toBe('animal-duck')
+  await expect.poll(() => lastTap(page)).toBe('animal-shark')
+})
+
+test('four places fit on the map without overlap on every screen', async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [1180, 820], [820, 1180], [390, 844]]) {
+    await page.setViewportSize({ width: width!, height: height! })
+    await page.goto('./')
+    await button(page, '1–3 tuổi').click()
+    await button(page, 'Chơi ngay').click()
+    await button(page, 'Ú òa').click()
+    const stops = page.locator('.toy-chest button')
+    await expect(stops).toHaveCount(4)
+    const boxes = await stops.evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } }))
+    for (const [i, b] of boxes.entries()) {
+      expect(b.x, `stop ${i} at ${width}×${height}`).toBeGreaterThanOrEqual(0)
+      expect(b.y + b.h, `stop ${i} at ${width}×${height}`).toBeLessThanOrEqual(height!)
+      expect(b.x + b.w, `stop ${i} at ${width}×${height}`).toBeLessThanOrEqual(width!)
+      for (const c of boxes.slice(i + 1)) {
+        const overlap = Math.max(0, Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x)) * Math.max(0, Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y))
+        expect(overlap, `stops overlap at ${width}×${height}`).toBe(0)
+      }
+    }
+    await expect(button(page, 'Rừng xanh')).toBeVisible()
+  }
 })
 
 test('the toddler welcome title is as large as the other groups and Chơi ngay stays on screen', async ({ page }) => {

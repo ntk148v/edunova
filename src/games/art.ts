@@ -30,7 +30,7 @@ export const atlases = {
   playthings: { src: playthings, width: 1536, height: 1024, frames: playthingFrames },
   /** The toddler farm sheet, for the 1–3 map. Frames match src/content/habitats.ts. */
   farm: {
-    src: 'art/tiny/farm-sheet.webp', width: 1536, height: 1024,
+    src: 'art/tiny/farm-sheet.webp', width: 1536, height: 1536,
     frames: { chicken: [53, 50, 279, 400], duck: [460, 69, 232, 381], pig: [1190, 84, 309, 366], straw: [16, 565, 481, 406] } as Record<string, Region>,
   },
   sea: {
@@ -38,8 +38,12 @@ export const atlases = {
     frames: { fish: [32, 109, 320, 294], turtle: [1184, 138, 320, 236], seaweed: [32, 574, 448, 388] } as Record<string, Region>,
   },
   home: {
-    src: 'art/tiny/home-sheet.webp', width: 1536, height: 1024,
+    src: 'art/tiny/home-sheet.webp', width: 1536, height: 1536,
     frames: { dog: [119, 101, 273, 310], cat: [642, 101, 252, 310], pillow: [32, 566, 448, 404] } as Record<string, Region>,
+  },
+  forest: {
+    src: 'art/tiny/forest-sheet.webp', width: 1536, height: 1024,
+    frames: { elephant: [16, 85, 351, 342], monkey: [414, 71, 324, 370], leaves: [526, 591, 484, 353] } as Record<string, Region>,
   },
 }
 

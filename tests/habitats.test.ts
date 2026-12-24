@@ -6,25 +6,55 @@ import { cues } from '../src/content/vi'
 import { atlases } from '../src/games/art'
 
 describe('habitats', () => {
-  it('starts with the farm and its four animals behind three hides', () => {
+  it('starts with the farm and its seven animals behind three hides', () => {
     const farm = habitats.find(h => h.id === 'farm')!
     expect(farm.title).toBe('Nông trại')
-    expect(farm.animals.map(a => a.id)).toEqual(['chicken', 'duck', 'cow', 'pig'])
+    expect(farm.animals.map(a => a.id)).toEqual(['chicken', 'duck', 'cow', 'pig', 'buffalo', 'horse', 'goat'])
     expect(farm.hides.map(h => h.id)).toEqual(['straw', 'barn', 'bush'])
   })
   it('adds the sea and home habitats with gentle animals and their own hides', () => {
-    expect(habitats.map(h => h.id)).toEqual(['farm', 'sea', 'home'])
+    expect(habitats.map(h => h.id)).toEqual(['farm', 'sea', 'home', 'forest'])
     const sea = habitats.find(h => h.id === 'sea')!
     expect(sea.title).toBe('Đại dương')
     expect(sea.animals.map(a => a.id)).toEqual(['fish', 'shark', 'crab', 'turtle'])
     expect(sea.hides.map(h => h.id)).toEqual(['seaweed', 'shell', 'rock'])
     const home = habitats.find(h => h.id === 'home')!
     expect(home.title).toBe('Nhà mình')
-    expect(home.animals.map(a => a.id)).toEqual(['dog', 'cat', 'rabbit'])
+    expect(home.animals.map(a => a.id)).toEqual(['dog', 'cat', 'rabbit', 'bird'])
     expect(home.hides.map(h => h.id)).toEqual(['pillow', 'blanket', 'box'])
     expect(cues['tiny.shark_meet']!.text).toBe('Cá mập, bơi nhanh nhanh!')
     expect(cues['tiny.shark_where']!.text).toBe('Cá mập đâu?')
     expect(cues['tiny.cat_meet']!.text).toBe('Con mèo, meo meo!')
+  })
+  it('adds the forest with gentle wild animals, and the new friends speak their own lines', () => {
+    const forest = habitats.find(h => h.id === 'forest')!
+    expect(forest.title).toBe('Rừng xanh')
+    expect(forest.bits).toBe('leaves')
+    expect(forest.animals.map(a => [a.id, a.name])).toEqual([['elephant', 'voi'], ['monkey', 'khỉ'], ['tiger', 'hổ'], ['bear', 'gấu']])
+    expect(forest.hides.map(h => [h.id, h.name])).toEqual([['log', 'khúc gỗ'], ['leaves', 'tán lá'], ['stump', 'gốc cây']])
+    expect(Object.fromEntries(['buffalo', 'horse', 'goat', 'bird', 'elephant', 'monkey', 'tiger', 'bear'].map(id => [id, cues[`tiny.${id}_meet`]!.text]))).toEqual({
+      buffalo: 'Con trâu, nghé ọ!', horse: 'Con ngựa, hí hí!', goat: 'Con dê, be be!', bird: 'Con chim, chíp chíp!',
+      elephant: 'Con voi, vòi dài dài!', monkey: 'Con khỉ, khẹc khẹc!', tiger: 'Con hổ, gừ gừ!', bear: 'Con gấu, lắc lư!',
+    })
+    expect(cues['tiny.buffalo_where']!.text).toBe('Con trâu đâu?')
+  })
+  it('keeps every frame inside its sheet', () => {
+    for (const h of habitats) {
+      const atlas = atlases[h.id as keyof typeof atlases]
+      for (const item of [...h.animals, ...h.hides]) {
+        const [x, y, w, hgt] = item.frame!
+        expect(x >= 0 && y >= 0 && x + w <= atlas.width && y + hgt <= atlas.height, `${h.id}/${item.id}`).toBe(true)
+      }
+    }
+  })
+  it('declares each sheet at the size of the real WebP file', () => {
+    for (const h of habitats) {
+      const atlas = atlases[h.id as keyof typeof atlases]
+      const webp = readFileSync(resolve('public', h.sheet!))
+      // Sheets with transparency use the extended header: canvas width - 1 and height - 1, 24-bit little-endian.
+      expect(webp.toString('ascii', 12, 16), h.id).toBe('VP8X')
+      expect([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1], h.id).toEqual([atlas.width, atlas.height])
+    }
   })
   it('gives every animal a meet and a where cue with its own wav', () => {
     for (const animal of habitats.flatMap(h => h.animals)) {

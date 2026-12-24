@@ -3,13 +3,19 @@
  * signature: felt animals popping out of the farm's own hides · posture: full-palette · v1.0.0 */
 /* Nhóm 1–3 tuổi. Only tokens from theme.css; the map, frame and buttons reuse toybox.css and play.css. */
 
-/* Two or three big stops on one gentle trail, clear of the screen centre on wide screens. */
+/* Two or three big stops on one gentle trail; four places zigzag closer (see below). The toddler map has no camera, so the centre need not stay clear. */
 [data-tiny] .toy-chest { --size: min(26cqw, (var(--row) - 2.7rem) * 4 / 3 * 1.5, 80cqh); }
 [data-tiny] .toy-chest button:nth-child(1) { --x: 22%; --y: 55%; }
 [data-tiny] .toy-chest button:nth-child(2) { --x: 78%; --y: 52%; }
 [data-tiny] .toy-chest button:nth-child(3) { --x: 50%; --y: 62%; }
 [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(1) { --x: 18%; }
 [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(2) { --x: 82%; }
+/* Four places: a gentle zigzag on wide screens, two by two on tall ones. */
+[data-tiny] .toy-chest:has(> :nth-child(4)) { --size: min(19cqw, (var(--row) - 2.7rem) * 4 / 3 * 1.3, 70cqh); }
+[data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(1) { --x: 13%; --y: 60%; }
+[data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(2) { --x: 38%; --y: 46%; }
+[data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(3) { --x: 62%; --y: 60%; }
+[data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(4) { --x: 87%; --y: 46%; }
 @media (max-aspect-ratio: 9/10) {
   [data-tiny] .toy-chest { --size: min(48cqw, 30cqh); }
   [data-tiny] .toy-chest button:nth-child(1) { --x: 50%; --y: 24%; }
@@ -17,6 +23,11 @@
   [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(1) { --x: 30%; --y: 22%; }
   [data-tiny] .toy-chest:has(> :nth-child(3)) button:nth-child(2) { --x: 70%; --y: 50%; }
   [data-tiny] .toy-chest button:nth-child(3) { --x: 30%; --y: 78%; }
+  [data-tiny] .toy-chest:has(> :nth-child(4)) { --size: min(40cqw, 22cqh); }
+  [data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(1) { --x: 28%; --y: 24%; }
+  [data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(2) { --x: 72%; --y: 38%; }
+  [data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(3) { --x: 28%; --y: 62%; }
+  [data-tiny] .toy-chest:has(> :nth-child(4)) button:nth-child(4) { --x: 72%; --y: 76%; }
 }
 
 /* The tip card and the invitation sit in the middle of the valley like the family tip. */
