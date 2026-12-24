@@ -1,3 +1,4 @@
+# Manual only: run with publish=true after the owner approves a release.
 name: EduNova Pages
 on:
   workflow_dispatch:
