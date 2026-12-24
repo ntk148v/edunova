@@ -181,3 +181,21 @@ Ngày 24/12/2026, bản `4429b14` qua TypeScript cho ứng dụng và kiểm th�
 Ngày 24/12/2026, bản `9488616` qua TypeScript, 375 kiểm thử đơn vị và hai bản dựng. Mười ca mới trong `tests/content.test.ts` đo các đoạn có tiếng trong WAV, khoảng ngắt và đệm cuối. Playwright qua sáu màn Đảo chữ bí mật bằng chuột và cảm ứng mô phỏng. Cập nhật trang nghe ngoại tuyến và phiếu bảy trang, giải mã đủ 137 tệp WAV.
 
 Trên Tailscale, Chrome đã nhận sự kiện kết thúc cho cả mười lời đọc ở Chơi tự do, Nghe lại từ “nhà” và nghe từ “lá” khi chọn chữ trong màn 1. Thử ở `/tap-to/` với cảm ứng mô phỏng 390 × 844 và `/` với chuột 1200 × 900. Kiểm tra tự động xác nhận tệp được phát đến cuối. Phát âm và âm lượng vẫn cần người nghe trên loa thật.
+
+## Nhóm 1–3 tuổi ngày 24/12/2026
+
+Mã `99b31e2` qua `npx tsc --noEmit` và 396 kiểm thử đơn vị. Trên máy chủ phát triển, Playwright đạt 176 ca, bỏ qua 32, không có ca thất bại. Lượt này chạy trước bản sửa góc thoát. `e2e/tiny.spec.ts` có 10 ca trên hai dự án chuột và cảm ứng:
+
+- không camera, không lưu dữ liệu, chạy khi tắt tiếng;
+- chạm cả bàn tay lên một bạn hoặc một chỗ trốn;
+- xoay máy và tiêu đề không che góc thoát;
+- cổng thoát;
+- hết giờ khi một câu bị treo, khi đang ở thẻ gợi ý hoặc đang tải;
+- câu treo không chặn câu sau.
+
+Bộ tiny, bố cục và Hộp đồ chơi chạy lại sau bản sửa cuối: 33 ca đạt, 5 ca bỏ qua.
+
+Bản dựng `--base=/tap-to/` nằm trong bản sao tạm ở `~/.cache`, vì `/tmp` đã hết hạn mức. Bản này đạt `tiny`, `preview`, `release` và `toybox`: 28 ca đạt, 8 ca bỏ qua. Chỉ thay index của `/tap-to/`. Index mới có SHA-256 `f71a9f01f36c8d76cca5a4572374a687eac92ad1a8dd9e2dd9e5d1146037c91b`. `curl | cmp` qua HTTPS khớp. Trang gốc giữ `bdc34868`.
+
+Chrome qua Tailscale đi hết Ú òa và Chạm bạn kêu ở 1180 × 820 và 820 × 1180 với chạm mô phỏng. Ba chạm cho ba phản hồi, bốn chạm cho bốn phản hồi. Thoát qua cổng giữ góc hoạt động. `localStorage` không đổi. Trò không tải tệp `vision`. Không có lỗi trang hay yêu cầu hỏng. Chưa thử trên máy tính bảng và loa thật.
+
