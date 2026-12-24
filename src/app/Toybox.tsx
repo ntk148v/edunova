@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import type { Game } from '../runtime/contract'
 import { asset } from '../runtime/registry'
-import { adventures, firstPage, games, workshops } from './games'
+import { adventures, games } from './games'
 import { MapDefs, Vignette } from './mapArt'
 import './toybox.css'
 
 interface Props {
-  last?: string
   older?: boolean
   back(): void
   play(game: Game): void
@@ -22,14 +21,12 @@ const STAR = 'm12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8Z'
 const MOON = 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'
 const fireflies = ['Đom đóm trầm', 'Đom đóm vừa', 'Đom đóm cao'] as const
 
-export function Toybox({ last, older, play, back, stars, fresh, note, children }: Props) {
+export function Toybox({ older, play, back, stars, fresh, note, children }: Props) {
   const [night, setNight] = useState(false)
   // Each tap restarts the firefly's glow, so the same light can shine again and again.
   const [glows, setGlows] = useState([0, 0, 0])
   const stops = older ? adventures : games
-  const [other, setOther] = useState(() => !!older && workshops.some(item => item.id === last))
-  const visible = older ? other ? workshops : firstPage : games
-  const next = visible.find(toy => !stars.includes(toy.id))?.id
+  const next = stops.find(toy => !stars.includes(toy.id))?.id
   const bonus = stars.length > 0
 
   function sing(index: 0 | 1 | 2) {
@@ -48,24 +45,13 @@ export function Toybox({ last, older, play, back, stars, fresh, note, children }
           </button>
           {children}
         </header>
-        {older ? (
-          <div className="map-pages">
-            <h1>Hộp đồ chơi</h1>
-            <button type="button" data-hand="map-page" onClick={() => setOther(!other)}>
-              {other ? 'Trò trước' : 'Thêm trò'}
-              <svg viewBox="0 0 32 32" aria-hidden="true"><path d={other ? 'M27 16H5M15 5 4 16l11 11' : 'M5 16h22M17 5l11 11-11 11'} /></svg>
-            </button>
-          </div>
-        ) : <h1>Hộp đồ chơi</h1>}
+        <h1>Hộp đồ chơi</h1>
         <div className="journey" data-adventure={older || undefined}>
           <MapDefs />
           {/* The trail winds around the middle; no stop sits there, so a hand fresh from the center selects nothing. */}
-          {(other ? [
-            ['wide', 'M-5 65Q4 32 13 32C26 32 21 72 38 72S61 32 78 32Q96 32 105 65'],
-            ['tall', 'M-5 8Q12 20 26 20C60 20 74 30 74 50S26 65 26 80Q26 93 54 107'],
-          ] : older ? [
-            ['wide', 'M-5 56Q6 33 13 33C25 33 21 68 35 68S51 33 65 33S74 68 87 68Q96 68 105 34'],
-            ['tall', 'M-5 10Q14 25 25 25C50 25 75 9 75 25S25 50 25 75S58 75 75 75Q95 75 104 99'],
+          {(older ? [
+            ['wide', 'M-4 46Q2 24 12 24C20 9 29 39 37 24S55 39 63 24S80 9 88 24C102 40 98 76 78 76C68 91 60 61 50 76S31 61 22 76Q10 92 -4 75'],
+            ['tall', 'M-5 6Q12 15 25 13C42 4 58 22 75 13C94 18 94 33 75 38C58 47 42 29 25 38C6 43 6 58 25 63C42 72 58 54 75 63C94 71 72 88 50 88Q25 88 9 98'],
           ] : [
             ['wide', 'M-3 87C2 83 5 75 9 75C17 75 17 25 25 25C33 25 31 75 39 75C51 75 52 25 64 25C77 25 80 75 90 75C95 75 98 67 103 61'],
             ['tall', 'M14 -3C18 6 20 14 26 14C46 14 74 8 74 25C74 42 26 33 26 50C26 67 74 58 74 75C74 90 26 80 26 92'],
@@ -77,7 +63,7 @@ export function Toybox({ last, older, play, back, stars, fresh, note, children }
             </svg>
           ))}
           <div className="toy-chest">
-            {visible.map(toy => {
+            {stops.map(toy => {
               const earned = stars.includes(toy.id)
               return (
                 <button type="button" key={toy.id} data-hand={toy.id} data-toy={toy.id}

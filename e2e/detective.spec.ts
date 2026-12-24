@@ -184,39 +184,3 @@ test('finish with one hand, leaving the flipped card does not pick the answer', 
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await expect(page.locator('[data-toy=detective]')).toHaveAttribute('data-star', 'fresh')
 })
-
-test('the map fits four stops on short phones, with room to center the camera', async ({ page }) => {
-  await page.goto('./')
-  await button(page, '6–8 tuổi').click()
-  await button(page, 'Chơi ngay').click()
-  const stops = page.locator('[data-toy]')
-  await expect(stops).toHaveCount(4)
-  for (const [width, height] of [
-    [320, 568],
-    [480, 320],
-    [568, 320],
-    [820, 1180],
-    [1200, 900],
-  ] as const) {
-    await page.setViewportSize({ width, height })
-    await expect
-      .poll(() =>
-        stops.evaluateAll((els) => {
-          const rects = els.map((el) => el.getBoundingClientRect())
-          return (
-            !document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('button') &&
-            document.querySelector('.journey-foot')!.getBoundingClientRect().bottom <= innerHeight &&
-            rects.every(
-              (r, i) =>
-                r.left >= 0 &&
-                r.right <= innerWidth &&
-                rects
-                  .slice(0, i)
-                  .every((b) => b.bottom <= r.top || r.bottom <= b.top || b.right <= r.left || r.right <= b.left),
-            )
-          )
-        }),
-      )
-      .toBe(true)
-  }
-})

@@ -119,7 +119,7 @@ export function App() {
 
   if (screen === 'toys') {
     return <>
-      <Toybox last={game.id} older={older} play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
+      <Toybox older={older} play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
       {camera.overlay}
       {camera.notice}
     </>

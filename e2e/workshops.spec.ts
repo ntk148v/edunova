@@ -22,7 +22,7 @@ for (const [game, title] of [
   ['garden', 'Hạt mầm thức giấc'],
 ] as const) {
   test(
-    game + ' plays all six rounds, replays, and returns to the same map page',
+    game + ' plays all six rounds, replays, and returns to the shared map',
     async ({ page, hasTouch: tall }) => {
       test.setTimeout(90000)
       if (tall) await page.setViewportSize({ width: 320, height: 568 })
@@ -31,7 +31,7 @@ for (const [game, title] of [
       await page.goto('./')
       await click('6–8 tuổi')
       await click('Chơi ngay')
-      await click('Thêm trò')
+      await expect(page.locator('[data-toy]')).toHaveCount(7)
       await click(title)
       await click('Thử thách')
       for (let n = 1; n <= 6; n++) {
@@ -110,7 +110,7 @@ for (const [game, title] of [
       await click('Thoát')
       await expect(page.locator('[data-star=fresh] .stop-name')).toHaveText(title)
       await expect(page.getByLabel('Bé có 1 trên 7 ngôi sao')).toBeVisible()
-      await click('Trò trước')
+      await expect(page.locator('[data-toy]')).toHaveCount(7)
       await expect(button(page, 'Thám tử Nova')).toBeVisible()
     },
   )
@@ -146,3 +146,54 @@ test('one hand waters a row and earns the garden star', async ({ page, hasTouch 
   await expect(page.locator('html')).toHaveAttribute('data-video', 'ended')
   await expect(page.locator('[data-toy=garden]')).toHaveAttribute('data-star', 'fresh')
 })
+
+for (const night of [false, true]) {
+  test(`seven stops fit around the camera center by ${night ? 'night' : 'day'}`, async ({ page }) => {
+    await page.goto('./')
+    if (night) {
+      await page.evaluate(() => localStorage.setItem('edunova.v1', JSON.stringify({
+        version: 1, settings: { volume: 0, family: false },
+        results: [{ game: 'garden', task: 'water', skill: 'reasoning', outcome: 'independent' }],
+      })))
+      await page.reload()
+    }
+    await button(page, '6–8 tuổi').click()
+    await button(page, 'Chơi ngay').click()
+    if (night) await button(page, 'Bầu trời đêm').click()
+    const stops = page.locator('[data-toy]')
+    await expect(stops).toHaveCount(7)
+    for (const [width, height] of [
+      [320, 480],
+      [320, 568],
+      [360, 540],
+      [480, 320],
+      [568, 320],
+      [820, 1180],
+      [1200, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await expect
+        .poll(() =>
+          stops.evaluateAll((els) => {
+            const rects = els.map((el) => el.getBoundingClientRect())
+            return (
+              document.documentElement.scrollHeight <= innerHeight &&
+              !document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('button') &&
+              document.querySelector('.journey-foot')!.getBoundingClientRect().bottom <= innerHeight &&
+              rects.every(
+                (r, i) =>
+                  r.width >= 44 && r.height >= 44 &&
+                  r.top >= 0 && r.bottom <= document.querySelector('.journey-foot')!.getBoundingClientRect().top &&
+                  r.left >= 0 &&
+                  r.right <= innerWidth &&
+                  rects
+                    .slice(0, i)
+                    .every((b) => b.bottom <= r.top || r.bottom <= b.top || b.right <= r.left || r.right <= b.left),
+              )
+            )
+          }),
+        )
+        .toBe(true)
+    }
+  })
+}

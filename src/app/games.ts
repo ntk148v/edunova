@@ -58,25 +58,6 @@ export const detectiveGame = {
     text: 'Bày bốn món đồ quen thuộc. Ba mẹ chọn thầm một món. Con hỏi từng câu có hoặc không rồi cất những món không khớp. Đổi vai cho con chọn đồ.',
   },
 }
-export const firstPage = [
-  silkGame,
-  {
-    ...scale, title: 'Cân bằng cà rốt', task: 'balance', detail: 'Ghép các nhóm cà rốt có tổng bằng nhau',
-    tip: {
-      title: 'Chia hạt thành hai nhóm',
-      text: 'Lấy tám hạt đậu. Mời con chia vào hai chiếc bát, đếm từng bát rồi tìm một cách chia khác vẫn được tám hạt.',
-    },
-  },
-  {
-    ...frog, title: 'Ếch con tìm đường', task: 'code', detail: 'Xếp lệnh, thử đường đi và sửa từng bước',
-    tip: {
-      title: 'Dẫn đường cho ếch',
-      text: 'Xếp vài tờ giấy làm lá sen. Ba mẹ làm ếch, con đọc từng lệnh đi lên, xuống, trái hoặc phải. Cả nhà đổi vai và thử sửa một lệnh đi lạc.',
-    },
-  },
-  detectiveGame,
-]
-
 const workshop = (id: string, title: string, task: string, skill: string, detail: string,
   tip: { title: string; text: string }, load: Game['load'], extra: string[] = []) => ({
   id, title, task, detail, tip, load, invitationOnly: true,
@@ -93,5 +74,25 @@ export const wordsGame = workshop('words', 'Đảo chữ bí mật', 'spell', 'l
 export const gardenGame = workshop('garden', 'Hạt mầm thức giấc', 'water', 'reasoning', 'Tính số giọt khi tưới theo hàng và cột', {
     title: 'Vườn trên giấy', text: 'Vẽ bốn cây thành hai hàng. Khi con chọn một hàng hoặc cột, vẽ một giọt cho mỗi cây trên luống. Cây nào nhận được hai giọt?',
   }, async () => (await import('../games/garden/scene')).createGarden, ['art/frog/lotus.webp'])
-export const workshops = [railGame, wordsGame, gardenGame]
-export const adventures = [...firstPage, ...workshops]
+
+export const adventures = [
+  silkGame,
+  {
+    ...scale, title: 'Cân bằng cà rốt', task: 'balance', detail: 'Ghép các nhóm cà rốt có tổng bằng nhau',
+    tip: {
+      title: 'Chia hạt thành hai nhóm',
+      text: 'Lấy tám hạt đậu. Mời con chia vào hai chiếc bát, đếm từng bát rồi tìm một cách chia khác vẫn được tám hạt.',
+    },
+  },
+  {
+    ...frog, title: 'Ếch con tìm đường', task: 'code', detail: 'Xếp lệnh, thử đường đi và sửa từng bước',
+    tip: {
+      title: 'Dẫn đường cho ếch',
+      text: 'Xếp vài tờ giấy làm lá sen. Ba mẹ làm ếch, con đọc từng lệnh đi lên, xuống, trái hoặc phải. Cả nhà đổi vai và thử sửa một lệnh đi lạc.',
+    },
+  },
+  detectiveGame,
+  railGame,
+  wordsGame,
+  gardenGame,
+]

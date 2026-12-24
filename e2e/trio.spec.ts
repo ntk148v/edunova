@@ -68,7 +68,7 @@ test('unlock, undo, escape a dead end and rescue three without a star', async ({
   await fire('a', 'c')
   await expect(locked).toBeVisible()
   await click('Thoát')
-  await expect(page.locator('.toy-chest button')).toHaveCount(4)
+  await expect(page.locator('.toy-chest button')).toHaveCount(7)
   await expect(page.locator('[data-star]')).toHaveCount(0)
   expect(await storage(page)).toBeNull()
 })
