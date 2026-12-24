@@ -1,4 +1,5 @@
-import type { Bits } from '../games/tiny/bits'
+/** The small effect when a friend appears: straw stalks fall, bubbles rise, fluff drifts. */
+export type Bits = 'straw' | 'bubbles' | 'fluff'
 
 /** A crop in a habitat sheet: x, y, width, height in sheet pixels. */
 export type Region = [x: number, y: number, w: number, h: number]

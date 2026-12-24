@@ -2,7 +2,7 @@ import type Phaser from 'phaser'
 import { meetCue, type Animal, type Habitat, type Hide } from '../../content/habitats'
 import { sceneY, waitForQuiet, type TinyPort, type TinySceneFactory } from '../../runtime/tiny'
 import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
-import { nextAnimal } from './turn'
+import { busy, nextAnimal } from './turn'
 
 /** Three hides. Wide: one row. Tall (1500 high): two above, one below, so each friend has room to rise. */
 const WIDE: Spot[] = [240, 600, 960].map(x => ({ x, y: 450, w: 300, h: 360 }))
@@ -16,6 +16,8 @@ type Slot = {
   cover: Figure
   animal: Animal | null
   friend: Figure | null
+  /** The friend sinking back after `close`, until its tween ends. */
+  leaving: { id: string; friend: Figure } | null
   timer?: Phaser.Time.TimerEvent
   wait?: () => void
 }
@@ -31,7 +33,7 @@ class Peekaboo extends TinyStage {
 
   protected build() {
     this.slots = this.habitat.hides.map((hide, index) => ({
-      hide, cover: this.figure(hide, 290, index).setDepth(2), animal: null, friend: null,
+      hide, cover: this.figure(hide, 290, index).setDepth(2), animal: null, friend: null, leaving: null,
     }))
   }
 
@@ -69,11 +71,17 @@ class Peekaboo extends TinyStage {
 
   private open(slot: Slot) {
     const animals = this.habitat.animals
-    const out = this.slots.flatMap(s => (s.animal ? [s.animal.id] : []))
+    const index = this.slots.indexOf(slot)
+    const out = busy(this.slots.map(s => ({ animal: s.animal?.id ?? null, leaving: s.leaving?.id ?? null })), index)
     const next = nextAnimal(animals.map(a => a.id), this.turn, out)
     this.turn = next.turn
     const animal = animals.find(a => a.id === next.id)!
-    const spot = this.spots()[this.slots.indexOf(slot)]!
+    const spot = this.spots()[index]!
+    if (slot.leaving) {
+      this.tweens.killTweensOf(slot.leaving.friend)
+      slot.leaving.friend.destroy()
+      slot.leaving = null
+    }
     const friend = this.figure(animal, 250, this.turn).setDepth(1)
     slot.animal = animal
     slot.friend = friend
@@ -98,13 +106,19 @@ class Peekaboo extends TinyStage {
 
   private close(slot: Slot) {
     const friend = slot.friend
+    const animal = slot.animal
     slot.animal = null
     slot.friend = null
-    if (!friend) return
+    if (!friend || !animal) return
     this.tweens.killTweensOf(friend)
     if (this.still) return void friend.destroy()
+    const leaving = { id: animal.id, friend }
+    slot.leaving = leaving
     this.tweens.add({ targets: friend, y: slot.cover.y, scale: 0.6 * this.zoom, duration: 260, ease: 'Sine.easeIn',
-      onComplete: () => friend.destroy() })
+      onComplete: () => {
+        friend.destroy()
+        if (slot.leaving === leaving) slot.leaving = null
+      } })
   }
 }
 

@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { habitats, meetCue, whereCue } from '../src/content/habitats'
 import { cues } from '../src/content/vi'
+import { atlases } from '../src/games/art'
 
 describe('habitats', () => {
   it('starts with the farm and its four animals behind three hides', () => {
@@ -51,6 +52,14 @@ describe('habitats', () => {
       expect(gap * 10, id).toBeLessThan(250)
     }
   })
+  it('keeps the map atlas frames equal to the habitat frames', () => {
+    for (const h of habitats) {
+      const atlas = atlases[h.id as keyof typeof atlases]
+      expect(atlas.src, h.id).toBe(h.sheet)
+      const items = [...h.animals, ...h.hides]
+      for (const [id, frame] of Object.entries(atlas.frames)) expect(frame, `${h.id}/${id}`).toEqual(items.find(i => i.id === id)!.frame)
+    }
+  })
   it('ships real art for every released habitat', () => {
     for (const h of habitats) {
       expect(existsSync(resolve('public', h.backdrop!)), h.id).toBe(true)
@@ -72,5 +81,16 @@ describe('peekaboo turn', () => {
     expect(nextAnimal(animals, 3, ['cat', 'rabbit'])).toEqual({ id: 'dog', turn: 5 })
     expect(nextAnimal(animals, 0, [])).toEqual({ id: 'cat', turn: 1 })
     expect(nextAnimal(animals, 1, ['cat'])).toEqual({ id: 'dog', turn: 2 })
+  })
+  it('keeps a friend that is still sinking in another hide out of the next hide', async () => {
+    const { busy } = await import('../src/games/peekaboo/turn')
+    const slots = [
+      { animal: 'cat', leaving: null },
+      { animal: null, leaving: 'dog' },
+      { animal: null, leaving: 'rabbit' },
+    ]
+    // The third hide may bring its own rabbit straight back, but not the dog still sinking next door.
+    expect(busy(slots, 2)).toEqual(['cat', 'dog'])
+    expect(busy(slots, 1)).toEqual(['cat', 'rabbit'])
   })
 })

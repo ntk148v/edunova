@@ -1,5 +1,4 @@
-/** A small effect per habitat when a friend appears: straw stalks fall, bubbles rise, fluff drifts. */
-export type Bits = 'straw' | 'bubbles' | 'fluff'
+import type { Bits } from '../../content/habitats'
 
 export interface Piece {
   /** Travel from the tap point, in scene units. */

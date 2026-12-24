@@ -9,3 +9,14 @@ export function nextAnimal(animals: string[], turn: number, out: string[]): { id
   }
   return { id: animals[turn % animals.length]!, turn: turn + 1 }
 }
+
+export interface SlotState {
+  animal: string | null
+  /** A friend still sinking back into this hide. */
+  leaving: string | null
+}
+
+/** Animals the hide at `index` may not show: out of, or still sinking into, another hide. */
+export function busy(slots: SlotState[], index: number): string[] {
+  return slots.flatMap((slot, i) => [slot.animal, i === index ? null : slot.leaving]).filter((id): id is string => id !== null)
+}
