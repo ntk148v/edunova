@@ -1,3 +1,5 @@
+import { sceneAssets } from '../games/art'
+import type { Game } from '../runtime/contract'
 import { detective } from '../games/detective'
 import { scale } from '../games/scale'
 import { frog } from '../games/frog'
@@ -56,7 +58,7 @@ export const detectiveGame = {
     text: 'Bày bốn món đồ quen thuộc. Ba mẹ chọn thầm một món. Con hỏi từng câu có hoặc không rồi cất những món không khớp. Đổi vai cho con chọn đồ.',
   },
 }
-export const adventures = [
+export const firstPage = [
   silkGame,
   {
     ...scale, title: 'Cân bằng cà rốt', task: 'balance', detail: 'Ghép các nhóm cà rốt có tổng bằng nhau',
@@ -74,3 +76,22 @@ export const adventures = [
   },
   detectiveGame,
 ]
+
+const workshop = (id: string, title: string, task: string, skill: string, detail: string,
+  tip: { title: string; text: string }, load: Game['load'], extra: string[] = []) => ({
+  id, title, task, detail, tip, load, invitationOnly: true,
+  skills: [skill], locales: ['vi'], assets: [...sceneAssets, ...extra],
+  inputs: ['pointer', 'touch', 'hand'] as Game['inputs'],
+})
+
+export const railGame = workshop('rail', 'Kỹ sư nhí', 'roll', 'engineering', 'Xoay ray để đưa viên bi qua sao vào giỏ', {
+    title: 'Nối đường đi', text: 'Vẽ từng đoạn đường thẳng hoặc cong trên các mảnh giấy. Mời con xoay giấy để nối thành đường từ nhà đến trường.',
+  }, async () => (await import('../games/rail/scene')).createRail)
+export const wordsGame = workshop('words', 'Đảo chữ bí mật', 'spell', 'literacy', 'Ghép chữ có dấu theo tên tranh', {
+    title: 'Ghép tên đồ vật', text: 'Viết mỗi chữ trong từ “lá” lên một tờ giấy. Đổi chỗ hai chữ rồi mời con ghép lại. Thử thêm một chữ thừa.',
+  }, async () => (await import('../games/words/scene')).createWords, ['art/frog/leaf.webp', 'art/frog/lotus.webp', 'art/frog/frog.webp'])
+export const gardenGame = workshop('garden', 'Hạt mầm thức giấc', 'water', 'reasoning', 'Tính số giọt khi tưới theo hàng và cột', {
+    title: 'Vườn trên giấy', text: 'Vẽ bốn cây thành hai hàng. Khi con chọn một hàng hoặc cột, vẽ một giọt cho mỗi cây trên luống. Cây nào nhận được hai giọt?',
+  }, async () => (await import('../games/garden/scene')).createGarden, ['art/frog/lotus.webp'])
+export const workshops = [railGame, wordsGame, gardenGame]
+export const adventures = [...firstPage, ...workshops]

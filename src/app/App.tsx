@@ -6,7 +6,7 @@ import { playCue, playEffect, playNote, setVolume, stopCue } from './audio'
 import { useCamera } from './CameraControls'
 import { Toybox } from './Toybox'
 import type { Game, Result } from '../runtime/contract'
-import { adventures, detectiveGame, firstGame, games, pilotGame, silkGame } from './games'
+import { adventures, detectiveGame, firstGame, games, pilotGame, silkGame, railGame, wordsGame, gardenGame } from './games'
 import { FamilyTip, Parents } from './Parents'
 import { Play } from './Play'
 import { Welcome } from './Welcome'
@@ -15,6 +15,9 @@ type Screen = 'welcome' | 'parents' | 'play' | 'finished' | 'toys'
 
 /** Free-play headings while the camera is on, for games with special gestures. */
 const cameraTips: Record<string, string> = {
+  rail: 'Giữ tay trên ô sáng để xoay ray!',
+  words: 'Giữ tay trên tranh để nghe tên!',
+  garden: 'Giữ tay trên mây để tưới!',
   detective: 'Giữ tay trên thẻ để hỏi Nova nhé!',
   scale: 'Giữ tay trên giỏ để chọn nhé!',
   frog: 'Giữ tay trên mũi tên để ếch nhảy nhé!',
@@ -23,18 +26,24 @@ const cameraTips: Record<string, string> = {
   music: 'Con chỉ ngón trỏ vào từng chiếc trống để gõ nhé!',
 }
 
+const shortcuts = {
+  'ky-su': railGame, 'dao-chu': wordsGame, 'hat-mam': gardenGame,
+  'tham-tu': detectiveGame, 'ban-to': silkGame,
+}
+
 export function App() {
   const query = new URLSearchParams(location.search)
   // The family trial takes precedence over game shortcuts.
   const expanded = !query.has('pilot')
-  const shortcut = expanded && (query.has('ban-to') || query.has('tham-tu'))
+  const entry = expanded ? Object.entries(shortcuts).find(([key]) => query.has(key))?.[1] : undefined
+  const shortcut = !!entry
   const [older, setOlder] = useState(shortcut)
   const stops = older ? adventures : games
   const [screen, setScreen] = useState<Screen>(shortcut ? 'play' : 'welcome')
   const [progress] = useState(() => openProgress(() => window.localStorage))
   const [settings, setSettings] = useState(() => progress.settings)
   const lastVolume = useRef(1)
-  const [game, setGame] = useState<Game>(shortcut ? (query.has('tham-tu') ? detectiveGame : silkGame) : firstGame)
+  const [game, setGame] = useState<Game>(entry ?? firstGame)
   const gesture = !older ? 'picnic' : screen === 'play' && game.id === 'silk' ? 'silk' : 'hold'
   const camera = useCamera(screen === 'toys' ? 'common.toys' : 'common.intro', gesture)
   // Stars before this round, to greet a newly earned one on the map.
@@ -88,8 +97,7 @@ export function App() {
     if (!expanded) return navigate('finished')
     if (shortcut) {
       const url = new URL(location.href)
-      url.searchParams.delete('ban-to')
-      url.searchParams.delete('tham-tu')
+      for (const key of Object.keys(shortcuts)) url.searchParams.delete(key)
       history.replaceState(history.state, '', url)
     }
     camera.stop()
@@ -111,7 +119,7 @@ export function App() {
 
   if (screen === 'toys') {
     return <>
-      <Toybox older={older} play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
+      <Toybox last={game.id} older={older} play={start} back={() => navigate('welcome')} stars={stars()} fresh={fresh} note={playNote}>{camera.buttons}</Toybox>
       {camera.overlay}
       {camera.notice}
     </>

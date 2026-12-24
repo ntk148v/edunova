@@ -182,3 +182,65 @@
     padding-block: 0.25em;
   }
 }
+
+.map-pages {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+}
+.welcome .map-pages button {
+  background: var(--color-paper);
+  border: 0.14em solid var(--color-gold);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4em 0.8em;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0.18em var(--color-crust), var(--shadow-card);
+  min-height: 44px;
+  white-space: nowrap;
+  gap: 0.4em;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+@media (max-width: 28rem) {
+  .toy-room .map-pages h1 { font-size: 7.5vw; text-wrap: balance; }
+}
+.map-pages svg {
+  width: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+[data-adventure] + .journey-foot .journey-stars svg { width: 1.15em; }
+[data-adventure] .toy-chest [data-toy='rail'] { --x: 13%; --y: 32%; }
+[data-adventure] .toy-chest [data-toy='words'] { --x: 38%; --y: 72%; }
+[data-adventure] .toy-chest [data-toy='garden'] { --x: 78%; --y: 32%; }
+@media (max-aspect-ratio: 11/10) {
+  [data-adventure]:has([data-toy='rail']) .toy-chest button[data-toy] { --size: min(38cqw, 26cqh, 14rem); }
+  [data-adventure] .toy-chest [data-toy='rail'] { --x: 26%; --y: 20%; }
+  [data-adventure] .toy-chest [data-toy='words'] { --x: 74%; --y: 50%; }
+  [data-adventure] .toy-chest [data-toy='garden'] { --x: 26%; --y: 80%; }
+}
+@media (max-height: 32rem) and (min-aspect-ratio: 11/10) {
+  .map-pages { position: absolute; top: 0.8rem; z-index: 2; }
+  .toy-room .map-pages h1 { clip-path: inset(50%); text-wrap: balance; }
+}
+
+.play:is([data-game='rail'], [data-game='words'], [data-game='garden']) [data-hand='next'] {
+  inset: auto 0 2%;
+  width: max-content;
+  margin-inline: auto;
+  min-height: 44px;
+  padding-block: 0.25em;
+}
+.play:is([data-game='rail'], [data-game='words'], [data-game='garden']) [data-hand='next'].invite {
+  inset: 2% 0 auto;
+}
+@media (max-aspect-ratio: 9/10) {
+  .play:is([data-game='rail'], [data-game='words'], [data-game='garden']) .play-board { aspect-ratio: 4 / 5; }
+  .play:is([data-game='rail'], [data-game='words'], [data-game='garden']) .play-frame {
+    aspect-ratio: 4 / 5;
+    width: min(100%, 80cqh);
+  }
+}

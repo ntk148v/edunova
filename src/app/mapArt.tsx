@@ -131,6 +131,33 @@ const scenes: Record<string, ReactNode> = {
       <path d="M44 115v13M74 115v13M104 115v13M134 115v13M164 115v13" stroke="#a4683c" strokeWidth="2" />
     </Paper>
   </>,
+  rail: <>
+    <Ground />
+    <Paper>
+      <path d="M25 46H72Q100 46 100 75V88Q100 114 133 114H172" fill="none" stroke="var(--wood-dark)" strokeWidth="30" />
+      <path d="M25 46H72Q100 46 100 75V88Q100 114 133 114H172" fill="none" stroke="var(--color-gold)" strokeWidth="16" />
+      <circle cx="42" cy="39" r="27" fill="var(--color-accent)" />
+      <circle cx="34" cy="30" r="6" fill="var(--color-paper)" />
+      <Cut atlas="toys" frame="basket" x={149} bottom={144} width={99} />
+    </Paper>
+  </>,
+  words: <>
+    <Ground />
+    <Paper>
+      <Cut atlas="playthings" frame="duck" x={104} bottom={114} width={91} />
+      {['v','ị','t'].map((c,i)=><g key={c} transform={`translate(${45+i*55} 116)`}>
+        <rect x="-24" y="-25" width="48" height="51" rx="10" fill="var(--color-gold)" />
+        <text y="10" textAnchor="middle" fontSize="41" fill="var(--color-ink)">{c}</text>
+      </g>)}
+    </Paper>
+  </>,
+  garden: <>
+    <Ground />
+    <Paper>
+      <image href={asset('art/frog/leaf.webp')} x="9" y="80" width="178" height="70" preserveAspectRatio="none" />
+      <image href={asset('art/frog/lotus.webp')} x="31" y="8" width="137" height="127" />
+    </Paper>
+  </>,
   detective: <>
     <Ground />
     <Paper>

@@ -492,4 +492,199 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/detective/earlier.wav',
     visualHint: 'Lùi từng câu rồi thử một đặc điểm khác.',
   },
+  'rail.free': {
+    text: 'Xoay đường ray rồi thả bi nhé!',
+    file: 'audio/vi/rail/free.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.1': {
+    text: 'Xoay thanh ray để bi vào giỏ!',
+    file: 'audio/vi/rail/1.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.2': {
+    text: 'Nối khúc cua xuống hàng dưới!',
+    file: 'audio/vi/rail/2.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.3': {
+    text: 'Đưa bi lên giỏ phía trên!',
+    file: 'audio/vi/rail/3.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.4': {
+    text: 'Lăn qua ngôi sao rồi vào giỏ!',
+    file: 'audio/vi/rail/4.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.5': {
+    text: 'Đưa bi qua sao ở hàng dưới!',
+    file: 'audio/vi/rail/5.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.6': {
+    text: 'Gom cả hai sao rồi về giỏ!',
+    file: 'audio/vi/rail/6.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.gap': {
+    text: 'Ray chưa nối. Con sửa chỗ bi dừng nhé!',
+    file: 'audio/vi/rail/gap.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.miss': {
+    text: 'Còn thiếu sao. Thử đường khác nhé!',
+    file: 'audio/vi/rail/miss.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'rail.success': {
+    text: 'Viên bi vào giỏ rồi!',
+    file: 'audio/vi/rail/success.wav',
+    visualHint: 'Xoay các ô sáng. Đinh tán đánh dấu ray cố định.',
+  },
+  'words.free': {
+    text: 'Chạm vào tranh để nghe tên nhé!',
+    file: 'audio/vi/words/free.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.1': {
+    text: 'Ghép tên trong tranh theo mẫu nhé!',
+    file: 'audio/vi/words/1.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.2': {
+    text: 'Nghe rồi ghép tên trong tranh!',
+    file: 'audio/vi/words/2.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.3': {
+    text: 'Tìm chữ đúng. Có một chữ thừa!',
+    file: 'audio/vi/words/3.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.4': {
+    text: 'Nhìn kỹ dấu trên từng chữ nhé!',
+    file: 'audio/vi/words/4.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.5': {
+    text: 'Chọn chữ để ghép đúng tên!',
+    file: 'audio/vi/words/5.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.6': {
+    text: 'Ghép tên hai tranh từ trái sang phải!',
+    file: 'audio/vi/words/6.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.short': {
+    text: 'Còn ô trống. Con chọn thêm chữ nhé!',
+    file: 'audio/vi/words/short.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.wrong': {
+    text: 'Chưa khớp. Nghe tên rồi thử lại nhé!',
+    file: 'audio/vi/words/wrong.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.success': {
+    text: 'Con ghép đúng rồi!',
+    file: 'audio/vi/words/success.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.leaf': {
+    text: 'Lá.',
+    file: 'audio/vi/words/leaf.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.chick': {
+    text: 'Gà.',
+    file: 'audio/vi/words/chick.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.duck': {
+    text: 'Vịt.',
+    file: 'audio/vi/words/duck.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.frog': {
+    text: 'Ếch.',
+    file: 'audio/vi/words/frog.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.bong': {
+    text: 'Thỏ.',
+    file: 'audio/vi/words/bong.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.lotus': {
+    text: 'Sen.',
+    file: 'audio/vi/words/lotus.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.buffalo': {
+    text: 'Trâu.',
+    file: 'audio/vi/words/buffalo.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.bell': {
+    text: 'Chuông.',
+    file: 'audio/vi/words/bell.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.basket': {
+    text: 'Giỏ.',
+    file: 'audio/vi/words/basket.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'words.house': {
+    text: 'Nhà.',
+    file: 'audio/vi/words/house.wav',
+    visualHint: 'Chạm tranh để nghe tên. Chọn chữ theo thứ tự từ trái sang phải.',
+  },
+  'garden.free': {
+    text: 'Chọn đám mây để tưới cây nhé!',
+    file: 'audio/vi/garden/free.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.1': {
+    text: 'Tưới một hàng có giọt trống nhé!',
+    file: 'audio/vi/garden/1.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.2': {
+    text: 'Tưới một hàng và một cột!',
+    file: 'audio/vi/garden/2.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.3': {
+    text: 'Có hàng cần tưới hai lần!',
+    file: 'audio/vi/garden/3.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.4': {
+    text: 'Đếm giọt ở nơi hai luống gặp nhau!',
+    file: 'audio/vi/garden/4.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.5': {
+    text: 'Tưới đủ giọt cho từng cây!',
+    file: 'audio/vi/garden/5.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.6': {
+    text: 'Giúp cả vườn nở hoa nhé!',
+    file: 'audio/vi/garden/6.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.over': {
+    text: 'Thừa nước rồi. Bấm lùi nhé!',
+    file: 'audio/vi/garden/over.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
+  'garden.success': {
+    text: 'Cả vườn nở hoa rồi!',
+    file: 'audio/vi/garden/success.wav',
+    visualHint: 'Mây bên trái tưới hàng ngang. Mây phía trên tưới cột dọc.',
+  },
 }
