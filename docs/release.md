@@ -54,7 +54,7 @@ Lệnh này phải thất bại ở bước chờ nút **Tắt camera**. Chạy 
 
 ### Lượt kiểm tra sạch ngày 23/12/2026
 
-- **Mã kiểm tra.** Commit `920afdb` được giải nén bằng `git archive` vào thư mục tạm ngoài repo, rồi cài bằng `npm ci`. Lượt này không ghi vào `dist/` của repo và không dừng máy chủ đang phục vụ ở cổng 5173.
+- **Mã kiểm tra.** Commit `06aa326` được giải nén bằng `git archive` vào thư mục tạm ngoài repo, rồi cài bằng `npm ci`. Lượt này không ghi vào `dist/` của repo và không dừng máy chủ đang phục vụ ở cổng 5173.
 - **Môi trường.** Linux 7.0 x86_64, Node 24.24.0, npm 11.21.3, Vite 8.4.5, Playwright 1.66.1 với Chromium headless. Cảm ứng được mô phỏng. Video lấy từ canvas.
 - **Checksum.** Cả 6 tệp `public/vision/` khớp với [danh sách tài nguyên](assets.md).
 - **Unit test.** 94/94 đạt trong 11 tệp.
@@ -68,7 +68,7 @@ Trước khi phát hành, hoàn thành [phiếu thiết bị](pilot/kiem-tra-thi
 
 ### Bản năm trò ngày 23/12/2026
 
-Đã kiểm tra mã ứng dụng `7573f61` từ `git archive` với Node 24, `npm ci` và `CI=1`. Các tệp nhận diện khớp 6/6 checksum, 182/182 kiểm thử đơn vị đạt và TypeScript qua cả hai lần dựng. Vite cảnh báo kích thước gói Phaser khoảng 1,19 MB trước nén, 318 KB gzip. Kiểm tra kiểu riêng cho Playwright đạt sau khi `1677315` khai báo kiểu bộ đôi tọa độ ở sáu chỗ. Không thay đổi giá trị khi chạy.
+Đã kiểm tra mã ứng dụng `61c29dd` từ `git archive` với Node 24, `npm ci` và `CI=1`. Các tệp nhận diện khớp 6/6 checksum, 182/182 kiểm thử đơn vị đạt và TypeScript qua cả hai lần dựng. Vite cảnh báo kích thước gói Phaser khoảng 1,19 MB trước nén, 318 KB gzip. Kiểm tra kiểu riêng cho Playwright đạt sau khi `3713e86` khai báo kiểu bộ đôi tọa độ ở sáu chỗ. Không thay đổi giá trị khi chạy.
 
 | Môi trường Chromium | Đạt | Bỏ qua |
 | --- | ---: | ---: |
@@ -84,9 +84,9 @@ Trên HTTPS riêng trong Tailscale, Chrome Linux với nguồn video giả đã 
 
 ### Kiểm tra 24 màn
 
-Ngày 23/12/2026, kiểm tra bản sao sạch `fa2807a` và `5d2edcb`. Cả hai bản dựng ở mỗi đường dẫn giống nhau từng byte. Sáu tệp nhận diện khớp checksum. TypeScript ứng dụng và kiểm thử trình duyệt đạt. Vitest đạt 212/212.
+Ngày 23/12/2026, kiểm tra bản sao sạch `b0b0f8a` và `bb3ec2d`. Cả hai bản dựng ở mỗi đường dẫn giống nhau từng byte. Sáu tệp nhận diện khớp checksum. TypeScript ứng dụng và kiểm thử trình duyệt đạt. Vitest đạt 212/212.
 
-Lượt đầu có bốn ca Ngôi nhà thất bại ở mỗi cấu hình vì kiểm thử đòi lưu nhiều kết quả cùng hoạt động. Sau khi sửa kỳ vọng ở `75cda54`, đã chạy lại toàn bộ bốn ca đó ở cả ba cấu hình. Kết quả gộp như sau.
+Lượt đầu có bốn ca Ngôi nhà thất bại ở mỗi cấu hình vì kiểm thử đòi lưu nhiều kết quả cùng hoạt động. Sau khi sửa kỳ vọng ở `16ca789`, đã chạy lại toàn bộ bốn ca đó ở cả ba cấu hình. Kết quả gộp như sau.
 
 | Cấu hình | Đạt ban đầu | Đạt khi chạy lại | Bỏ qua theo cấu hình |
 |---|---:|---:|---:|
@@ -98,15 +98,15 @@ Chrome chơi liên tục từ màn 1 đến 6 trong cả bốn trò, nhận đú
 
 ### Kiểm tra 30 màn
 
-Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, TypeScript và sáu checksum tệp nhận diện. Chrome chạy liên tục từ màn 1 tới 6 trong từng trò và nhận năm sao. Đã thử ngắt mẫu Nova bằng cách vào thử thách, chọn màn trong lúc cầm cà rốt, nhận gợi ý, thoát giữa lượt, chơi lại sau gián đoạn và vào `?pilot`.
+Bản dựng `c8428bc` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, TypeScript và sáu checksum tệp nhận diện. Chrome chạy liên tục từ màn 1 tới 6 trong từng trò và nhận năm sao. Đã thử ngắt mẫu Nova bằng cách vào thử thách, chọn màn trong lúc cầm cà rốt, nhận gợi ý, thoát giữa lượt, chơi lại sau gián đoạn và vào `?pilot`.
 
-- Playwright trên máy chủ phát triển có 111 ca đạt ngay, 16 ca bỏ qua theo cấu hình và 3 ca cần kiểm tra lại. Hai ca thoát khi đang cầm cà rốt còn đòi lưu kết quả dở dang. Đã sửa kỳ vọng trong `fffdd67`. Một ca vào Ngôi nhà chờ quá 12 giây khi chạy song song. Chạy lại hai tình huống trên cả cấu hình chuột và chạm với một worker, cả bốn ca đạt, không tăng giới hạn chờ.
+- Playwright trên máy chủ phát triển có 111 ca đạt ngay, 16 ca bỏ qua theo cấu hình và 3 ca cần kiểm tra lại. Hai ca thoát khi đang cầm cà rốt còn đòi lưu kết quả dở dang. Đã sửa kỳ vọng trong `85f36a9`. Một ca vào Ngôi nhà chờ quá 12 giây khi chạy song song. Chạy lại hai tình huống trên cả cấu hình chuột và chạm với một worker, cả bốn ca đạt, không tăng giới hạn chờ.
 - Bản tĩnh tại `/` và `/edunova/` chạy các bộ preview, release, loading, journey, levels và picnic. Mỗi bản đạt 38 ca, bỏ qua 6 ca theo cấu hình. Hallmark vẫn ghi nhận nút lớn ở trang chính, không báo lỗi.
 - Các ca điều khiển bằng tay dùng dữ liệu mô phỏng. Kiểm tra thiết bị thật và đánh giá độ khó theo độ tuổi vẫn cần gia đình và giáo viên.
 
 ### Biệt đội Tơ trên bản thử riêng ngày 23/12/2026
 
-- Xem [ảnh đối chiếu](concepts/edunova-silk.jpg) và phần cuối tệp bàn giao cục bộ `docs/handoff.md` để biết URL, phạm vi bản chạy và cách khôi phục. Bản thử dựa trên f790898 kèm tệp chưa commit. Khi kiểm tra lại, sao chép cả tệp chưa theo dõi. Dùng thư mục mới có node_modules riêng. Tránh chạy npm ci nếu node_modules là liên kết tới workspace, vì npm có thể xóa nội dung đích trước khi gỡ liên kết.
+- Xem [ảnh đối chiếu](concepts/edunova-silk.jpg) và phần cuối tệp bàn giao cục bộ `docs/superpowers/handoff.md` để biết URL, phạm vi bản chạy và cách khôi phục. Bản thử dựa trên 089b70e kèm tệp chưa commit. Khi kiểm tra lại, sao chép cả tệp chưa theo dõi. Dùng thư mục mới có node_modules riêng. Tránh chạy npm ci nếu node_modules là liên kết tới workspace, vì npm có thể xóa nội dung đích trước khi gỡ liên kết.
 - Node 24.24.0. Đã đối chiếu 6/6 tệp vision, kiểm tra kiểu ứng dụng và Playwright, 243/243 unit. Một lần phép đo trong camera.test.ts nhận 33.000000000000114 thay cho 33 ms. Chỉ sửa phép so sánh số thực trong kiểm thử. Không đổi phần đo hay ngưỡng cử chỉ.
 - Playwright dev lần đầu kiểm tra cả ứng dụng có 119 đạt, 18 bỏ qua và một lỗi do tay mô phỏng chưa rời tâm sau khi tạm dừng. Sau chỉnh sửa đã thử riêng lại luồng đó. Các ca mô phỏng bàn tay chỉ chạy trên dev, bộ bản tĩnh dùng video từ canvas cho các ca kiểm tra MediaPipe.
 - Bản tĩnh ở /tap-to/ và /edunova/ đạt 67 ca, bỏ qua 23 ca mỗi lần. Sau lượt /tap-to/ đã chuyển vị trí gà được cứu về bờ và dọn phần vẽ của riêng Biệt đội Tơ. Bản /tap-to/ cập nhật đạt cả bốn ca tĩnh trong silk.spec.ts, bốn ca dùng tay mô phỏng chỉ chạy ở dev. Chrome Linux đã kiểm tra thêm trên HTTPS riêng. Lần dựng sạch kế tiếp chỉ khác chú thích Hallmark trong CSS và tên tệp có mã băm.
@@ -121,7 +121,7 @@ Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 
 ### Cứu ba bạn ngày 24/12/2026
 
-- Kiểm tra `c0457b7` và `378e506`. TypeScript ứng dụng và e2e đạt. Vitest đạt 254/254, gồm duyệt hết các đường giải, giới hạn sáu sợi và hoàn tác qua cổng. Dựng `/tap-to/` thành công với cảnh báo kích thước gói Phaser.
+- Kiểm tra `cf5d8ef` và `8830936`. TypeScript ứng dụng và e2e đạt. Vitest đạt 254/254, gồm duyệt hết các đường giải, giới hạn sáu sợi và hoàn tác qua cổng. Dựng `/tap-to/` thành công với cảnh báo kích thước gói Phaser.
 - Playwright trên dev với hai worker đạt ngay 132 ca, bỏ qua 24 theo cấu hình. Hai ca Chromium quá thời gian khi đợi chuyển sang đêm ở `journey.spec.ts:220` và kiểm tra bố cục ở `layout.spec.ts:3`. Cả hai đạt khi chạy riêng trên cổng 5185 và khi chạy lại bằng `CI=1 npx playwright test --last-failed --workers=1` trên cổng 5174 (7,1 và 24,2 giây). Giữ nguyên giới hạn chờ.
 - Bản tĩnh `/tap-to/` chạy các bộ trio, silk, adventures, preview và release với một worker đạt 18 ca, bỏ qua 14 theo cấu hình. Các ca cần mô phỏng điểm tay chỉ chạy trên dev. Đã thử cả hai đường thắng, cổng đóng lại khi lùi, nhắc hết đường, giảm chuyển động, chơi lại và giữ kết quả cũ.
 - Hallmark kiểm tra CSS và hai trang với 10 ảnh. Không có lỗi hay cảnh báo. Giữ hai ngoại lệ 39b cho nút lớn. Đo bảng chọn và trạng thái hết đường trên 30 kích thước ở cả hai chế độ gia đình. Sau rà soát độc lập, thêm kiểm tra thanh nút tránh các vòng ngắm ở 480, 568 và 896 × 320. [Ảnh từ HTTPS riêng](concepts/edunova-trio.jpg) lấy từ lượt kiểm tra bảy kích thước trình duyệt trên Linux từ điện thoại đến desktop.
@@ -129,17 +129,17 @@ Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 
 ### Ghép ba cặp và Lá chìm ngày 24/12/2026
 
-- Trước khi cập nhật, trang gốc HTTPS riêng còn năm trò, `/tap-to/` có tám trò. Dựng riêng `50cfb8c` cho trang gốc và chạy các bộ adventures, preview, release, silk, trio trước. Có 18 ca đạt, 14 ca bỏ qua theo cấu hình. Chrome qua Tailscale kiểm tra Cứu ba bạn, lời Piper, mô hình nhận diện thật trên video giả, dừng camera và ưu tiên `?pilot`.
+- Trước khi cập nhật, trang gốc HTTPS riêng còn năm trò, `/tap-to/` có tám trò. Dựng riêng `28e24a6` cho trang gốc và chạy các bộ adventures, preview, release, silk, trio trước. Có 18 ca đạt, 14 ca bỏ qua theo cấu hình. Chrome qua Tailscale kiểm tra Cứu ba bạn, lời Piper, mô hình nhận diện thật trên video giả, dừng camera và ưu tiên `?pilot`.
 - Giai đoạn 2 đạt 6/6 checksum nhận diện, 258/258 kiểm thử đơn vị và kiểm tra kiểu TypeScript cho ứng dụng cùng e2e. Hai đề cân đều có đúng ba cặp, thử đủ các thứ tự và chọn trùng. Ao chỉ có một đường thắng trong tám lệnh. Thử rơi, sửa lệnh, giữ sao đã có, chơi lại, đổi bộ số, đổi về màn chính và tắt camera giữa lúc chạy.
 - Trong lúc viết ca camera, bấm lên canvas bằng chuột làm tắt camera đúng theo thiết kế. Đã đổi kiểm thử sang giữ tay mô phỏng để xếp lệnh và chọn Đi. Không sửa quy tắc chuyển quyền điều khiển.
 - Trên bản dựng tĩnh `/`, năm bộ trên đạt 22 ca, bỏ qua 16 theo cấu hình. Trên bản dựng `/tap-to/`, Chrome chơi hết cả hai bộ cân và sửa đường ếch sau khi lá chìm. Đã xem [ảnh đối chiếu](concepts/edunova-pairs-pond.jpg) ở các kích thước mô phỏng 320 × 568, 390 × 844, 568 × 320, 844 × 390, 820 × 1180, 1024 × 768 và 1200 × 900. Sửa nút Chơi lại từng che phép tính ở 568 × 320 và thêm kiểm tra vị trí. Kiểm tra Hallmark trên CSS, trang đầu và `?ban-to` không có lỗi hay cảnh báo, giữ hai ngoại lệ 39b cho nút lớn.
 - Sau kiểm thử tĩnh đã cập nhật mô tả HTML cho đủ tám trò và dựng lại cả hai base. Đối chiếu tệp cho thấy chỉ khác dòng mô tả. Vite còn cảnh báo kích thước gói Phaser. Không chạy build trong thư mục đang phục vụ 5173. Chưa thử loa, cảm ứng hoặc tay thật và chưa quan sát gia đình.
 - Playwright dev toàn bộ với ba worker đạt 136 ngay, 25 bỏ qua. Ba ca Chromium chờ quá thời gian ở `parents.spec.ts:66`, `picnic.spec.ts:5` và `music.spec.ts:148` khi kiểm tra tải Bữa tiệc, mẫu Nova và nút Tạm dừng. Cả ba đạt khi chạy `CI=1 npx playwright test --last-failed --workers=1` trên cùng mã, lần lượt 4,1 giây, 18,5 giây và 12,1 giây. Tổng cộng 139 ca đạt sau kiểm tra lại. Không thay ngưỡng chờ.
-- Đã chuyển index của `/tap-to/` trước rồi đến `/` sau khi kiểm tra trên HTTPS. Chrome Linux hoàn thành hai nhiệm vụ ở cả hai đường dẫn, thử Nghe lại và Chơi lại, vào Cứu ba bạn, kiểm tra `?pilot`, không thêm dữ liệu trình duyệt trong lượt phụ, không có yêu cầu ngoài nguồn hay lỗi tải. Tại trang gốc đã mở màn 6 của từng trò cũ, thử camera với video giả và MediaPipe thật, dừng camera và chơi hết Cứu ba bạn. Đã đối chiếu index và hai WAV mới từng bản. Xem mục **Bản chạy và cách khôi phục** trong tệp bàn giao cục bộ `docs/handoff.md`.
+- Đã chuyển index của `/tap-to/` trước rồi đến `/` sau khi kiểm tra trên HTTPS. Chrome Linux hoàn thành hai nhiệm vụ ở cả hai đường dẫn, thử Nghe lại và Chơi lại, vào Cứu ba bạn, kiểm tra `?pilot`, không thêm dữ liệu trình duyệt trong lượt phụ, không có yêu cầu ngoài nguồn hay lỗi tải. Tại trang gốc đã mở màn 6 của từng trò cũ, thử camera với video giả và MediaPipe thật, dừng camera và chơi hết Cứu ba bạn. Đã đối chiếu index và hai WAV mới từng bản. Xem mục **Bản chạy và cách khôi phục** trong tệp bàn giao cục bộ `docs/superpowers/handoff.md`.
 
 ## Kiểm tra tầm bắn và hai trò cùng nhóm ngày 24/12/2026
 
-- Mã `0827a24`. Đã kiểm tra SHA-256 của sáu tệp nhận diện, TypeScript cho ứng dụng và e2e, 267/267 kiểm thử đơn vị. Dựng riêng cho `/` và `/tap-to/`. Vite vẫn cảnh báo kích thước gói Phaser.
+- Mã `8a73d0d`. Đã kiểm tra SHA-256 của sáu tệp nhận diện, TypeScript cho ứng dụng và e2e, 267/267 kiểm thử đơn vị. Dựng riêng cho `/` và `/tap-to/`. Vite vẫn cảnh báo kích thước gói Phaser.
 - Đã duyệt 75 trạng thái theo đường đi của sáu màn và Cứu ba bạn, kể cả ngõ cụt. Tính từ tay Tơ, cú bắn hợp lệ xa nhất khoảng 401, đích báo xa gần nhất khoảng 441, giới hạn 420. Mỗi màn 5, 6 và nhiệm vụ phụ có hai đường thắng. Kiểm tra tự động cả điểm đáp và biên 420, 421. Lấy thêm 101 mẫu trên mỗi đường đu, khoảng cách lớn nhất khi đang đu xấp xỉ 417 ở màn 3.
 - Đã duyệt mọi tập giỏ của cả 14 đề cân, gồm hai đề Ghép ba cặp. Mỗi đề màn 6 có ba đáp án và chỉ cần tìm hai. Đường ngắn nhất qua sáu ao lần lượt là 2, 4, 5, 5, 7, 7 lệnh. Lá chìm chỉ có một đường trong tám ô.
 - Lần đầu, hai ca cảm ứng quay về đầu lượt ngay sau khi thắng. Ở 480 × 320, sự kiện nhấp do trình duyệt tạo sau khi nhấc ngón tay đã kích hoạt nút Chơi lại vừa xuất hiện. Đã chặn nhấp phát sinh trên canvas riêng của Tơ. Chạy lại ba bộ `silk`, `trio`, `adventures` trên dev đạt 25, bỏ qua 9 theo cấu hình. Trên bản tĩnh `/`, thêm `preview` và `release` đạt 22, bỏ qua 16. Không thay thời gian chờ.
@@ -148,7 +148,7 @@ Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 
 ## Thám tử Nova ngày 24/12/2026
 
-- Mã `345177d` có chín trò và 54 màn chính. Đã kiểm tra 6/6 tệp mô hình và WASM, TypeScript cho ứng dụng và e2e, 317/317 kiểm thử đơn vị. Kiểm tra các câu mở đầu, 24 trường hợp bạn bí mật, ngân sách câu hỏi, lùi sau khi mới úp một phần, chọn lại, hoán đổi vị trí và đổi bạn khi chơi lại.
+- Mã `3c316a8` có chín trò và 54 màn chính. Đã kiểm tra 6/6 tệp mô hình và WASM, TypeScript cho ứng dụng và e2e, 317/317 kiểm thử đơn vị. Kiểm tra các câu mở đầu, 24 trường hợp bạn bí mật, ngân sách câu hỏi, lùi sau khi mới úp một phần, chọn lại, hoán đổi vị trí và đổi bạn khi chơi lại.
 - Lần thử đầu, kịch bản Playwright hỏi Cầu trước ở màn 4. Với Bông hoặc Gà, sau khi hỏi tiếp Chuông vẫn còn hai hình và hết lượt đúng như thiết kế. Đã dùng Chuông rồi Lá cho đường thắng. Bài kiểm tra riêng ở màn 2 thử câu không loại được ai, lùi, úp sai, xem lại và xoay máy sau khi thoát. Bổ sung thử giữ tay, mất tay, chọn bằng camera mô phỏng và bản đồ điện thoại ngang.
 - Bốn bộ dev `detective`, `silk`, `trio` và `adventures` đạt 33 ca, bỏ qua 11 theo cấu hình. Trước lần tinh chỉnh cuối, sáu bộ tĩnh gồm bốn bộ trên cùng `preview` và `release` đạt 26 ca, bỏ qua 18. Sau khi sửa cầu và điều kiện giữ tay, chạy lại `detective` trên dev đạt 8 ca, bỏ qua 2. Bản tĩnh cuối chạy `detective`, `preview`, `release` đạt 10 ca, bỏ qua 4. Các ca camera giả lập mốc tay chỉ chạy trên dev Chromium. Đây là kiểm thử theo phạm vi thay đổi.
 - [Ảnh đối chiếu](concepts/edunova-detective.jpg) và kiểm tra thêm ở 320 × 568, 480 × 320. Bố cục bản đồ và nút Thử thách đã được kiểm tra ở 30 kích thước với cả hai chế độ gia đình. Hallmark kiểm tra CSS và 10 ảnh trang đầu cùng `?tham-tu`. Không có lỗi hay cảnh báo, giữ hai ngoại lệ 39b cho nút lớn. Trang nghe giải mã 98 WAV. Phiếu thiết bị riêng có sáu trang.
@@ -156,7 +156,7 @@ Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 
 ## Ba trò mới ngày 24/12/2026
 
-- Bản `d0ac099` gồm 12 trò, 72 màn chính và ba nhiệm vụ phụ. Đã kiểm tra TypeScript ứng dụng và e2e, 6 tệp mô hình và WASM, 365 kiểm thử đơn vị gồm bộ sinh ngoại tuyến `6960304`. Dựng trong thư mục riêng với hai base `/` và `/tap-to/`. Vite vẫn cảnh báo kích thước gói Phaser 1.193 kB trước gzip.
+- Bản `fc5d05a` gồm 12 trò, 72 màn chính và ba nhiệm vụ phụ. Đã kiểm tra TypeScript ứng dụng và e2e, 6 tệp mô hình và WASM, 365 kiểm thử đơn vị gồm bộ sinh ngoại tuyến `980d555`. Dựng trong thư mục riêng với hai base `/` và `/tap-to/`. Vite vẫn cảnh báo kích thước gói Phaser 1.193 kB trước gzip.
 - Playwright trên dev chạy workshops, detective, adventures, silk và trio. 41 đạt, 13 bỏ qua theo cấu hình. Trên bản tĩnh chạy workshops, detective, release, preview. 17 đạt, 7 bỏ qua. Đã chơi hết 18 màn mới bằng chuột và cảm ứng mô phỏng, thử lại, nhận sao, lùi, đường thiếu sao, tưới thừa và hủy lượt thả bi. Kiểm tra giữ tay mô phỏng tưới hàng đầu.
 - Hallmark chụp 20 ảnh trang đầu và ba trò. Không có lỗi hay cảnh báo, giữ ngoại lệ 39b cho nút lớn trang đầu. Kiểm tra hai trang bản đồ và nút Thử thách của Kỹ sư nhí ở 30 kích thước với hai chế độ gia đình. [Ảnh đối chiếu](concepts/edunova-workshops.jpg) và [ảnh ký hiệu Thám tử](concepts/edunova-marks.jpg).
 - Triển khai lần lượt lên `/tap-to/` rồi `/` bằng cách thêm tài nguyên và thay nguyên tử index sau khi sao lưu. Chrome trên cả hai đường dẫn đã kiểm tra lời đọc, sao, màn 1 sang màn 2 và đổi trang cho cả ba trò. Trên trang chính đã kiểm tra lại năm trò cũ, nhiệm vụ phụ của Cân, Ếch và Tơ, lời đọc, Lùi, MediaPipe với nguồn hình mô phỏng và `?pilot`. Không ghi nhận lỗi hay yêu cầu ra ngoài trong các lượt này. Giữ nguyên 5173, 4178 và Tailscale Serve.
@@ -164,13 +164,13 @@ Bản dựng `fbe93d1` ngày 23/12/2026 đã qua 217 kiểm thử đơn vị, Ty
 
 ## Bảy trò chung một màn
 
-Ngày 24/12/2026, bản `66747de` đã qua TypeScript, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 16 ca trên dev, 15 ca trên bản tĩnh, bỏ qua lần lượt 4 và 3 ca theo cấu hình. Hallmark không có lỗi hoặc cảnh báo, giữ ngoại lệ 39b trên trang đầu. Kiểm tra [ảnh màn ngang, dọc và ban đêm](concepts/edunova-seven.jpg) cùng 126 tổ hợp kích thước và trạng thái bản đồ. Đã sửa trường hợp đom đóm xuống dòng làm nút Đảo chữ chạm tâm camera trên màn hình nhỏ.
+Ngày 24/12/2026, bản `fe603b6` đã qua TypeScript, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 16 ca trên dev, 15 ca trên bản tĩnh, bỏ qua lần lượt 4 và 3 ca theo cấu hình. Hallmark không có lỗi hoặc cảnh báo, giữ ngoại lệ 39b trên trang đầu. Kiểm tra [ảnh màn ngang, dọc và ban đêm](concepts/edunova-seven.jpg) cùng 126 tổ hợp kích thước và trạng thái bản đồ. Đã sửa trường hợp đom đóm xuống dòng làm nút Đảo chữ chạm tâm camera trên màn hình nhỏ.
 
 Chrome mở và thoát cả bảy trò từ cùng một bản đồ, chuyển về năm trò nhóm 3–5. Đã thử cảm ứng mô phỏng trên `/tap-to/` ở 320 × 568 và chuột trên `/` ở 1200 × 900. Không có lỗi, yêu cầu ra ngoài hay dữ liệu được lưu khi chơi tự do trong các lượt này. Chưa thử bằng tay thật.
 
 ## Hiển thị mật độ cao
 
-Ngày 24/12/2026, bản `297b7df` qua TypeScript cho ứng dụng và kiểm thử trình duyệt, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 13 ca trên dev và 22 ca trên bản tĩnh, bỏ qua lần lượt 7 và 8 ca theo cấu hình. Hallmark không có lỗi hay cảnh báo, giữ ngoại lệ 39b cho nút lớn trên trang đầu.
+Ngày 24/12/2026, bản `5952e30` qua TypeScript cho ứng dụng và kiểm thử trình duyệt, kiểm tra 6 tệp mô hình và WASM, 365 kiểm thử đơn vị và dựng riêng hai bản. Playwright đạt 13 ca trên dev và 22 ca trên bản tĩnh, bỏ qua lần lượt 7 và 8 ca theo cấu hình. Hallmark không có lỗi hay cảnh báo, giữ ngoại lệ 39b cho nút lớn trên trang đầu.
 
 - Đối chiếu [chi tiết ở tỉ lệ 100%](concepts/edunova-density.jpg) của màn chào và cả bảy trò. Đã xem ảnh trình duyệt ở 1440 × 960 (2×), 820 × 1180 (2×), 390 × 844 (3×) và 1200 × 900 (1×). Ở 1440 × 960 (2×), canvas ngang tăng từ 1200 × 720 lên 2400 × 1440.
 - `e2e/density.spec.ts` kiểm tra bảy trò và đối chiếu Bữa tiệc thỏ con. Đã thử đổi kích thước và xoay khi đang chơi màn 1 đường ray, giữ được tiến trình và hoàn thành bằng chuột hoặc cảm ứng mô phỏng.
@@ -178,13 +178,13 @@ Ngày 24/12/2026, bản `297b7df` qua TypeScript cho ứng dụng và kiểm th�
 
 ## Lời đọc tên tranh
 
-Ngày 24/12/2026, bản `a7a433e` qua TypeScript, 375 kiểm thử đơn vị và hai bản dựng. Mười ca mới trong `tests/content.test.ts` đo các đoạn có tiếng trong WAV, khoảng ngắt và đệm cuối. Playwright qua sáu màn Đảo chữ bí mật bằng chuột và cảm ứng mô phỏng. Cập nhật trang nghe ngoại tuyến và phiếu bảy trang, giải mã đủ 137 tệp WAV.
+Ngày 24/12/2026, bản `f8a59b5` qua TypeScript, 375 kiểm thử đơn vị và hai bản dựng. Mười ca mới trong `tests/content.test.ts` đo các đoạn có tiếng trong WAV, khoảng ngắt và đệm cuối. Playwright qua sáu màn Đảo chữ bí mật bằng chuột và cảm ứng mô phỏng. Cập nhật trang nghe ngoại tuyến và phiếu bảy trang, giải mã đủ 137 tệp WAV.
 
 Trên Tailscale, Chrome đã nhận sự kiện kết thúc cho cả mười lời đọc ở Chơi tự do, Nghe lại từ “nhà” và nghe từ “lá” khi chọn chữ trong màn 1. Thử ở `/tap-to/` với cảm ứng mô phỏng 390 × 844 và `/` với chuột 1200 × 900. Kiểm tra tự động xác nhận tệp được phát đến cuối. Phát âm và âm lượng vẫn cần người nghe trên loa thật.
 
 ## Nhóm 1–3 tuổi ngày 24/12/2026
 
-Mã `35915b6` qua `npx tsc --noEmit` và 396 kiểm thử đơn vị. Trên máy chủ phát triển, Playwright đạt 176 ca, bỏ qua 32, không có ca thất bại. Lượt này chạy trước bản sửa góc thoát. `e2e/tiny.spec.ts` có 10 ca trên hai dự án chuột và cảm ứng:
+Mã `0dd95a2` qua `npx tsc --noEmit` và 396 kiểm thử đơn vị. Trên máy chủ phát triển, Playwright đạt 176 ca, bỏ qua 32, không có ca thất bại. Lượt này chạy trước bản sửa góc thoát. `e2e/tiny.spec.ts` có 10 ca trên hai dự án chuột và cảm ứng:
 
 - không camera, không lưu dữ liệu, chạy khi tắt tiếng;
 - chạm cả bàn tay lên một bạn hoặc một chỗ trốn;
@@ -201,7 +201,7 @@ Chrome qua Tailscale đi hết Ú òa và Chạm bạn kêu ở 1180 × 820 và 
 
 ## Nhóm 1–3 tuổi trên trang gốc ngày 24/12/2026
 
-Mã `aa74453` qua 397 kiểm thử đơn vị, `tsc` của ứng dụng và kiểu của e2e. Trên dev, chạy lại bộ e2e của nhóm 1–3 tuổi, bố cục và Hộp đồ chơi sau khi đổi thanh trên cùng. Bản sao tạm nằm trong `~/.cache`.
+Mã `c3759c9` qua 397 kiểm thử đơn vị, `tsc` của ứng dụng và kiểu của e2e. Trên dev, chạy lại bộ e2e của nhóm 1–3 tuổi, bố cục và Hộp đồ chơi sau khi đổi thanh trên cùng. Bản sao tạm nằm trong `~/.cache`.
 
 - **Bản `--base=/`:** chạy cả danh sách trong mục kiểm tra trước khi triển khai, thêm `tiny.spec.ts`. Kết quả: 96 ca đạt, 37 ca bỏ qua, 1 ca thất bại.
 - **Ca thất bại:** lối tắt `?ban-to` hết 5 giây chờ nút Thử thách khi nhiều bài chạy song song. Chạy lại riêng `silk.spec.ts` ba lần: 12/12 đạt. Đây là lỗi ngẫu nhiên do thời gian tải.
@@ -211,12 +211,12 @@ Mã `aa74453` qua 397 kiểm thử đơn vị, `tsc` của ứng dụng và ki�
 
 ## Đại dương và Nhà mình ngày 24/12/2026
 
-Mã `a7b3f82` qua `tsc` và 404 kiểm thử đơn vị. Các kiểm thử mới gồm:
+Mã `01cdbd3` qua `tsc` và 404 kiểm thử đơn vị. Các kiểm thử mới gồm:
 - hạt theo môi trường;
 - con vật đang lặn xuống không hiện ở chỗ trốn khác;
 - khung tranh bản đồ khớp với danh mục môi trường. Đã thử cố ý làm sai một khung, và kiểm thử thất bại đúng.
 
-E2E đầy đủ trên `f3e65a3` đạt 180 ca, bỏ qua 32. Sau bản sửa review, `tiny.spec.ts` đạt 20 ca, bỏ qua 2. Hai ca mới kiểm tra:
+E2E đầy đủ trên `7168f03` đạt 180 ca, bỏ qua 32. Sau bản sửa review, `tiny.spec.ts` đạt 20 ca, bỏ qua 2. Hai ca mới kiểm tra:
 - Đại dương mở đúng rong biển, vỏ sò và tảng đá;
 - ba bạn ở Nhà mình đứng cân giữa ở khổ ngang và khổ dọc.
 
@@ -224,5 +224,5 @@ Bản dựng `--base=/tap-to/` trong `~/.cache` đạt 30 ca, bỏ qua 8. Index 
 
 ### Đại dương và Nhà mình trên trang gốc
 
-Bản `--base=/` của `a7b3f82` chạy cả danh sách kiểm thử phát hành, thêm `tiny.spec.ts`: 101 ca đạt, 37 ca bỏ qua, không có ca thất bại. `curl | cmp` khớp index của cả hai đường dẫn. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới trên `/` ở 1180 × 820 và 820 × 1180. Mỗi chạm cho một phản hồi, `localStorage` không đổi và không có lỗi. Nhóm 3–5 tuổi, `?ban-to` và bảy trò 6–8 tuổi vẫn mở bình thường.
+Bản `--base=/` của `01cdbd3` chạy cả danh sách kiểm thử phát hành, thêm `tiny.spec.ts`: 101 ca đạt, 37 ca bỏ qua, không có ca thất bại. `curl | cmp` khớp index của cả hai đường dẫn. Chrome qua Tailscale đã chơi bốn tổ hợp trò và môi trường mới trên `/` ở 1180 × 820 và 820 × 1180. Mỗi chạm cho một phản hồi, `localStorage` không đổi và không có lỗi. Nhóm 3–5 tuổi, `?ban-to` và bảy trò 6–8 tuổi vẫn mở bình thường.
 

@@ -50,4 +50,4 @@ Hỏi “Con muốn nghỉ hay chơi lại? Nếu chơi lại, con muốn dùng 
 
 ☐ Nghỉ　☐ Camera　☐ Chạm/chuột　☐ Không chọn
 
-Tắt camera, làm lượt ngoài màn hình sau phiên nếu bé còn muốn chơi. Chuyển số đếm sang [bảng tổng hợp](tong-hop.md) theo [T9 trong kế hoạch](../superpowers/plans/2026-12-22-edunova-mvp.md#t9--thử-tại-nhà-và-quyết-định-làm-tiếp). Báo đúng cỡ mẫu thực tế. Các số đếm giúp quyết định sửa trò chơi, chưa chứng minh tác dụng giáo dục của webcam.
+Tắt camera, làm lượt ngoài màn hình sau phiên nếu bé còn muốn chơi. Chuyển số đếm sang [bảng tổng hợp](tong-hop.md) theo bước T9: thử tại nhà và quyết định làm tiếp. Báo đúng cỡ mẫu thực tế. Các số đếm giúp quyết định sửa trò chơi, chưa chứng minh tác dụng giáo dục của webcam.

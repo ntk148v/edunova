@@ -31,7 +31,6 @@ EduNova là bộ trò chơi học tập bằng tiếng Việt cho trẻ 1–8 tu
 | **Người phát triển** | Chạy cục bộ, kiểm thử, cấu trúc mã | [Phát triển](docs/phat-trien.md) · [Bản đồ mã nguồn](docs/phat-trien.md#bản-đồ-mã-nguồn) |
 | **Người phát hành, vận hành** | Kiểm tra trước khi triển khai và lịch sử các lần kiểm tra | [Kiểm tra và phát hành](docs/release.md) |
 | **Người làm tranh, giọng đọc** | Nguồn tranh, thông số giọng Piper, quyền sử dụng | [Tài nguyên](docs/assets.md) |
-| **Người thiết kế sản phẩm** | Thiết kế ban đầu và các đợt mở rộng | [Thiết kế MVP](docs/superpowers/specs/2026-12-22-edunova-mvp-design.md) · [Nhóm 6–8 tuổi](docs/superpowers/specs/2026-12-24-edunova-6-8-design.md) · [Thám tử Nova](docs/superpowers/specs/2026-12-24-nova-detective.md) |
 | **Claude hoặc agent tiếp quản** | Quy tắc làm việc | [`CLAUDE.md`](CLAUDE.md) |
 
 ## Chạy thử nhanh
