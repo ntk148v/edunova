@@ -43,7 +43,7 @@ export function Tiny({ clock, back }: Props) {
     const timer = window.setTimeout(fail, LOAD_LIMIT)
     let cap: number | undefined
     const dispose = mountTiny(host.current!, game, habitat, {
-      cue(id, ended) {
+      cue(id, ended, started) {
         if (stepRef.current === 'ending' || stepRef.current === 'bye') return
         // A voice that never ends (a stalled file) counts as done after VOICE_LIMIT, so later lines still play.
         window.clearTimeout(cap)
@@ -51,7 +51,7 @@ export function Tiny({ clock, back }: Props) {
         const finish = () => { if (done) return; done = true; window.clearTimeout(mine); ended?.() }
         const mine = window.setTimeout(() => { if (!done) { stopCue(); finish() } }, VOICE_LIMIT)
         cap = mine
-        void playCue(resolveCue(id), finish)
+        void playCue(resolveCue(id), finish, started)
       },
       speaking: isSpeaking,
       tap: () => playTone('pick'),

@@ -8,6 +8,11 @@ export interface Animal {
   id: string
   name: string
   frame?: Region
+  /**
+   * A short action timed to the animal sound inside its line ("Chạm bạn kêu" only).
+   * `at` is where the sound starts in the meet and found wav, in ms, from the mixing script.
+   */
+  act?: { kind: 'sidestep' | 'nudge' | 'glide'; at: { meet: number; found: number } }
 }
 
 export interface Hide {
@@ -62,10 +67,10 @@ export const habitats: Habitat[] = [
     sheet: 'art/tiny/sea-sheet.webp',
     bits: 'bubbles',
     animals: [
-      { id: 'fish', name: 'cá', frame: [32, 109, 320, 294] },
+      { id: 'fish', name: 'cá', frame: [32, 109, 320, 294], act: { kind: 'glide', at: { meet: 699, found: 1447 } } },
       { id: 'shark', name: 'cá mập', frame: [416, 127, 320, 258] },
-      { id: 'crab', name: 'cua', frame: [800, 136, 320, 240] },
-      { id: 'turtle', name: 'rùa', frame: [1184, 138, 320, 236] },
+      { id: 'crab', name: 'cua', frame: [800, 136, 320, 240], act: { kind: 'sidestep', at: { meet: 1138, found: 1886 } } },
+      { id: 'turtle', name: 'rùa', frame: [1184, 138, 320, 236], act: { kind: 'nudge', at: { meet: 1647, found: 2395 } } },
     ],
     hides: [
       { id: 'seaweed', name: 'rong biển', frame: [32, 574, 448, 388] },

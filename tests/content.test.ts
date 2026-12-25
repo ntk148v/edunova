@@ -182,6 +182,30 @@ describe('audio playback', () => {
     await expect(second).resolves.toBeUndefined()
   })
 
+  it('calls started once when the voice plays, at once when muted, and never for a replaced cue', () => {
+    let first = 0
+    let second = 0
+    void playCue(cue, undefined, () => { first += 1 })
+    void playCue({ ...cue, audio: '/audio/vi/picnic/pair.wav' }, undefined, () => { second += 1 })
+    const [a, b] = FakeAudio.instances
+    a!.emit('playing')
+    expect(first).toBe(0)
+    b!.emit('playing')
+    b!.emit('playing')
+    expect(second).toBe(1)
+    let muted = 0
+    setVolume(0)
+    void playCue(cue, undefined, () => { muted += 1 })
+    expect(muted).toBe(1)
+  })
+
+  it('calls started when the voice cannot play, so motion still follows the tap', () => {
+    let started = 0
+    void playCue(cue, undefined, () => { started += 1 })
+    FakeAudio.instances[0]!.emit('error')
+    expect(started).toBe(1)
+  })
+
   it('resolves immediately for empty audio without touching Audio', async () => {
     const before = FakeAudio.instances.length
     await expect(playCue({ ...cue, audio: '' })).resolves.toBeUndefined()

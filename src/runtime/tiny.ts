@@ -9,8 +9,11 @@ export type { TinyTargets }
  * The 12 older games keep the contract in `contract.ts`.
  */
 export interface TinyPort {
-  /** Speak a cue. `ended` runs once when it ends, or at once if it cannot play. */
-  cue(id: string, ended?: () => void): void
+  /**
+   * Speak a cue. `ended` runs once when it ends, or at once if it cannot play.
+   * `started` runs once when it really starts, or at once if it cannot play.
+   */
+  cue(id: string, ended?: () => void, started?: () => void): void
   /** A voice is playing now. A tap while it plays shows and sounds, but does not speak. */
   speaking(): boolean
   /** A short soft sound for every tap. Never cuts a voice. */

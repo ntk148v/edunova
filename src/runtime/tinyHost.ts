@@ -13,7 +13,10 @@ export function mountTiny(el: HTMLElement, game: TinyGame, habitat: Habitat, por
     const [{ default: Phaser }, factory] = await Promise.all([import('phaser'), game.load()])
     if (disposed) return
     const scene = factory({
-      cue: (id, ended) => { if (!disposed) port.cue(id, ended && (() => { if (!disposed) ended() })) },
+      cue: (id, ended, started) => {
+        if (disposed) return
+        port.cue(id, ended && (() => { if (!disposed) ended() }), started && (() => { if (!disposed) started() }))
+      },
       speaking: () => !disposed && port.speaking(),
       tap: () => { if (!disposed) port.tap() },
       ready(targets) {

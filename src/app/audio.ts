@@ -156,8 +156,12 @@ function callOnce(ended?: () => void): (() => void) | undefined {
  * `ended` runs once: when the voice ends on its own, at once when muted, and when
  * the file is missing or blocked. A newer cue, stopCue or exit drops it. Replaying
  * the same voice ("Nghe lại") keeps it waiting until the replay ends.
+ *
+ * `started` runs once when the voice really starts playing, or at once when it cannot
+ * play (muted, missing, blocked), so motion timed to the voice still follows the tap.
+ * A cue replaced before it starts never calls it.
  */
-export function playCue(cue: Cue, ended?: () => void): Promise<void> {
+export function playCue(cue: Cue, ended?: () => void, started?: () => void): Promise<void> {
   const replaced = current?.source
   const waiting = stopSpeech()
   const callbacks = [
@@ -165,7 +169,9 @@ export function playCue(cue: Cue, ended?: () => void): Promise<void> {
     callOnce(ended),
   ].filter((call): call is () => void => call !== undefined)
   const done = () => callbacks.forEach(call => call())
+  const start = callOnce(started) ?? (() => {})
   if (volume <= 0 || cue.audio === '') {
+    start()
     done()
     return Promise.resolve()
   }
@@ -181,20 +187,28 @@ export function playCue(cue: Cue, ended?: () => void): Promise<void> {
       settled = true
       if (current && current.token === token) current = null
       audio.removeEventListener('ended', complete)
-      audio.removeEventListener('error', complete)
+      audio.removeEventListener('error', fail)
+      audio.removeEventListener('playing', start)
       resolve()
     }
-    // Natural end, a missing file or a blocked play: the voice will not come, so go on.
+    // Natural end: the voice is done, so go on.
     function complete(): void {
       if (settled) return
       finish()
       done()
     }
+    // A missing file or a blocked play: the voice will not come, so start and end now.
+    function fail(): void {
+      if (settled) return
+      start()
+      complete()
+    }
 
     audio.addEventListener('ended', complete)
-    audio.addEventListener('error', complete)
+    audio.addEventListener('error', fail)
+    audio.addEventListener('playing', start)
     current = { audio, source: cue.audio, token, finish, ended: callbacks }
-    audio.play().catch(complete)
+    audio.play().catch(fail)
   })
 }
 

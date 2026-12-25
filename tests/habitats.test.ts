@@ -120,6 +120,24 @@ describe('habitats', () => {
       expect(Math.max(...samples.map(Math.abs)), id).toBeLessThanOrEqual(29204)
     }
   })
+  it('gives an action only to the crab, the turtle and the fish', () => {
+    const acting = habitats.flatMap(h => h.animals).filter(a => a.act).map(a => [a.id, a.act!.kind])
+    expect(acting).toEqual([['fish', 'glide'], ['crab', 'sidestep'], ['turtle', 'nudge']])
+  })
+  it('matches each action onset to the moment its sound starts in the wav', () => {
+    const rms = (samples: number[], from: number, to: number) => {
+      const part = samples.slice(Math.round(from * 22.05), Math.round(to * 22.05))
+      return Math.sqrt(part.reduce((sum, v) => sum + v * v, 0) / part.length)
+    }
+    for (const animal of habitats.flatMap(h => h.animals).filter(a => a.act)) {
+      for (const [kind, id] of [['meet', meetCue(animal)], ['found', foundCue(animal)]] as const) {
+        const at = animal.act!.at[kind]
+        const samples = pcm(id)
+        expect(at, id).toBeLessThan(samples.length / 22.05)
+        expect(rms(samples, at - 80, at - 20) * 2, id).toBeLessThan(rms(samples, at, at + 150))
+      }
+    }
+  })
   it('keeps toddler lines short', () => {
     for (const animal of habitats.flatMap(h => h.animals)) {
       expect(pcm(meetCue(animal)).length / 22050, meetCue(animal)).toBeLessThanOrEqual(3.0)
