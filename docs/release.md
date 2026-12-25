@@ -247,3 +247,12 @@ Mã `4a70120`, gồm cả tiêu đề nhóm 1–3 cùng cỡ (`7621be6`).
 - Workflow Pages trên `4a70120`: 412 unit, 188 ca e2e và 63 ca cho mỗi base đều đạt. `deploy` đạt.
 - Chrome trên `/tap-to/`, `/` (Tailscale) và <https://ntk148v.github.io/edunova/>, khổ 1280 × 800 với chuột và 820 × 1180 với cảm ứng: bản đồ có 4 nơi; Ú òa ở Rừng xanh trả lời 3/3 chỗ trốn; Chạm bạn kêu ở Rừng xanh trả lời 4/4 bạn; bộ nhớ trình duyệt không đổi; trò 3–5 tuổi và `?ban-to` mở được; hộp 6–8 tuổi có 7 trò; tiêu đề nhóm 1–3 bằng nhóm 3–5 (151 px và 139 px). Không có lỗi trang, không có yêu cầu tới nguồn khác.
 - Chưa ai nghe 16 câu mới trên máy tính bảng thật.
+
+## Âm thanh tự nhiên và cử động cho nhóm 1–3 ngày 25/12/2026
+
+Mã `9b70974`. Mỗi lần chạm phát một câu: giọng VieNeu đọc tên, rồi tiếng con vật thật. Ở Đại dương, cua, rùa và cá cử động đúng lúc tiếng kêu.
+
+- Bản sao tạm trong `~/.cache`: 420 unit; e2e 200 ca đạt, 32 ca bỏ qua. Bản `--base=/tap-to/` và bản `--base=/` chạy `preview`, `release`, `toybox`, `loading` và `tiny.spec.ts`, mỗi bản 58 ca đạt, 8 ca bỏ qua.
+- Mỗi base có 42 tệp WAV cùng tên đổi nội dung, cùng với `index.html`. Đã sao lưu rồi thay nguyên tử, `/tap-to/` trước, `/` sau. Trang nghe thử `/tap-to/nghe-thu/` đã gỡ khỏi thư mục phục vụ.
+- Chrome qua Tailscale trên `/tap-to/` và `/`, khổ 820 × 1180 với cảm ứng: Chạm bạn kêu ở Đại dương; cua và rùa cử động; **Thoát** đóng trò. `curl | cmp` khớp index, gói JS và các tệp WAV đã thử.
+- Chủ sản phẩm đã nghe và duyệt trên `/tap-to/`. GitHub Pages vẫn chạy `4a70120` cho đến khi chủ sản phẩm yêu cầu chạy workflow.
