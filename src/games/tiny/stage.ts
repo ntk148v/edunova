@@ -149,7 +149,7 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
   }
 
   /** Speak only when nothing else speaks: a tap during a voice still shows and sounds. */
-  protected say(id: string, ended?: () => void) {
-    if (!this.port.speaking()) this.port.cue(id, ended)
+  protected say(id: string) {
+    if (!this.port.speaking()) this.port.cue(id)
   }
 }
