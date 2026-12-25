@@ -60,7 +60,8 @@ class Sounds extends TinyStage {
     const now = this.time.now
     this.quietSince = now
     this.port.tap()
-    this.stopAct(friend)
+    // A tap during a voice says nothing new, so the friend's own move stays with its sound.
+    if (!this.port.speaking()) this.stopAct(friend)
     if (this.asker.tapped(friend.animal.id, now) === 'found') {
       this.stopSway()
       this.hop(friend.figure, 100)
@@ -83,7 +84,7 @@ class Sounds extends TinyStage {
     }))
   }
 
-  /** Drop a waiting action. A running one stops when the next hop or place settles the figure. */
+  /** Drop a waiting action. A running one ends at home, or stops when place() or settle() resets the figure. */
   private stopAct(friend: Friend) {
     friend.turn++
     friend.timer?.remove()

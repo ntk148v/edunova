@@ -114,11 +114,17 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
       .setScale(figure.getData('s') as number).setAngle(0)
   }
 
-  /** A small hop with a squash. Reduced motion: a gentle swell only. */
+  /** A small hop with a squash. A running act keeps going beside it. Reduced motion: a gentle swell only. */
   protected hop(figure: Figure, height = 60) {
-    this.settle(figure)
     const y = figure.getData('y') as number
     const s = figure.getData('s') as number
+    const act = figure.getData('act') as Phaser.Tweens.Tween | undefined
+    if (act?.isPlaying()) {
+      for (const tween of this.tweens.getTweensOf(figure)) if (tween !== act) tween.remove()
+      figure.setY(y).setScale(s)
+    } else {
+      this.settle(figure)
+    }
     this.burst(figure.x, y + 100 * s)
     if (this.still) {
       this.tweens.add({ targets: figure, scale: s * 1.06, duration: 160, yoyo: true, ease: 'Sine.easeOut' })
@@ -147,11 +153,13 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
     this.game.canvas.dataset.lastAct = id
     const x = figure.getData('x') as number
     const z = figure.getData('s') as number
-    if (kind === 'sidestep') this.tweens.add({ targets: figure, x: x + reach.sidestep * z, duration: 480, ease: wave })
-    if (kind === 'nudge') this.tweens.add({ targets: figure, x: x - reach.nudge * z, duration: 1200, ease: nudges })
-    if (kind === 'glide') {
-      this.tweens.add({ targets: figure, x: { value: x + reach.glide * z, ease: arc }, angle: { value: -4, ease: wave }, duration: 950 })
-    }
+    // A tween starts from the current x, so an earlier act must end at home first.
+    ;(figure.getData('act') as Phaser.Tweens.Tween | undefined)?.remove()
+    figure.setX(x).setAngle(0)
+    const move = kind === 'sidestep' ? { x: x + reach.sidestep * z, duration: 480, ease: wave }
+      : kind === 'nudge' ? { x: x - reach.nudge * z, duration: 1200, ease: nudges }
+      : { x: { value: x + reach.glide * z, ease: arc }, angle: { value: -4, ease: wave }, duration: 950 }
+    figure.setData('act', this.tweens.add({ targets: figure, ...move }))
   }
 
   /** The habitat's small effect at a point. Reduced motion: none. */

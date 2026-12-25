@@ -194,7 +194,21 @@ test('a farm friend has no action', async ({ page }) => {
   expect(await lastAct(page)).toBeUndefined()
 })
 
-test('a tap in the middle of a step brings the crab home', async ({ page }) => {
+test('a second tap while the crab speaks keeps its step', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Đại dương')
+  await quiet(page)
+  await tap(page, CRAB, 450)
+  // After the 600 ms touch cooldown, before the clicks at 1138 ms.
+  await page.waitForTimeout(700)
+  await tap(page, CRAB, 450)
+  await expect.poll(() => taps(page)).toBe(2)
+  await expect.poll(() => lastAct(page)).toBe('crab')
+  expect((await played(page)).filter(p => p.endsWith('/crab_meet.wav'))).toHaveLength(1)
+})
+
+test('a tap in the middle of a step still leaves the crab at home', async ({ page }) => {
   await recordPlays(page)
   await page.goto('./')
   await open(page, 'Chạm bạn kêu', 'Đại dương')
