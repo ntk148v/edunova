@@ -29,6 +29,8 @@ Nhóm này dành cho bé 1–3 tuổi. Bé chơi trên máy tính bảng, mỗi 
 
 Chạm bạn kêu đặt tối đa 4 bạn trên màn hình để bé dễ chạm. Ở Nông trại, mỗi lần bấm **Bắt đầu**, trò chọn ngẫu nhiên 4 trong 7 bạn. Ú òa lần lượt đưa mọi bạn của nơi đó ra.
 
+Ở Đại dương, ba bạn ít kêu có thêm cử động đúng lúc tiếng kêu vang lên: cua bước ngang, rùa nhích hai bước, cá lướt về phía trước. Khi thiết bị bật giảm chuyển động, các bạn chỉ phồng nhẹ.
+
 - Bé có thể đặt cả bàn tay lên màn hình. Mỗi bạn chỉ trả lời một lần, trang không cuộn và không mở menu.
 - Trò không có điểm, sao hay câu trả lời sai. Nhóm này không dùng camera và không lưu kết quả.
 - Ba mẹ nhấn **Thoát** ở góc trái để chọn trò hoặc nơi chơi khác.

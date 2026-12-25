@@ -100,6 +100,7 @@ Thử trên máy tính bảng, mỗi lần một bé, luôn có ba mẹ ngồi c
 - [ ] Nghe 80 câu nhóm 1–3 tuổi ở cuối bảng dưới, trên loa máy tính bảng. Thử cả bốn nơi: Nông trại, Đại dương, Nhà mình, Rừng xanh. Kiểm tra tiếng kêu đủ chậm và rõ cho bé 18 tháng.
 - [ ] Bé đặt cả bàn tay lên một bạn hoặc một chỗ trốn. Trò chỉ phản hồi một lần, không cuộn trang, không hiện menu, không thoát.
 - [ ] Xoay máy giữa lúc chơi. Chạm vẫn trúng đúng bạn.
+- [ ] Ở Chạm bạn kêu, Đại dương: cua bước ngang, rùa nhích hai bước, cá lướt đúng lúc tiếng kêu vang lên. So với các bạn không cử động: bé có nhìn lâu hơn, chạm lại hay bắt chước động tác không? Có lúc nào bé bối rối hoặc chờ không?
 - [ ] Ba mẹ chạm **Thoát** ở góc trái trên để về chọn nơi chơi.
 - [ ] Sau 5 phút, trò hiện lời mời chơi xa màn hình. Bé có chịu dừng không?
 - [ ] Ghi lại: bé có nhìn ba mẹ, bắt chước tiếng kêu, hay chỉ tay khi được hỏi “Con … đâu?” không.
