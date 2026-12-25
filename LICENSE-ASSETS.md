@@ -12,7 +12,7 @@ Unless a file or `docs/assets.md` says otherwise, these files are licensed under
 
 Attribution: “EduNova by Kien Nguyen Tuan, CC BY 4.0”, with a link to <https://github.com/ntk148v/edunova>.
 
-Some artwork was made with AI image tools. The voice lines were synthesised with the Piper voice `vi_VN-vais1000-medium`, which was trained on the VAIS-1000 corpus under CC BY 4.0. [`docs/assets.md`](docs/assets.md) records how each set was made.
+Some artwork was made with AI image tools. The voice lines were synthesised with the Piper voice `vi_VN-vais1000-medium`, which was trained on the VAIS-1000 corpus under CC BY 4.0. The toddler lines in `public/audio/vi/tiny/` use the VieNeu-TTS v3 Turbo preset voice “Đoan Trang” (Apache License 2.0, [pnnbao97/VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS)) and animal sounds from CC0 recordings on Freesound. [`docs/assets.md`](docs/assets.md) records how each set was made and lists every sound source.
 
 ## Third-party files: their own licences
 

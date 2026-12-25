@@ -97,7 +97,7 @@ Chọn **Chơi ngay** từ trang chính. Riêng với `?pilot` cho buổi quan s
 
 Thử trên máy tính bảng, mỗi lần một bé, luôn có ba mẹ ngồi cùng. Mở bản thử ở đường dẫn `/tap-to/` trên HTTPS riêng (lấy địa chỉ bằng `tailscale serve status`) → **1–3 tuổi → Chơi ngay**. Chỉ ghi điều quan sát được, không ghi tên hay ảnh của bé.
 
-- [ ] Nghe 44 câu nhóm 1–3 tuổi ở cuối bảng dưới, trên loa máy tính bảng. Thử cả bốn nơi: Nông trại, Đại dương, Nhà mình, Rừng xanh. Kiểm tra tiếng kêu đủ chậm và rõ cho bé 18 tháng.
+- [ ] Nghe 80 câu nhóm 1–3 tuổi ở cuối bảng dưới, trên loa máy tính bảng. Thử cả bốn nơi: Nông trại, Đại dương, Nhà mình, Rừng xanh. Kiểm tra tiếng kêu đủ chậm và rõ cho bé 18 tháng.
 - [ ] Bé đặt cả bàn tay lên một bạn hoặc một chỗ trốn. Trò chỉ phản hồi một lần, không cuộn trang, không hiện menu, không thoát.
 - [ ] Xoay máy giữa lúc chơi. Chạm vẫn trúng đúng bạn.
 - [ ] Ba mẹ chạm **Thoát** ở góc trái trên để về chọn nơi chơi.
@@ -118,7 +118,7 @@ node scripts/listen.mjs >| docs/pilot/private/nghe.tmp.html &&
 
 Nếu lệnh tạo phiếu thất bại, bản `nghe.html` cũ vẫn còn nguyên. Git bỏ qua thư mục `docs/pilot/private/`.
 
-Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, 122 câu cho bản đồ và mười một trò còn lại, cùng 44 câu nhóm 1–3 tuổi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
+Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trình duyệt. Tệp chứa 15 câu dùng chung và trong Bữa tiệc thỏ con, 122 câu cho bản đồ và mười một trò còn lại, cùng 80 câu nhóm 1–3 tuổi. Trang không tự phát và không lưu kết quả. Khi bật JavaScript, phát câu mới sẽ dừng câu trước.
 
 - Đánh dấu từng câu đã nghe trên bản giấy theo bảng dưới.
 - Mời giáo viên góp ý về câu chữ trước khi thu chính thức.
@@ -265,47 +265,83 @@ Chỉ cần chép `nghe.html` sang thiết bị cần thử và mở bằng trì
 | ☐ | [garden.success](../../public/audio/vi/garden/success.wav) | Cả vườn nở hoa rồi! |
 | ☐ | [tiny.chicken_meet](../../public/audio/vi/tiny/chicken_meet.wav) | Con gà, ò ó o! |
 | ☐ | [tiny.chicken_where](../../public/audio/vi/tiny/chicken_where.wav) | Con gà đâu? |
+| ☐ | [tiny.chicken_peek](../../public/audio/vi/tiny/chicken_peek.wav) | Ú òa! Con gà, ò ó o! |
+| ☐ | [tiny.chicken_found](../../public/audio/vi/tiny/chicken_found.wav) | Đây rồi! Con gà, ò ó o! |
 | ☐ | [tiny.duck_meet](../../public/audio/vi/tiny/duck_meet.wav) | Con vịt, cạp cạp! |
 | ☐ | [tiny.duck_where](../../public/audio/vi/tiny/duck_where.wav) | Con vịt đâu? |
+| ☐ | [tiny.duck_peek](../../public/audio/vi/tiny/duck_peek.wav) | Ú òa! Con vịt, cạp cạp! |
+| ☐ | [tiny.duck_found](../../public/audio/vi/tiny/duck_found.wav) | Đây rồi! Con vịt, cạp cạp! |
 | ☐ | [tiny.cow_meet](../../public/audio/vi/tiny/cow_meet.wav) | Con bò, ò ò! |
 | ☐ | [tiny.cow_where](../../public/audio/vi/tiny/cow_where.wav) | Con bò đâu? |
+| ☐ | [tiny.cow_peek](../../public/audio/vi/tiny/cow_peek.wav) | Ú òa! Con bò, ò ò! |
+| ☐ | [tiny.cow_found](../../public/audio/vi/tiny/cow_found.wav) | Đây rồi! Con bò, ò ò! |
 | ☐ | [tiny.pig_meet](../../public/audio/vi/tiny/pig_meet.wav) | Con lợn, ụt ịt! |
 | ☐ | [tiny.pig_where](../../public/audio/vi/tiny/pig_where.wav) | Con lợn đâu? |
-| ☐ | [tiny.peek](../../public/audio/vi/tiny/peek.wav) | Ú òa! |
-| ☐ | [tiny.found](../../public/audio/vi/tiny/found.wav) | Đây rồi! |
+| ☐ | [tiny.pig_peek](../../public/audio/vi/tiny/pig_peek.wav) | Ú òa! Con lợn, ụt ịt! |
+| ☐ | [tiny.pig_found](../../public/audio/vi/tiny/pig_found.wav) | Đây rồi! Con lợn, ụt ịt! |
+| ☐ | [tiny.fish_meet](../../public/audio/vi/tiny/fish_meet.wav) | Con cá, bơi bơi! |
+| ☐ | [tiny.fish_where](../../public/audio/vi/tiny/fish_where.wav) | Con cá đâu? |
+| ☐ | [tiny.fish_peek](../../public/audio/vi/tiny/fish_peek.wav) | Ú òa! Con cá, bơi bơi! |
+| ☐ | [tiny.fish_found](../../public/audio/vi/tiny/fish_found.wav) | Đây rồi! Con cá, bơi bơi! |
+| ☐ | [tiny.shark_meet](../../public/audio/vi/tiny/shark_meet.wav) | Cá mập, bơi nhanh nhanh! |
+| ☐ | [tiny.shark_where](../../public/audio/vi/tiny/shark_where.wav) | Cá mập đâu? |
+| ☐ | [tiny.shark_peek](../../public/audio/vi/tiny/shark_peek.wav) | Ú òa! Cá mập, bơi nhanh nhanh! |
+| ☐ | [tiny.shark_found](../../public/audio/vi/tiny/shark_found.wav) | Đây rồi! Cá mập, bơi nhanh nhanh! |
+| ☐ | [tiny.crab_meet](../../public/audio/vi/tiny/crab_meet.wav) | Con cua, bò ngang! |
+| ☐ | [tiny.crab_where](../../public/audio/vi/tiny/crab_where.wav) | Con cua đâu? |
+| ☐ | [tiny.crab_peek](../../public/audio/vi/tiny/crab_peek.wav) | Ú òa! Con cua, bò ngang! |
+| ☐ | [tiny.crab_found](../../public/audio/vi/tiny/crab_found.wav) | Đây rồi! Con cua, bò ngang! |
+| ☐ | [tiny.turtle_meet](../../public/audio/vi/tiny/turtle_meet.wav) | Con rùa, bò chậm chậm. |
+| ☐ | [tiny.turtle_where](../../public/audio/vi/tiny/turtle_where.wav) | Con rùa đâu? |
+| ☐ | [tiny.turtle_peek](../../public/audio/vi/tiny/turtle_peek.wav) | Ú òa! Con rùa, bò chậm chậm. |
+| ☐ | [tiny.turtle_found](../../public/audio/vi/tiny/turtle_found.wav) | Đây rồi! Con rùa, bò chậm chậm. |
+| ☐ | [tiny.dog_meet](../../public/audio/vi/tiny/dog_meet.wav) | Con chó, gâu gâu! |
+| ☐ | [tiny.dog_where](../../public/audio/vi/tiny/dog_where.wav) | Con chó đâu? |
+| ☐ | [tiny.dog_peek](../../public/audio/vi/tiny/dog_peek.wav) | Ú òa! Con chó, gâu gâu! |
+| ☐ | [tiny.dog_found](../../public/audio/vi/tiny/dog_found.wav) | Đây rồi! Con chó, gâu gâu! |
+| ☐ | [tiny.cat_meet](../../public/audio/vi/tiny/cat_meet.wav) | Con mèo, meo meo! |
+| ☐ | [tiny.cat_where](../../public/audio/vi/tiny/cat_where.wav) | Con mèo đâu? |
+| ☐ | [tiny.cat_peek](../../public/audio/vi/tiny/cat_peek.wav) | Ú òa! Con mèo, meo meo! |
+| ☐ | [tiny.cat_found](../../public/audio/vi/tiny/cat_found.wav) | Đây rồi! Con mèo, meo meo! |
+| ☐ | [tiny.rabbit_meet](../../public/audio/vi/tiny/rabbit_meet.wav) | Con thỏ, nhảy nhảy! |
+| ☐ | [tiny.rabbit_where](../../public/audio/vi/tiny/rabbit_where.wav) | Con thỏ đâu? |
+| ☐ | [tiny.rabbit_peek](../../public/audio/vi/tiny/rabbit_peek.wav) | Ú òa! Con thỏ, nhảy nhảy! |
+| ☐ | [tiny.rabbit_found](../../public/audio/vi/tiny/rabbit_found.wav) | Đây rồi! Con thỏ, nhảy nhảy! |
+| ☐ | [tiny.buffalo_meet](../../public/audio/vi/tiny/buffalo_meet.wav) | Con trâu, nghé ọ! |
+| ☐ | [tiny.buffalo_where](../../public/audio/vi/tiny/buffalo_where.wav) | Con trâu đâu? |
+| ☐ | [tiny.buffalo_peek](../../public/audio/vi/tiny/buffalo_peek.wav) | Ú òa! Con trâu, nghé ọ! |
+| ☐ | [tiny.buffalo_found](../../public/audio/vi/tiny/buffalo_found.wav) | Đây rồi! Con trâu, nghé ọ! |
+| ☐ | [tiny.horse_meet](../../public/audio/vi/tiny/horse_meet.wav) | Con ngựa, hí hí! |
+| ☐ | [tiny.horse_where](../../public/audio/vi/tiny/horse_where.wav) | Con ngựa đâu? |
+| ☐ | [tiny.horse_peek](../../public/audio/vi/tiny/horse_peek.wav) | Ú òa! Con ngựa, hí hí! |
+| ☐ | [tiny.horse_found](../../public/audio/vi/tiny/horse_found.wav) | Đây rồi! Con ngựa, hí hí! |
+| ☐ | [tiny.goat_meet](../../public/audio/vi/tiny/goat_meet.wav) | Con dê, be be! |
+| ☐ | [tiny.goat_where](../../public/audio/vi/tiny/goat_where.wav) | Con dê đâu? |
+| ☐ | [tiny.goat_peek](../../public/audio/vi/tiny/goat_peek.wav) | Ú òa! Con dê, be be! |
+| ☐ | [tiny.goat_found](../../public/audio/vi/tiny/goat_found.wav) | Đây rồi! Con dê, be be! |
+| ☐ | [tiny.bird_meet](../../public/audio/vi/tiny/bird_meet.wav) | Con chim, chíp chíp! |
+| ☐ | [tiny.bird_where](../../public/audio/vi/tiny/bird_where.wav) | Con chim đâu? |
+| ☐ | [tiny.bird_peek](../../public/audio/vi/tiny/bird_peek.wav) | Ú òa! Con chim, chíp chíp! |
+| ☐ | [tiny.bird_found](../../public/audio/vi/tiny/bird_found.wav) | Đây rồi! Con chim, chíp chíp! |
+| ☐ | [tiny.elephant_meet](../../public/audio/vi/tiny/elephant_meet.wav) | Con voi, vòi dài dài! |
+| ☐ | [tiny.elephant_where](../../public/audio/vi/tiny/elephant_where.wav) | Con voi đâu? |
+| ☐ | [tiny.elephant_peek](../../public/audio/vi/tiny/elephant_peek.wav) | Ú òa! Con voi, vòi dài dài! |
+| ☐ | [tiny.elephant_found](../../public/audio/vi/tiny/elephant_found.wav) | Đây rồi! Con voi, vòi dài dài! |
+| ☐ | [tiny.monkey_meet](../../public/audio/vi/tiny/monkey_meet.wav) | Con khỉ, khẹc khẹc! |
+| ☐ | [tiny.monkey_where](../../public/audio/vi/tiny/monkey_where.wav) | Con khỉ đâu? |
+| ☐ | [tiny.monkey_peek](../../public/audio/vi/tiny/monkey_peek.wav) | Ú òa! Con khỉ, khẹc khẹc! |
+| ☐ | [tiny.monkey_found](../../public/audio/vi/tiny/monkey_found.wav) | Đây rồi! Con khỉ, khẹc khẹc! |
+| ☐ | [tiny.tiger_meet](../../public/audio/vi/tiny/tiger_meet.wav) | Con hổ, gừ gừ! |
+| ☐ | [tiny.tiger_where](../../public/audio/vi/tiny/tiger_where.wav) | Con hổ đâu? |
+| ☐ | [tiny.tiger_peek](../../public/audio/vi/tiny/tiger_peek.wav) | Ú òa! Con hổ, gừ gừ! |
+| ☐ | [tiny.tiger_found](../../public/audio/vi/tiny/tiger_found.wav) | Đây rồi! Con hổ, gừ gừ! |
+| ☐ | [tiny.bear_meet](../../public/audio/vi/tiny/bear_meet.wav) | Con gấu, lắc lư! |
+| ☐ | [tiny.bear_where](../../public/audio/vi/tiny/bear_where.wav) | Con gấu đâu? |
+| ☐ | [tiny.bear_peek](../../public/audio/vi/tiny/bear_peek.wav) | Ú òa! Con gấu, lắc lư! |
+| ☐ | [tiny.bear_found](../../public/audio/vi/tiny/bear_found.wav) | Đây rồi! Con gấu, lắc lư! |
 | ☐ | [tiny.peekaboo_intro](../../public/audio/vi/tiny/peekaboo_intro.wav) | Ai đang trốn đấy? Con chạm thử nhé! |
 | ☐ | [tiny.sounds_intro](../../public/audio/vi/tiny/sounds_intro.wav) | Con chạm vào các bạn để nghe các bạn kêu nhé! |
 | ☐ | [tiny.peekaboo_bye](../../public/audio/vi/tiny/peekaboo_bye.wav) | Con lấy khăn ú òa với mẹ nhé! |
 | ☐ | [tiny.sounds_bye](../../public/audio/vi/tiny/sounds_bye.wav) | Mình đi tìm các bạn thật nhé! |
-| ☐ | [tiny.fish_meet](../../public/audio/vi/tiny/fish_meet.wav) | Con cá, bơi bơi! |
-| ☐ | [tiny.fish_where](../../public/audio/vi/tiny/fish_where.wav) | Con cá đâu? |
-| ☐ | [tiny.shark_meet](../../public/audio/vi/tiny/shark_meet.wav) | Cá mập, bơi nhanh nhanh! |
-| ☐ | [tiny.shark_where](../../public/audio/vi/tiny/shark_where.wav) | Cá mập đâu? |
-| ☐ | [tiny.crab_meet](../../public/audio/vi/tiny/crab_meet.wav) | Con cua, bò ngang! |
-| ☐ | [tiny.crab_where](../../public/audio/vi/tiny/crab_where.wav) | Con cua đâu? |
-| ☐ | [tiny.turtle_meet](../../public/audio/vi/tiny/turtle_meet.wav) | Con rùa, bò chậm chậm. |
-| ☐ | [tiny.turtle_where](../../public/audio/vi/tiny/turtle_where.wav) | Con rùa đâu? |
-| ☐ | [tiny.dog_meet](../../public/audio/vi/tiny/dog_meet.wav) | Con chó, gâu gâu! |
-| ☐ | [tiny.dog_where](../../public/audio/vi/tiny/dog_where.wav) | Con chó đâu? |
-| ☐ | [tiny.cat_meet](../../public/audio/vi/tiny/cat_meet.wav) | Con mèo, meo meo! |
-| ☐ | [tiny.cat_where](../../public/audio/vi/tiny/cat_where.wav) | Con mèo đâu? |
-| ☐ | [tiny.rabbit_meet](../../public/audio/vi/tiny/rabbit_meet.wav) | Con thỏ, nhảy nhảy! |
-| ☐ | [tiny.rabbit_where](../../public/audio/vi/tiny/rabbit_where.wav) | Con thỏ đâu? |
-| ☐ | [tiny.buffalo_meet](../../public/audio/vi/tiny/buffalo_meet.wav) | Con trâu, nghé ọ! |
-| ☐ | [tiny.buffalo_where](../../public/audio/vi/tiny/buffalo_where.wav) | Con trâu đâu? |
-| ☐ | [tiny.horse_meet](../../public/audio/vi/tiny/horse_meet.wav) | Con ngựa, hí hí! |
-| ☐ | [tiny.horse_where](../../public/audio/vi/tiny/horse_where.wav) | Con ngựa đâu? |
-| ☐ | [tiny.goat_meet](../../public/audio/vi/tiny/goat_meet.wav) | Con dê, be be! |
-| ☐ | [tiny.goat_where](../../public/audio/vi/tiny/goat_where.wav) | Con dê đâu? |
-| ☐ | [tiny.bird_meet](../../public/audio/vi/tiny/bird_meet.wav) | Con chim, chíp chíp! |
-| ☐ | [tiny.bird_where](../../public/audio/vi/tiny/bird_where.wav) | Con chim đâu? |
-| ☐ | [tiny.elephant_meet](../../public/audio/vi/tiny/elephant_meet.wav) | Con voi, vòi dài dài! |
-| ☐ | [tiny.elephant_where](../../public/audio/vi/tiny/elephant_where.wav) | Con voi đâu? |
-| ☐ | [tiny.monkey_meet](../../public/audio/vi/tiny/monkey_meet.wav) | Con khỉ, khẹc khẹc! |
-| ☐ | [tiny.monkey_where](../../public/audio/vi/tiny/monkey_where.wav) | Con khỉ đâu? |
-| ☐ | [tiny.tiger_meet](../../public/audio/vi/tiny/tiger_meet.wav) | Con hổ, gừ gừ! |
-| ☐ | [tiny.tiger_where](../../public/audio/vi/tiny/tiger_where.wav) | Con hổ đâu? |
-| ☐ | [tiny.bear_meet](../../public/audio/vi/tiny/bear_meet.wav) | Con gấu, lắc lư! |
-| ☐ | [tiny.bear_where](../../public/audio/vi/tiny/bear_where.wav) | Con gấu đâu? |
 
 Dùng hồ sơ trình duyệt riêng khi kiểm tra để giữ tiến trình của gia đình. Dùng [phiếu quan sát tại nhà](quan-sat-bua-tiec-tho-con.md) cho từng buổi.

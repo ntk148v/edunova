@@ -107,3 +107,35 @@ Tranh mới được tạo bằng công cụ tạo ảnh của OpenAI qua Codex 
 Hổ và gấu được vẽ tròn, cười khép miệng, không răng, không móng. Trâu có sừng cong và màu xám để khác bò. Mã hóa bằng Pillow như các nơi cũ. Bản PNG gốc nằm trong `.superpowers/art/{forest,farm,home}/`, không đưa vào Git.
 
 Có 16 câu Piper mới, cùng giọng và cùng thông số với các câu ngắn trước: “Con trâu, nghé ọ!”, “Con ngựa, hí hí!”, “Con dê, be be!”, “Con chim, chíp chíp!”, “Con voi, vòi dài dài!”, “Con khỉ, khẹc khẹc!”, “Con hổ, gừ gừ!”, “Con gấu, lắc lư!” và “Con … đâu?” cho từng bạn. Câu của dê được tạo lại sáu lần để giữ khoảng nghỉ giữa câu ngắn nhất (210 ms). Hiệu ứng lá xanh rơi do Phaser vẽ. Chưa ai nghe duyệt các câu này trên máy tính bảng thật.
+
+## Nhóm 1–3 tuổi: giọng VieNeu và tiếng con vật thật
+
+Ngày 25/12/2026, chủ sản phẩm nghe ba lượt trên máy tính bảng và chọn giọng cùng tiếng cho từng bạn. Mỗi lần chạm phát đúng một tệp: giọng đọc tên, nghỉ khoảng 120 ms, rồi đến tiếng con vật. Câu Ú òa và câu tìm thấy đọc thêm “Ú òa!” hoặc “Đây rồi!” ở đầu, nghỉ khoảng 150 ms. Khoảng nghỉ chỉ ngắn lại khi cần để không có quãng lặng từ 250 ms.
+
+- **Giọng:** [VieNeu-TTS v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) (SDK `vieneu` 3.7.1), giọng có sẵn “Đoan Trang”, chạy trên CPU, `temperature` 0.8. Model và giọng có sẵn dùng giấy phép Apache 2.0. Model card xác nhận người nói đã đồng ý cho tổng hợp giọng. Dự án gốc: [pnnbao97/VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS). Cả 80 câu nhóm 1–3 tuổi dùng giọng này. Không nhân bản giọng của ai.
+- **Tiếng con vật:** bản xem trước HQ (MP3 128 kbps) của các tệp CC0 trên Freesound. Giấy phép được kiểm tra trên trang của từng tệp. CC0 không bắt buộc ghi công, nhưng bảng dưới vẫn ghi nguồn.
+- **Âm lượng:** RMS trên phần có tiếng là −16 dBFS ±1 dB, đỉnh không quá −1 dBFS. Một bộ giới hạn đỉnh nhẹ chỉ làm mềm vài đỉnh ngắn. WAV 22 050 Hz, 16 bit, mono.
+- Tiếng nhẹ thay cho tiếng kêu thật: hổ dùng tiếng mèo gừ, cá dùng tiếng rẽ nước, cá mập thêm tiếng đớp, cua dùng tiếng càng kẹp, rùa dùng tiếng bước chân “bịch bịch”, thỏ dùng tiếng nhai, gấu dùng tiếng gầm nhẹ tổng hợp.
+- Tệp nguồn, tệp trung gian và script ghép nằm trong `.superpowers/audio/`, không đưa vào Git.
+
+| Bạn | Nguồn (CC0) | Cách cắt |
+|---|---|---|
+| Con gà | [Rooster Crow 1](https://freesound.org/people/BenjaminNelan/sounds/435508/) của BenjaminNelan | đoạn to nhất, tối đa 1.6 s |
+| Con vịt | [quack.wav](https://freesound.org/people/Reitanna/sounds/242664/) của Reitanna | 2 đoạn nối nhau, mỗi đoạn chỉ lấy một tiếng |
+| Con bò | [Moo.wav](https://freesound.org/people/Bird_man/sounds/275154/) của Bird_man | đoạn to nhất, tối đa 1.6 s |
+| Con lợn | [Pig - Multiple Snorts 3 (2 pigs) - 96kHz.wav](https://freesound.org/people/JarredGibb/sounds/233182/) của JarredGibb | 2 đoạn nối nhau, mỗi đoạn chỉ lấy một tiếng |
+| Con trâu | [Cow - Moo 4 - 96kHz.wav](https://freesound.org/people/JarredGibb/sounds/233127/) của JarredGibb | đoạn to nhất, tối đa 1.6 s |
+| Con ngựa | [horse neigh shortened.wav](https://freesound.org/people/shadoWisp/sounds/269571/) của shadoWisp | đoạn to nhất, tối đa 1.6 s |
+| Con dê | [goat.mp3](https://freesound.org/people/saha213131/sounds/683259/) của saha213131 | đoạn to nhất, tối đa 1.6 s |
+| Con cá | [water swish](https://freesound.org/people/miacx/sounds/611289/) của miacx | đoạn to nhất, tối đa 1.6 s |
+| Cá mập | [water swish](https://freesound.org/people/miacx/sounds/611289/) của miacx; [Open Mouth Chomp.wav](https://freesound.org/people/princessemilu/sounds/457475/) của princessemilu | 2 đoạn nối nhau, mỗi đoạn chỉ lấy một tiếng |
+| Con cua | [Pincer.wav](https://freesound.org/people/Bitbeast/sounds/15277/) của Bitbeast | đọc cả câu trước tiếng |
+| Con rùa | [found matress hit.wav](https://freesound.org/people/apinasaundi/sounds/405705/) của apinasaundi | 2 đoạn nối nhau, mỗi đoạn chỉ lấy một tiếng, đọc cả câu trước tiếng |
+| Con chó | [LBS_FX DOG Small Alert Bark001.wav](https://freesound.org/people/LittleBigSounds/sounds/163459/) của LittleBigSounds | đoạn to nhất, tối đa 1.6 s |
+| Con mèo | [cat meow short](https://freesound.org/people/skymary/sounds/412017/) của skymary | đoạn to nhất, tối đa 1.6 s |
+| Con thỏ | [Munching Sound](https://freesound.org/people/Roland%20Katarn/sounds/180158/) của Roland Katarn | tối đa 1.4 s |
+| Con chim | [Happy Bird Singing](https://freesound.org/people/se2001/sounds/511094/) của se2001 | đoạn to nhất, tối đa 1.6 s |
+| Con voi | [Voice elephant.mp3](https://freesound.org/people/vataaa/sounds/148873/) của vataaa | đoạn to nhất, tối đa 1.6 s |
+| Con khỉ | [Macaco.wav](https://freesound.org/people/rafaelpicoli/sounds/392030/) của rafaelpicoli | đoạn to nhất, tối đa 1.6 s |
+| Con hổ | [Cat purr](https://freesound.org/people/druulian/sounds/656500/) của druulian | đoạn to nhất, tối đa 1.6 s |
+| Con gấu | [Synthetic Bear Growl 2](https://freesound.org/people/Piddipop/sounds/728102/) của Piddipop | tối đa 1.4 s |
