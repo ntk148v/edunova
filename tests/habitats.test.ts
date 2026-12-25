@@ -1,9 +1,28 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { habitats, meetCue, whereCue } from '../src/content/habitats'
+import { foundCue, habitats, meetCue, peekCue, whereCue } from '../src/content/habitats'
 import { cues } from '../src/content/vi'
 import { atlases } from '../src/games/art'
+
+const toddler = Object.keys(cues).filter(id => id.startsWith('tiny.'))
+
+/** Samples of a canonical mono 16-bit wav (data after the 44-byte header). */
+function pcm(id: string): number[] {
+  const wav = readFileSync(resolve('public', cues[id]!.file))
+  return Array.from({ length: (wav.length - 44) >> 1 }, (_, i) => wav.readInt16LE(44 + 2 * i))
+}
+
+/** RMS of each 10 ms window (220 samples at 22050 Hz). */
+function windows(samples: number[]): number[] {
+  const out: number[] = []
+  for (let start = 0; start + 220 <= samples.length; start += 220) {
+    let energy = 0
+    for (let i = start; i < start + 220; i++) energy += samples[i]! ** 2
+    out.push(Math.sqrt(energy / 220))
+  }
+  return out
+}
 
 describe('habitats', () => {
   it('starts with the farm and its seven animals behind three hides', () => {
@@ -56,30 +75,55 @@ describe('habitats', () => {
       expect([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1], h.id).toEqual([atlas.width, atlas.height])
     }
   })
-  it('gives every animal a meet and a where cue with its own wav', () => {
+  it('gives every animal meet, where, peek and found cues with their own wav', () => {
     for (const animal of habitats.flatMap(h => h.animals)) {
-      for (const id of [meetCue(animal), whereCue(animal)]) {
+      for (const id of [meetCue(animal), whereCue(animal), peekCue(animal), foundCue(animal)]) {
         expect(cues[id], id).toBeDefined()
         expect(existsSync(resolve('public', cues[id]!.file)), id).toBe(true)
       }
     }
     expect(cues['tiny.chicken_meet']!.text).toBe('Con gà, ò ó o!')
     expect(cues['tiny.pig_where']!.text).toBe('Con lợn đâu?')
+    expect(cues['tiny.chicken_peek']!.text).toBe('Ú òa! Con gà, ò ó o!')
+    expect(cues['tiny.chicken_found']!.text).toBe('Đây rồi! Con gà, ò ó o!')
+    expect(cues['tiny.chicken_peek']!.visualHint).toBe('Đồ che rung lên, một bạn thú nhảy ra.')
+    expect(cues['tiny.chicken_found']!.visualHint).toBe('Bạn thú được hỏi nhảy cao.')
+    // The reveal and the found line now carry the name and the sound in one file.
+    expect(cues['tiny.peek']).toBeUndefined()
+    expect(cues['tiny.found']).toBeUndefined()
   })
   it('reads each short toddler line in one breath, with no long silence inside', () => {
-    const short = habitats.flatMap(h => h.animals).flatMap(a => [meetCue(a), whereCue(a)]).concat('tiny.peek', 'tiny.found')
+    const short = habitats.flatMap(h => h.animals).flatMap(a => [meetCue(a), whereCue(a), peekCue(a), foundCue(a)])
     for (const id of short) {
-      const wav = readFileSync(resolve('public', cues[id]!.file))
-      // Mono 16-bit PCM at 22050 Hz: mark 10 ms windows with speech, then find the longest gap between them.
-      const step = 220
-      const speech: number[] = []
-      for (let offset = 44, frame = 0; offset + step * 2 <= wav.length; offset += step * 2, frame++) {
-        let energy = 0
-        for (let i = 0; i < step; i++) energy += wav.readInt16LE(offset + 2 * i) ** 2
-        if (Math.sqrt(energy / step) >= 500) speech.push(frame)
-      }
+      const samples = pcm(id)
+      // Mark 10 ms windows with sound, then find the longest gap between them.
+      const speech = windows(samples).flatMap((rms, frame) => rms >= 500 ? [frame] : [])
       const gap = Math.max(0, ...speech.slice(1).map((frame, i) => frame - speech[i]!))
       expect(gap * 10, id).toBeLessThan(250)
+    }
+  })
+  it('writes every toddler wav as canonical mono 16-bit 22050 Hz', () => {
+    for (const id of toddler) {
+      const wav = readFileSync(resolve('public', cues[id]!.file))
+      expect([wav.toString('ascii', 0, 4), wav.toString('ascii', 8, 12), wav.toString('ascii', 36, 40)], id).toEqual(['RIFF', 'WAVE', 'data'])
+      expect([wav.readUInt16LE(22), wav.readUInt32LE(24), wav.readUInt16LE(34)], id).toEqual([1, 22050, 16])
+    }
+  })
+  it('keeps every toddler line at one loudness without clipping', () => {
+    for (const id of toddler) {
+      const samples = pcm(id)
+      const loud = windows(samples).filter(rms => rms >= 500)
+      const rms = Math.sqrt(loud.reduce((sum, r) => sum + r * r, 0) / loud.length)
+      const db = 20 * Math.log10(rms / 32768)
+      expect(db, id).toBeGreaterThanOrEqual(-17)
+      expect(db, id).toBeLessThanOrEqual(-15)
+      expect(Math.max(...samples.map(Math.abs)), id).toBeLessThanOrEqual(29204)
+    }
+  })
+  it('keeps toddler lines short', () => {
+    for (const animal of habitats.flatMap(h => h.animals)) {
+      expect(pcm(meetCue(animal)).length / 22050, meetCue(animal)).toBeLessThanOrEqual(3.0)
+      for (const id of [peekCue(animal), foundCue(animal)]) expect(pcm(id).length / 22050, id).toBeLessThanOrEqual(3.5)
     }
   })
   it('keeps the map atlas frames equal to the habitat frames', () => {
@@ -98,7 +142,7 @@ describe('habitats', () => {
     }
   })
   it('has the shared toddler cues', () => {
-    for (const id of ['peek', 'found', 'peekaboo_intro', 'sounds_intro', 'peekaboo_bye', 'sounds_bye']) {
+    for (const id of ['peekaboo_intro', 'sounds_intro', 'peekaboo_bye', 'sounds_bye']) {
       expect(cues['tiny.' + id], id).toBeDefined()
     }
   })

@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { meetCue, type Animal, type Habitat, type Hide } from '../../content/habitats'
+import { meetCue, peekCue, type Animal, type Habitat, type Hide } from '../../content/habitats'
 import { sceneY, waitForQuiet, type TinyPort, type TinySceneFactory } from '../../runtime/tiny'
 import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
 import { busy, nextAnimal } from './turn'
@@ -91,7 +91,7 @@ class Peekaboo extends TinyStage {
       friend.setY(spot.y + 40).setScale(0.6 * this.zoom)
       this.tweens.add({ targets: friend, y: spot.y + 40 - RISE * this.zoom, scale: this.zoom, duration: 320, ease: 'Back.easeOut' })
     }
-    this.say('tiny.peek', () => this.port.cue(meetCue(animal)))
+    this.say(peekCue(animal))
   }
 
   /** Restart the stay timer. When it ends, let a playing voice finish (at most 3 s), then hide. */

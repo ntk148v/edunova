@@ -97,6 +97,58 @@ test('the forest hides its friends behind a log, leaves and a stump, and its fou
   expect(errors).toEqual([])
 })
 
+/** Record the path of every sound the page starts. */
+async function recordPlays(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { played: string[] }
+    w.played = []
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      w.played.push(new URL(this.src).pathname)
+      return play.call(this)
+    }
+  })
+}
+const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played)
+
+test('opening a hide plays one line with the friend\'s name and sound', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Ú òa')
+  // The stage speaks only when quiet: let the intro end first.
+  await page.waitForTimeout(3000)
+  await tap(page, 240, 450)
+  await expect.poll(() => lastTap(page)).toBe('hide-straw')
+  await expect.poll(async () => (await played(page)).some(p => p.endsWith('_peek.wav'))).toBe(true)
+  await page.waitForTimeout(4000)
+  const after = (await played(page)).slice((await played(page)).findIndex(p => p.endsWith('_peek.wav')))
+  expect(after.filter(p => /\/peek\.wav$|_meet\.wav$/.test(p))).toEqual([])
+})
+
+test('a found friend answers with one line', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Nhà mình')
+  const spots = { dog: 180, cat: 460, rabbit: 740, bird: 1020 } as const
+  for (const x of Object.values(spots)) {
+    await tap(page, x, 450)
+    await page.waitForTimeout(700)
+  }
+  let asked = ''
+  await expect.poll(async () => {
+    asked = (await played(page)).map(p => /(\w+)_where\.wav$/.exec(p)?.[1]).find(Boolean) ?? ''
+    return asked
+  }, { timeout: 15000 }).not.toBe('')
+  // Let the question end: a tap during a voice still hops but stays silent.
+  await page.waitForTimeout(1500)
+  await tap(page, spots[asked as keyof typeof spots], 450)
+  await expect.poll(async () => (await played(page)).some(p => p.endsWith(`/${asked}_found.wav`))).toBe(true)
+  await page.waitForTimeout(4000)
+  const all = await played(page)
+  const after = all.slice(all.findIndex(p => p.endsWith(`/${asked}_found.wav`)) + 1)
+  expect(after.filter(p => p.endsWith('/found.wav') || p.endsWith(`/${asked}_meet.wav`))).toEqual([])
+})
+
 test('four friends at home stand in a row, and two by two when tall', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.goto('./')

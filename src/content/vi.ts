@@ -697,6 +697,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/chicken_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.chicken_peek': {
+    text: 'Ú òa! Con gà, ò ó o!',
+    file: 'audio/vi/tiny/chicken_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.chicken_found': {
+    text: 'Đây rồi! Con gà, ò ó o!',
+    file: 'audio/vi/tiny/chicken_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.duck_meet': {
     text: 'Con vịt, cạp cạp!',
     file: 'audio/vi/tiny/duck_meet.wav',
@@ -706,6 +716,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con vịt đâu?',
     file: 'audio/vi/tiny/duck_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.duck_peek': {
+    text: 'Ú òa! Con vịt, cạp cạp!',
+    file: 'audio/vi/tiny/duck_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.duck_found': {
+    text: 'Đây rồi! Con vịt, cạp cạp!',
+    file: 'audio/vi/tiny/duck_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.cow_meet': {
     text: 'Con bò, ò ò!',
@@ -717,6 +737,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/cow_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.cow_peek': {
+    text: 'Ú òa! Con bò, ò ò!',
+    file: 'audio/vi/tiny/cow_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.cow_found': {
+    text: 'Đây rồi! Con bò, ò ò!',
+    file: 'audio/vi/tiny/cow_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.pig_meet': {
     text: 'Con lợn, ụt ịt!',
     file: 'audio/vi/tiny/pig_meet.wav',
@@ -726,6 +756,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con lợn đâu?',
     file: 'audio/vi/tiny/pig_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.pig_peek': {
+    text: 'Ú òa! Con lợn, ụt ịt!',
+    file: 'audio/vi/tiny/pig_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.pig_found': {
+    text: 'Đây rồi! Con lợn, ụt ịt!',
+    file: 'audio/vi/tiny/pig_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.fish_meet': {
     text: 'Con cá, bơi bơi!',
@@ -737,6 +777,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/fish_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.fish_peek': {
+    text: 'Ú òa! Con cá, bơi bơi!',
+    file: 'audio/vi/tiny/fish_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.fish_found': {
+    text: 'Đây rồi! Con cá, bơi bơi!',
+    file: 'audio/vi/tiny/fish_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.shark_meet': {
     text: 'Cá mập, bơi nhanh nhanh!',
     file: 'audio/vi/tiny/shark_meet.wav',
@@ -746,6 +796,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Cá mập đâu?',
     file: 'audio/vi/tiny/shark_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.shark_peek': {
+    text: 'Ú òa! Cá mập, bơi nhanh nhanh!',
+    file: 'audio/vi/tiny/shark_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.shark_found': {
+    text: 'Đây rồi! Cá mập, bơi nhanh nhanh!',
+    file: 'audio/vi/tiny/shark_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.crab_meet': {
     text: 'Con cua, bò ngang!',
@@ -757,6 +817,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/crab_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.crab_peek': {
+    text: 'Ú òa! Con cua, bò ngang!',
+    file: 'audio/vi/tiny/crab_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.crab_found': {
+    text: 'Đây rồi! Con cua, bò ngang!',
+    file: 'audio/vi/tiny/crab_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.turtle_meet': {
     text: 'Con rùa, bò chậm chậm.',
     file: 'audio/vi/tiny/turtle_meet.wav',
@@ -766,6 +836,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con rùa đâu?',
     file: 'audio/vi/tiny/turtle_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.turtle_peek': {
+    text: 'Ú òa! Con rùa, bò chậm chậm.',
+    file: 'audio/vi/tiny/turtle_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.turtle_found': {
+    text: 'Đây rồi! Con rùa, bò chậm chậm.',
+    file: 'audio/vi/tiny/turtle_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.dog_meet': {
     text: 'Con chó, gâu gâu!',
@@ -777,6 +857,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/dog_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.dog_peek': {
+    text: 'Ú òa! Con chó, gâu gâu!',
+    file: 'audio/vi/tiny/dog_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.dog_found': {
+    text: 'Đây rồi! Con chó, gâu gâu!',
+    file: 'audio/vi/tiny/dog_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.cat_meet': {
     text: 'Con mèo, meo meo!',
     file: 'audio/vi/tiny/cat_meet.wav',
@@ -786,6 +876,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con mèo đâu?',
     file: 'audio/vi/tiny/cat_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.cat_peek': {
+    text: 'Ú òa! Con mèo, meo meo!',
+    file: 'audio/vi/tiny/cat_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.cat_found': {
+    text: 'Đây rồi! Con mèo, meo meo!',
+    file: 'audio/vi/tiny/cat_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.rabbit_meet': {
     text: 'Con thỏ, nhảy nhảy!',
@@ -797,6 +897,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/rabbit_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.rabbit_peek': {
+    text: 'Ú òa! Con thỏ, nhảy nhảy!',
+    file: 'audio/vi/tiny/rabbit_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.rabbit_found': {
+    text: 'Đây rồi! Con thỏ, nhảy nhảy!',
+    file: 'audio/vi/tiny/rabbit_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.buffalo_meet': {
     text: 'Con trâu, nghé ọ!',
     file: 'audio/vi/tiny/buffalo_meet.wav',
@@ -806,6 +916,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con trâu đâu?',
     file: 'audio/vi/tiny/buffalo_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.buffalo_peek': {
+    text: 'Ú òa! Con trâu, nghé ọ!',
+    file: 'audio/vi/tiny/buffalo_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.buffalo_found': {
+    text: 'Đây rồi! Con trâu, nghé ọ!',
+    file: 'audio/vi/tiny/buffalo_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.horse_meet': {
     text: 'Con ngựa, hí hí!',
@@ -817,6 +937,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/horse_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.horse_peek': {
+    text: 'Ú òa! Con ngựa, hí hí!',
+    file: 'audio/vi/tiny/horse_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.horse_found': {
+    text: 'Đây rồi! Con ngựa, hí hí!',
+    file: 'audio/vi/tiny/horse_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.goat_meet': {
     text: 'Con dê, be be!',
     file: 'audio/vi/tiny/goat_meet.wav',
@@ -826,6 +956,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con dê đâu?',
     file: 'audio/vi/tiny/goat_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.goat_peek': {
+    text: 'Ú òa! Con dê, be be!',
+    file: 'audio/vi/tiny/goat_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.goat_found': {
+    text: 'Đây rồi! Con dê, be be!',
+    file: 'audio/vi/tiny/goat_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.bird_meet': {
     text: 'Con chim, chíp chíp!',
@@ -837,6 +977,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/bird_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.bird_peek': {
+    text: 'Ú òa! Con chim, chíp chíp!',
+    file: 'audio/vi/tiny/bird_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.bird_found': {
+    text: 'Đây rồi! Con chim, chíp chíp!',
+    file: 'audio/vi/tiny/bird_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.elephant_meet': {
     text: 'Con voi, vòi dài dài!',
     file: 'audio/vi/tiny/elephant_meet.wav',
@@ -846,6 +996,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con voi đâu?',
     file: 'audio/vi/tiny/elephant_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.elephant_peek': {
+    text: 'Ú òa! Con voi, vòi dài dài!',
+    file: 'audio/vi/tiny/elephant_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.elephant_found': {
+    text: 'Đây rồi! Con voi, vòi dài dài!',
+    file: 'audio/vi/tiny/elephant_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.monkey_meet': {
     text: 'Con khỉ, khẹc khẹc!',
@@ -857,6 +1017,16 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/monkey_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
+  'tiny.monkey_peek': {
+    text: 'Ú òa! Con khỉ, khẹc khẹc!',
+    file: 'audio/vi/tiny/monkey_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.monkey_found': {
+    text: 'Đây rồi! Con khỉ, khẹc khẹc!',
+    file: 'audio/vi/tiny/monkey_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
+  },
   'tiny.tiger_meet': {
     text: 'Con hổ, gừ gừ!',
     file: 'audio/vi/tiny/tiger_meet.wav',
@@ -866,6 +1036,16 @@ export const cues: Record<string, CueSource> = {
     text: 'Con hổ đâu?',
     file: 'audio/vi/tiny/tiger_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
+  },
+  'tiny.tiger_peek': {
+    text: 'Ú òa! Con hổ, gừ gừ!',
+    file: 'audio/vi/tiny/tiger_peek.wav',
+    visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
+  },
+  'tiny.tiger_found': {
+    text: 'Đây rồi! Con hổ, gừ gừ!',
+    file: 'audio/vi/tiny/tiger_found.wav',
+    visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.bear_meet': {
     text: 'Con gấu, lắc lư!',
@@ -877,14 +1057,14 @@ export const cues: Record<string, CueSource> = {
     file: 'audio/vi/tiny/bear_where.wav',
     visualHint: 'Nova hỏi. Bạn thú được hỏi khẽ đung đưa nếu bé chưa tìm thấy.',
   },
-  'tiny.peek': {
-    text: 'Ú òa!',
-    file: 'audio/vi/tiny/peek.wav',
+  'tiny.bear_peek': {
+    text: 'Ú òa! Con gấu, lắc lư!',
+    file: 'audio/vi/tiny/bear_peek.wav',
     visualHint: 'Đồ che rung lên, một bạn thú nhảy ra.',
   },
-  'tiny.found': {
-    text: 'Đây rồi!',
-    file: 'audio/vi/tiny/found.wav',
+  'tiny.bear_found': {
+    text: 'Đây rồi! Con gấu, lắc lư!',
+    file: 'audio/vi/tiny/bear_found.wav',
     visualHint: 'Bạn thú được hỏi nhảy cao.',
   },
   'tiny.peekaboo_intro': {

@@ -1,4 +1,4 @@
-import { meetCue, whereCue, type Animal, type Habitat } from '../../content/habitats'
+import { foundCue, meetCue, whereCue, type Animal, type Habitat } from '../../content/habitats'
 import { sceneY, waitForQuiet, type TinyPort, type TinySceneFactory } from '../../runtime/tiny'
 import { inside, TinyStage, type Figure, type Spot } from '../tiny/stage'
 import { createAsker } from './ask'
@@ -58,7 +58,7 @@ class Sounds extends TinyStage {
     if (this.asker.tapped(friend.animal.id, now) === 'found') {
       this.stopSway()
       this.hop(friend.figure, 100)
-      this.say('tiny.found', () => this.port.cue(meetCue(friend.animal)))
+      this.say(foundCue(friend.animal))
     } else {
       if (this.swaying === friend.figure) this.stopSway()
       this.hop(friend.figure)

@@ -29,6 +29,8 @@ export interface Habitat {
 
 export const meetCue = (animal: Animal) => `tiny.${animal.id}_meet`
 export const whereCue = (animal: Animal) => `tiny.${animal.id}_where`
+export const peekCue = (animal: Animal) => `tiny.${animal.id}_peek`
+export const foundCue = (animal: Animal) => `tiny.${animal.id}_found`
 
 /** Released habitats. Add one with its art, frames and voice lines; the scenes need no change. */
 export const habitats: Habitat[] = [
