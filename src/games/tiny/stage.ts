@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import type { Habitat, Region } from '../../content/habitats'
+import type { Act, Habitat, Region } from '../../content/habitats'
 import { asset } from '../../runtime/registry'
 import type { TinyPort, TinyTargets } from '../../runtime/tiny'
 import { fitBoard } from '../boardDisplay'
@@ -11,6 +11,15 @@ const PLACEHOLDER = [0xffd463, 0xf08a4b, 0x2f8a7e]
 export const ink = '#123f3c'
 
 export type Figure = Phaser.GameObjects.Container
+
+/** Motion shapes from 0 to 1 and back: each returns to 0 at the end, so an action ends at home. */
+const wave = (v: number) => Math.sin(2 * Math.PI * v)
+const arc = (v: number) => Math.sin(Math.PI * v)
+const out = (v: number) => Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, v)))
+/** Two nudges on the turtle's two loud steps (0 and 340 ms of 1200), then a slow drift home from 600 ms. */
+const nudges = (v: number) => v < 0.5
+  ? 0.5 * out(v / 0.1) + 0.5 * out((v - 0.283) / 0.1)
+  : 0.5 + 0.5 * Math.cos(Math.PI * (v - 0.5) / 0.5)
 
 /** A rectangle in scene units, centred on x, y. */
 export type Spot = { x: number; y: number; w: number; h: number }
@@ -94,13 +103,14 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
   /** Remember where and how large a figure rests, so repeated motion always returns there. */
   protected place(figure: Figure, x: number, y: number) {
     this.tweens.killTweensOf(figure)
-    figure.setPosition(x, y).setScale(this.zoom).setAngle(0).setData('y', y).setData('s', this.zoom)
+    figure.setPosition(x, y).setScale(this.zoom).setAngle(0).setData('x', x).setData('y', y).setData('s', this.zoom)
   }
 
   /** Put a figure back at rest after motion was cut short. */
   protected settle(figure: Figure) {
     this.tweens.killTweensOf(figure)
-    figure.setPosition(figure.x, figure.getData('y') as number).setScale(figure.getData('s') as number).setAngle(0)
+    figure.setPosition(figure.getData('x') as number, figure.getData('y') as number)
+      .setScale(figure.getData('s') as number).setAngle(0)
   }
 
   /** A small hop with a squash. Reduced motion: a gentle swell only. */
@@ -131,6 +141,18 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
       onComplete: () => figure.setAngle(0) })
   }
 
+  /** An animal's own move with its sound. It changes only x and angle, so a hop can run beside it. */
+  protected act(figure: Figure, kind: Act['kind'], id: string) {
+    this.game.canvas.dataset.lastAct = id
+    const x = figure.getData('x') as number
+    const z = figure.getData('s') as number
+    if (kind === 'sidestep') this.tweens.add({ targets: figure, x: x + 24 * z, duration: 480, ease: wave })
+    if (kind === 'nudge') this.tweens.add({ targets: figure, x: x - 28 * z, duration: 1200, ease: nudges })
+    if (kind === 'glide') {
+      this.tweens.add({ targets: figure, x: { value: x + 36 * z, ease: arc }, angle: { value: -4, ease: wave }, duration: 950 })
+    }
+  }
+
   /** The habitat's small effect at a point. Reduced motion: none. */
   protected burst(x: number, y: number) {
     if (this.still) return
@@ -149,7 +171,7 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
   }
 
   /** Speak only when nothing else speaks: a tap during a voice still shows and sounds. */
-  protected say(id: string) {
-    if (!this.port.speaking()) this.port.cue(id)
+  protected say(id: string, started?: () => void) {
+    if (!this.port.speaking()) this.port.cue(id, undefined, started)
   }
 }

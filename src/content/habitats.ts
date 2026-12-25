@@ -12,8 +12,10 @@ export interface Animal {
    * A short action timed to the animal sound inside its line ("Chạm bạn kêu" only).
    * `at` is where the sound starts in the meet and found wav, in ms, from the mixing script.
    */
-  act?: { kind: 'sidestep' | 'nudge' | 'glide'; at: { meet: number; found: number } }
+  act?: Act
 }
+
+export type Act = { kind: 'sidestep' | 'nudge' | 'glide'; at: { meet: number; found: number } }
 
 export interface Hide {
   id: string

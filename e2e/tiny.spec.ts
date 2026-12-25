@@ -97,19 +97,31 @@ test('the forest hides its friends behind a log, leaves and a stump, and its fou
   expect(errors).toEqual([])
 })
 
-/** Record the path of every sound the page starts. */
+/** Record the path of every sound the page starts, and how many still sound. */
 async function recordPlays(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { played: string[] }
+    const w = window as unknown as { played: string[]; sounding: Set<HTMLMediaElement> }
     w.played = []
+    w.sounding = new Set()
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
       w.played.push(new URL(this.src).pathname)
+      w.sounding.add(this)
+      const done = () => w.sounding.delete(this)
+      for (const type of ['ended', 'pause', 'error', 'emptied']) this.addEventListener(type, done, { once: true })
       return play.call(this)
     }
   })
 }
 const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played)
+
+/** The stage speaks only when quiet: wait for the intro to start and end. Needs recordPlays. */
+async function quiet(page: Page) {
+  await expect.poll(() => page.evaluate(() => {
+    const w = window as unknown as { played: string[]; sounding: Set<HTMLMediaElement> }
+    return w.played.length > 0 && w.sounding.size === 0
+  }), { timeout: 15000 }).toBe(true)
+}
 
 test('opening a hide plays one line with the friend\'s name and sound', async ({ page }) => {
   await recordPlays(page)
@@ -147,6 +159,57 @@ test('a found friend answers with one line', async ({ page }) => {
   const all = await played(page)
   const after = all.slice(all.findIndex(p => p.endsWith(`/${asked}_found.wav`)) + 1)
   expect(after.filter(p => p.endsWith('/found.wav') || p.endsWith(`/${asked}_meet.wav`))).toEqual([])
+})
+
+const lastAct = (page: Page) => page.locator('canvas').evaluate(c => (c as HTMLCanvasElement).dataset.lastAct)
+/** The sea has four friends, so they always stand fish, shark, crab, turtle. */
+const CRAB = 740
+
+test('the crab steps sideways with its clicks', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Đại dương')
+  await quiet(page)
+  await tap(page, CRAB, 450)
+  await expect.poll(() => lastTap(page)).toBe('animal-crab')
+  await expect.poll(() => lastAct(page)).toBe('crab')
+})
+
+test('a muted crab still steps', async ({ page }) => {
+  await page.goto('./')
+  await button(page, 'Tắt âm thanh').click()
+  await open(page, 'Chạm bạn kêu', 'Đại dương')
+  await tap(page, CRAB, 450)
+  await expect.poll(() => lastAct(page)).toBe('crab')
+})
+
+test('a farm friend has no action', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu')
+  await quiet(page)
+  await tap(page, 180, 450)
+  await expect.poll(() => taps(page)).toBe(1)
+  await page.waitForTimeout(3000)
+  expect(await lastAct(page)).toBeUndefined()
+})
+
+test('a tap in the middle of a step brings the crab home', async ({ page }) => {
+  await recordPlays(page)
+  await page.goto('./')
+  await open(page, 'Chạm bạn kêu', 'Đại dương')
+  await quiet(page)
+  const a = await at(page, CRAB - 140, 270)
+  const b = await at(page, CRAB + 140, 630)
+  const clip = { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }
+  const home = await page.screenshot({ clip })
+  await tap(page, CRAB, 450)
+  // Check every frame: the step lasts 480 ms, and the second tap must land inside it.
+  await page.waitForFunction(() => document.querySelector('canvas')!.dataset.lastAct === 'crab', null, { polling: 'raf' })
+  await page.waitForTimeout(80)
+  await tap(page, CRAB, 450)
+  await page.waitForTimeout(2500)
+  expect((await page.screenshot({ clip })).equals(home)).toBe(true)
 })
 
 test('four friends at home stand in a row, and two by two when tall', async ({ page }) => {
