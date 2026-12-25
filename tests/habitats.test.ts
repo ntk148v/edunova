@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { foundCue, habitats, meetCue, peekCue, whereCue } from '../src/content/habitats'
 import { cues } from '../src/content/vi'
 import { atlases } from '../src/games/art'
+import { reach } from '../src/games/tiny/moves'
 
 const toddler = Object.keys(cues).filter(id => id.startsWith('tiny.'))
 
@@ -184,5 +185,15 @@ describe('peekaboo turn', () => {
     // The third hide may bring its own rabbit straight back, but not the dog still sinking next door.
     expect(busy(slots, 2)).toEqual(['cat', 'dog'])
     expect(busy(slots, 1)).toEqual(['cat', 'rabbit'])
+  })
+})
+
+describe('toddler actions', () => {
+  it('no action reaches more than 10% of a slot into the next one', () => {
+    // Chạm bạn kêu: wide, 270 figures in 280 slots; tall, zoom 1.4 (378 figures, moves × 1.4) in 460 slots.
+    for (const [kind, dx] of Object.entries(reach)) {
+      expect(135 + dx - 140, kind).toBeLessThanOrEqual(28)
+      expect(1.4 * (135 + dx) - 230, kind).toBeLessThanOrEqual(46)
+    }
   })
 })

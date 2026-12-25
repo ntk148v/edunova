@@ -4,6 +4,7 @@ import { asset } from '../../runtime/registry'
 import type { TinyPort, TinyTargets } from '../../runtime/tiny'
 import { fitBoard } from '../boardDisplay'
 import { scatter } from './bits'
+import { reach } from './moves'
 
 const VALLEY = 'art/common/valley.png'
 /** Placeholder colours from theme.css (gold, carrot, accent), only until a habitat has its art. */
@@ -146,10 +147,10 @@ export abstract class TinyStage extends Phaser.Scene implements TinyTargets {
     this.game.canvas.dataset.lastAct = id
     const x = figure.getData('x') as number
     const z = figure.getData('s') as number
-    if (kind === 'sidestep') this.tweens.add({ targets: figure, x: x + 24 * z, duration: 480, ease: wave })
-    if (kind === 'nudge') this.tweens.add({ targets: figure, x: x - 28 * z, duration: 1200, ease: nudges })
+    if (kind === 'sidestep') this.tweens.add({ targets: figure, x: x + reach.sidestep * z, duration: 480, ease: wave })
+    if (kind === 'nudge') this.tweens.add({ targets: figure, x: x - reach.nudge * z, duration: 1200, ease: nudges })
     if (kind === 'glide') {
-      this.tweens.add({ targets: figure, x: { value: x + 36 * z, ease: arc }, angle: { value: -4, ease: wave }, duration: 950 })
+      this.tweens.add({ targets: figure, x: { value: x + reach.glide * z, ease: arc }, angle: { value: -4, ease: wave }, duration: 950 })
     }
   }
 
